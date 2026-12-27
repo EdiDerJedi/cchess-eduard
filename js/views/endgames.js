@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { NEXT_KEY, onKeys } from "../core/shortcuts.js";
 import { fmtDate } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
 import { figurine } from "../analysis/notation.js";
@@ -442,10 +443,14 @@ function renderDemo(page, lesson) {
             ? null
             : el("button", { class: "btn ghost", disabled: !step.mine, onclick: () => go(1) }, "Weiter ▸"),
           isFinished && nextDemo
-            ? el("button", { class: "btn", onclick: () => openDemo(demoIndex + 1) }, "Nächstes Beispiel ▸")
+            ? el(
+                "button",
+                { class: "btn", ...NEXT_KEY, onclick: () => openDemo(demoIndex + 1) },
+                "Nächstes Beispiel ▸",
+              )
             : null,
           isFinished && !nextDemo
-            ? el("a", { class: "btn", href: lessonUrl(lesson.id, true) }, "Jetzt üben ▸")
+            ? el("a", { class: "btn", ...NEXT_KEY, href: lessonUrl(lesson.id, true) }, "Jetzt üben ▸")
             : null,
           isFinished
             ? el("button", { class: "btn ghost", onclick: () => openDemo(demoIndex) }, "Noch einmal")
@@ -458,24 +463,21 @@ function renderDemo(page, lesson) {
   }
 
   /** Pfeiltasten. */
-  const onKey = (event) => {
-    if (!event.target.closest?.("input,select,textarea")) {
-      if (event.key === "ArrowRight" && steps[stepIndex]?.mine) {
-        go(1);
-      } else if (event.key === "ArrowLeft" && stepIndex) {
-        goBack();
-      }
+  const offKeys = onKeys((event) => {
+    if (event.key === "ArrowRight" && steps[stepIndex]?.mine) {
+      go(1);
+    } else if (event.key === "ArrowLeft" && stepIndex) {
+      goBack();
     }
-  };
+  });
 
-  window.addEventListener("keydown", onKey);
   openDemo(0);
   window.__zug = () => steps[stepIndex]?.uci;
 
   return () => {
     isClosed = true;
     clearTimeout(timer);
-    window.removeEventListener("keydown", onKey);
+    offKeys();
   };
 }
 
@@ -579,6 +581,7 @@ function renderPractice(page, lesson, rerender) {
               {
                 class: "btn",
                 id: "eg-next",
+                ...NEXT_KEY,
                 onclick: () => {
                   round.i++;
                   rerender();
@@ -597,7 +600,7 @@ function renderPractice(page, lesson, rerender) {
         round.done && round.clean && nextOne
           ? el(
               "a",
-              { class: "btn", href: lessonUrl(nextOne.id, lessonProgress(nextOne.id).learned) },
+              { class: "btn", ...NEXT_KEY, href: lessonUrl(nextOne.id, lessonProgress(nextOne.id).learned) },
               `Weiter: ${nextOne.name} ▸`,
             )
           : null,

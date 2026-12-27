@@ -6,6 +6,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { HINT_KEY, onKeys } from "../core/shortcuts.js";
 import { sounds } from "../core/sounds.js";
 import { sleep } from "../core/util.js";
 import { figurine, parseUci, PIECE_VALUE } from "../analysis/notation.js";
@@ -55,11 +56,7 @@ function renderSetup(page, rerender) {
 
   const position = (i) => i / (LEVELS.length - 1);
   const labels = LEVELS.map((level, i) =>
-    el(
-      "button",
-      { style: { "--at": position(i) }, tabindex: -1, onclick: () => showLevel(i) },
-      level.elo,
-    ),
+    el("button", { style: { "--at": position(i) }, tabindex: -1, onclick: () => showLevel(i) }, level.elo),
   );
   const slider = el("div", { class: "play-slider" }, range, labels);
 
@@ -299,7 +296,12 @@ function renderGame(page, rerender) {
     buttons.replaceChildren(
       el(
         "button",
-        { class: "btn ghost", disabled: !myTurn || !isLive || state.hinting || !!state.hint, onclick: giveHint },
+        {
+          class: "btn ghost",
+          ...HINT_KEY,
+          disabled: !myTurn || !isLive || state.hinting || !!state.hint,
+          onclick: giveHint,
+        },
         state.hinting ? "Sucht …" : "Hinweis geben",
       ),
       el("button", { class: "btn ghost", disabled: !canTakeBack, onclick: takeBack }, "↩ Zug zurück"),
@@ -344,7 +346,10 @@ function renderGame(page, rerender) {
     const current = moveList.querySelector(".cur")?.parentElement;
     if (current) {
       const top = current.offsetTop - moveList.offsetTop;
-      if (top < moveList.scrollTop || top + current.offsetHeight > moveList.scrollTop + moveList.clientHeight) {
+      if (
+        top < moveList.scrollTop ||
+        top + current.offsetHeight > moveList.scrollTop + moveList.clientHeight
+      ) {
         moveList.scrollTop = top - moveList.clientHeight + current.offsetHeight + 10;
       }
     }
@@ -462,12 +467,29 @@ function renderGame(page, rerender) {
     rerender();
   }
 
+  /** Pfeiltasten, Pos1 und Ende blättern durch die Züge, Esc zeigt wieder die aktuelle Stellung. */
+  const offKeys = onKeys((event) => {
+    const last = chess.history().length;
+    const shown = state.viewed ?? last;
+    const target = { ArrowLeft: shown - 1, ArrowRight: shown + 1, Home: 0, End: last, Escape: last }[
+      event.key
+    ];
+
+    if (target != null) {
+      event.preventDefault();
+      if (target !== shown && target >= 0 && target <= last) {
+        view(target);
+      }
+    }
+  });
+
   draw(true);
   if (!resultOf(chess, play) && chess.turn() !== me) {
     reply();
   }
 
   return () => {
+    offKeys();
     isStopped = true;
     engine.destroy();
   };

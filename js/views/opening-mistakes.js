@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { HINT_KEY, NEXT_KEY, onKeys } from "../core/shortcuts.js";
 import { turnHead } from "../components/mascot.js";
 import { nowSeconds } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
@@ -244,6 +245,7 @@ export function renderTrainer(page, rerender, id) {
               "button",
               {
                 class: "btn ghost",
+                ...HINT_KEY,
                 disabled: state.hints >= 2 || state.show || state.busy,
                 onclick: () => {
                   state.hints++;
@@ -339,7 +341,11 @@ export function renderTrainer(page, rerender, id) {
           "div",
           { class: "row" },
           hasNext
-            ? el("a", { class: "btn", href: "#/fehler/eroeffnung/" + nextMistake.id }, "Nächster Fehler ▸")
+            ? el(
+                "a",
+                { class: "btn", ...NEXT_KEY, href: "#/fehler/eroeffnung/" + nextMistake.id },
+                "Nächster Fehler ▸",
+              )
             : null,
           el("button", { class: hasNext ? "btn ghost" : "btn", onclick: rerender }, "Nochmal"),
           el(
@@ -482,9 +488,23 @@ export function renderTrainer(page, rerender, id) {
   draw();
   timer = setTimeout(playReplay, 600);
 
+  /** Pfeiltasten und Esc für die Zugfolge aus der Erklärung. */
+  const offKeys = onKeys((event) => {
+    if (linePlayer.active) {
+      if (event.key === "ArrowLeft") {
+        linePlayer.step(-1);
+      } else if (event.key === "ArrowRight") {
+        linePlayer.step(1);
+      } else if (event.key === "Escape") {
+        linePlayer.exit();
+      }
+    }
+  });
+
   return () => {
     isClosed = true;
     clearTimeout(timer);
+    offKeys();
     linePlayer.exit(true);
   };
 }

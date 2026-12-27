@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { HINT_KEY } from "../core/shortcuts.js";
 import { sounds } from "../core/sounds.js";
 import { figurine, formatEval, winPercent } from "../analysis/notation.js";
 import { trainerEngine } from "../engine/engine.js";
@@ -119,7 +120,7 @@ export function createEngineTrainer(options) {
             { class: "row puzzle-btns" },
             el(
               "button",
-              { class: "btn ghost", disabled: state.busy || !!state.hint, onclick: giveHint },
+              { class: "btn ghost", ...HINT_KEY, disabled: state.busy || !!state.hint, onclick: giveHint },
               "Hinweis geben",
             ),
             el(
