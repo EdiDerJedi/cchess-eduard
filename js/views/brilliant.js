@@ -200,7 +200,7 @@ export function render(page, rerender) {
                 "span",
                 { class: "muted small" },
                 el("span", { class: "colorpip " + game.color }),
-                `gegen ${game.opp} (${game.oppRating}) · ${fmtDate(game.end)} · ${TIME_CLASSES[game.tc] || game.tc}`,
+                `gegen ${game.opp}${game.oppRating ? ` (${game.oppRating})` : ""} · ${fmtDate(game.end)} · ${TIME_CLASSES[game.tc] || game.tc}`,
               ),
               el(
                 "span",

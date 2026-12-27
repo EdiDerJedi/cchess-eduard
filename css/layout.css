@@ -564,6 +564,31 @@ input[type="checkbox"] {
   margin-top: 12px;
 }
 
+/* Schmales Fenster: Der Kopf rückt zusammen, sonst wird die Seite breiter als das Fenster */
+@media (max-width: 1080px) {
+  #top {
+    gap: 16px;
+  }
+
+  #menu {
+    margin-left: -6px;
+  }
+
+  nav {
+    gap: 2px;
+  }
+
+  nav a {
+    padding: 9px 10px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  nav .ico {
+    display: none;
+  }
+}
+
 /* Handy: Menü unten, damit der Daumen hinkommt */
 @media (max-width: 760px) {
   h1 {

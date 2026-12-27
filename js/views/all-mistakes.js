@@ -411,7 +411,12 @@ export function render(page, rerender) {
                 },
               },
               el("td", null, el("span", { class: "res " + game.result }, game.result === "draw" ? "R" : "N")),
-              el("td", null, game.opp, el("span", { class: "muted" }, ` (${game.oppRating})`)),
+              el(
+                "td",
+                null,
+                game.opp,
+                game.oppRating ? el("span", { class: "muted" }, ` (${game.oppRating})`) : null,
+              ),
               el("td", { class: "muted" }, TIME_CLASSES[game.tc]),
               el(
                 "td",

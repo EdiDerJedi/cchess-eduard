@@ -676,7 +676,7 @@ td.acc {
 /* Fehlerarten */
 .catrow {
   display: grid;
-  grid-template-columns: 210px 1fr 160px;
+  grid-template-columns: 210px 1fr 200px;
   gap: 14px;
   align-items: center;
   padding: 10px 12px;
@@ -708,6 +708,7 @@ td.acc {
   gap: 8px;
   align-items: baseline;
   justify-content: flex-end;
+  white-space: nowrap;
 }
 
 .ex {
