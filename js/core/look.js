@@ -26,6 +26,12 @@ export const LOOKS = [
       dark: "repeating-linear-gradient(135deg, #fff 0 3px, #a9bee6 3px 4px)",
     },
   },
+  {
+    id: "holz",
+    name: "Holz",
+    text: "Dunkle Seite, Holzbrett und klassische Figuren.",
+    colors: { page: "#191816", ink: "#81b64c", light: "#e9cfa6", dark: "#8f5f3f" },
+  },
 ];
 
 export const currentLook = () => document.documentElement.dataset.look;

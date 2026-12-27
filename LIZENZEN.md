@@ -7,8 +7,9 @@
 | Schrift „Fredoka“ | `assets/fonts/fredoka.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/fredoka-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/fredoka) |
 | Schrift „Patrick Hand“ | `assets/fonts/patrick-hand.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/patrick-hand-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/patrick-hand) |
 | Taktik-Puzzles | `data/puzzles.txt` | CC0 | [Lichess-Puzzles](https://database.lichess.org/#puzzles) |
+| Figuren „Merida“ im Look „Holz“ | `assets/pieces/holz/*.svg` | GPLv2 oder neuer, Text in `assets/pieces/holz/COPYING.txt` | Armando Hernandez Marroquin, über [Lichess](https://github.com/lichess-org/lila/tree/master/public/piece/merida). Geändert: Farbverläufe durch einfarbige Flächen ersetzt |
 
-Die Figuren in `assets/pieces/` und der Springer wurden für dieses Projekt gezeichnet.
+Die Figuren in `assets/pieces/spielzeug/` und `assets/pieces/heft/` und der Springer wurden für dieses Projekt gezeichnet.
 
 ## Wenn du das Projekt weitergibst
 

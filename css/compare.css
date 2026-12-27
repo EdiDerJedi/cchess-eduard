@@ -37,65 +37,90 @@
   margin: 0 0 12px;
 }
 
-/* Stärke je Bereich: Name, Balken, Wertung, Knopf */
-.str-row {
-  display: grid;
-  grid-template-columns: 244px 1fr 100px 80px;
-  gap: 14px;
-  align-items: center;
-  min-height: 54px;
-  border-radius: 10px;
+/* Stärke je Bereich: Netzdiagramm */
+.web {
+  display: block;
+  width: 100%;
+  max-width: 734px;
+  margin: 0 auto;
 }
 
-.str-row:not(.str-head):not(.str-axis):hover,
+.web.narrow {
+  display: none;
+}
+
+.web-grid {
+  fill: none;
+  stroke: var(--line);
+}
+
+.web-peer {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.web-glow,
+.web-line,
+.web-core {
+  fill: none;
+  stroke: var(--me);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Schein und heller Kern gehören zur Neonröhre im Look „Holz“ */
+.web-glow,
+.web-core {
+  display: none;
+}
+
+.web-hit {
+  fill: transparent;
+}
+
+.web-point {
+  fill: var(--paper);
+  stroke: var(--me);
+  stroke-width: 2.5;
+}
+
+.web-area:is(:hover, :focus-visible) .web-point {
+  fill: var(--me);
+}
+
+.web-area:is(:hover, :focus-visible) .web-name {
+  text-decoration: underline;
+}
+
+.web-name {
+  fill: var(--ink);
+  font: 600 15px/1 var(--font-head);
+}
+
+.web-value {
+  fill: var(--ink);
+  font: 700 27px/1 var(--font-head);
+}
+
+.web-diff {
+  fill: var(--muted);
+  font: 500 14px/1 var(--font-head);
+}
+
+.web-legend {
+  justify-content: center;
+}
+
 .dot-row:hover,
 .pair:hover {
   background: var(--soft);
 }
 
-.str-name {
-  display: grid;
-  padding-left: 6px;
-  line-height: 1.3;
-}
-
-.str-val {
-  display: flex;
-  gap: 7px;
-  align-items: baseline;
-}
-
-.str-val b {
-  font: 700 19px/1.3 var(--font-head);
-}
-
-.str-row .btn {
-  padding: 7px 0;
-}
-
-.str-plot {
-  position: relative;
-  height: 100%;
-  min-height: 42px;
-}
-
-.str-head,
-.str-head .str-plot,
-.str-axis,
-.str-axis .str-plot {
-  min-height: 24px;
-}
-
-.str-ref {
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  font: 600 14px/1.3 var(--font-head);
-  white-space: nowrap;
-}
-
-/* Hilfslinien und die gestrichelte Linie der Gegner */
+/* Hilfslinien */
 .cg {
   position: absolute;
   top: 0;
@@ -104,35 +129,6 @@
   background: var(--line);
 }
 
-.cref {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  margin-left: -1px;
-  border-left: 2px dashed var(--muted);
-}
-
-.cbar {
-  position: absolute;
-  top: 50%;
-  height: 20px;
-  margin-top: -10px;
-  border-radius: 0 7px 7px 0;
-}
-
-.cbar.less {
-  border-radius: 7px 0 0 7px;
-}
-
-.str-none {
-  position: absolute;
-  top: 50%;
-  left: calc(50% + 12px);
-  transform: translateY(-50%);
-}
-
-.str-axis .str-plot span,
 .dot-axis span {
   position: absolute;
   top: 3px;
@@ -154,6 +150,21 @@
 
 .key.rund {
   border-radius: 50%;
+}
+
+.key.own {
+  width: 20px;
+  height: 3px;
+  background: var(--me);
+  vertical-align: 4px;
+}
+
+.key.dash {
+  width: 20px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed var(--muted);
+  vertical-align: 4px;
 }
 
 .key.tick {
@@ -262,19 +273,24 @@
 }
 
 @media (max-width: 760px) {
-  .str-row {
-    grid-template-columns: 1fr 100px;
-    padding: 6px 0;
-  }
-
-  .str-row > .str-plot {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .str-row > .btn,
-  .str-head > span,
-  .str-axis > span {
+  .web.wide {
     display: none;
+  }
+
+  .web.narrow {
+    display: block;
+    max-width: 420px;
+  }
+
+  .web-name {
+    font-size: 13px;
+  }
+
+  .web-value {
+    font-size: 19px;
+  }
+
+  .web-diff {
+    font-size: 12px;
   }
 }
