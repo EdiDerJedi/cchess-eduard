@@ -3,6 +3,7 @@
 // Findet Stellungen aus der Eröffnung, in denen immer wieder derselbe Fehler passiert.
 
 import { Chess } from "../vendor/chess.js";
+import { DAY } from "../core/util.js";
 import { store } from "../store/state.js";
 
 const OPENING_PLIES = 24;
@@ -153,4 +154,19 @@ export function openingMistakes() {
   mistakesCacheRev = store.rev;
 
   return mistakesCache;
+}
+
+/** Lernstand einer Stellung: solvedAt = zuletzt selbst gelöst, runs = Durchgänge. */
+export const fixProgress = (id) => store.opfix[id] || { runs: 0 };
+
+// Bis Dezember 2026 gab es Wiederholungen nach festen Abständen. Daraus lässt sich ablesen, wann gelöst wurde
+const OLD_REVIEW_DAYS = [1, 3, 7, 16, 35];
+
+const solvedAt = ({ solvedAt, level, due }) =>
+  solvedAt || (level > 0 ? due - OLD_REVIEW_DAYS[level - 1] * DAY : 0);
+
+/** Selbst gelöst, und seitdem ist der Fehler in keiner Partie mehr passiert. */
+export function isFixed(mistake) {
+  const time = solvedAt(fixProgress(mistake.id));
+  return time > 0 && !mistake.occ.some((occurrence) => occurrence.bad && occurrence.end > time);
 }

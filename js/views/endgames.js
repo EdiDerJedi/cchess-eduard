@@ -12,6 +12,7 @@ import { LESSON_GROUPS, LESSONS } from "../data/endgame-lessons.js";
 import { createEngineTrainer } from "../components/engine-trainer.js";
 import {
   dueLessons,
+  endgameExperience,
   lessonById,
   lessonProgress,
   lessonStatus,
@@ -21,7 +22,6 @@ import {
 } from "../training/endgame-progress.js";
 import { HELP_LABELS, helpMarks } from "../training/endgame-marks.js";
 import { buildRound, GOAL_TEXTS, lessonRules } from "../training/endgame-rules.js";
-import { endgameExperience, logTraining } from "../training/daily-plan.js";
 import { turnHead } from "../components/mascot.js";
 import { factLine } from "../components/facts.js";
 
@@ -611,7 +611,6 @@ function renderPractice(page, lesson, rerender) {
       if (outcome.win && round.i === round.list.length - 1 && !round.done) {
         round.done = true;
         await recordLesson(lesson.id, round.clean);
-        await logTraining("endspiel", lesson.id);
       }
     },
   });

@@ -58,3 +58,24 @@ export async function recordLesson(id, clean) {
 }
 
 export const markLearned = (id) => saveEndgame(id, { ...lessonProgress(id), learned: true });
+
+/** Welche Endspiele kamen in den eigenen Partien vor, und wie liefen sie? */
+export function endgameExperience() {
+  const byLesson = {};
+
+  for (const game of store.games) {
+    for (const [, lessonId, , , loss] of store.analysis.get(game.id)?.cmp?.e || []) {
+      if (!lessonId) {
+        continue;
+      }
+      const entry = (byLesson[lessonId] ??= { id: lessonId, n: 0, loss: 0, bad: 0 });
+      entry.n++;
+      entry.loss += loss;
+      if (loss >= 20) {
+        entry.bad++;
+      }
+    }
+  }
+
+  return byLesson;
+}

@@ -22,7 +22,6 @@ import {
   THEMES,
   weightedThemes,
 } from "../training/tactics.js";
-import { logTraining } from "../training/daily-plan.js";
 import { turnHead } from "../components/mascot.js";
 import { more } from "../components/more.js";
 import { factLine } from "../components/facts.js";
@@ -455,13 +454,6 @@ function renderPuzzle(container, current, { onDone, next }) {
     const solved = isClean();
 
     state.diff = await recordPuzzle(puzzle, solved, repeat);
-
-    if (!state.revealed) {
-      for (const key of puzzle.k) {
-        await logTraining("lichess", key, false);
-      }
-      await logTraining("lichess");
-    }
 
     if (!isClosed) {
       if (!state.revealed) {

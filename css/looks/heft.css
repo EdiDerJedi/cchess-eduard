@@ -183,13 +183,12 @@
 
   /* Brett: helle Felder weiß, dunkle mit dem Füller schraffiert */
   & .board,
-  & .step-sq,
   & .practice-sq {
     outline: 2px solid var(--ink);
     background: #fff;
   }
 
-  & :is(.sq, .step-sq, .practice-sq).dark {
+  & :is(.sq, .practice-sq).dark {
     background: repeating-linear-gradient(135deg, #fff 0 3px, #a9bee6 3px 4px);
   }
 
@@ -230,12 +229,6 @@
 
   & .sq.key::after {
     background: var(--ring) center / 100% 100%;
-  }
-
-  /* Der Haken im Plan ist mit Rotstift gesetzt */
-  & .step-check {
-    color: var(--bad);
-    rotate: 6deg;
   }
 }
 

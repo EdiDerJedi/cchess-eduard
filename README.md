@@ -50,7 +50,7 @@ cchess/
    ├─ analysis/        Partien auswerten: Fehler, Zugbewertung, Endspielarten
    ├─ stats/           Statistiken und Vergleich mit anderen Spielern
    ├─ explain/         Erklärungen in deutschen Sätzen
-   ├─ training/        Regeln der Übungen: Puzzles, Endspiele, Eröffnungen, Tagesplan
+   ├─ training/        Regeln der Übungen: eigene Fehler, Puzzles, Endspiele, Eröffnungen
    ├─ data/            Feste Inhalte: Lektionen, Eröffnungskurse, Tipps, Vergleichswerte
    ├─ components/      Bausteine der Oberfläche: Brett, Diagramme, Tabellen
    ├─ views/           Eine Datei pro Seite
@@ -76,7 +76,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 
 - `store/state.js` enthält alle Daten der laufenden App (`store`).
 - Ändert sich etwas, ruft der Code `emit("games")` oder ein ähnliches Ereignis auf. Seiten, die es betrifft, zeichnen sich dann neu.
-- Die Adresse bestimmt die Seite: `#/heute` zeigt `js/views/plan.js`. Die Liste steht in `js/main.js` unter `ROUTES`, das Menü mit seinen Reitern darüber unter `AREAS`. Welche Seite beim Öffnen kommt, steht dort unter `START_PAGE`.
+- Die Adresse bestimmt die Seite: `#/fehler` zeigt `js/views/mistakes.js`. Die Liste steht in `js/main.js` unter `ROUTES`, das Menü mit seinen Reitern darüber unter `AREAS`. Welche Seite beim Öffnen kommt, steht dort unter `START_PAGE`.
 - Beim ersten Besuch zeigt `js/main.js` statt der Seite das Willkommen aus `js/views/welcome.js`.
 - Jede Seite hat eine Funktion `render()`. Gibt sie eine Funktion zurück, räumt diese beim Verlassen der Seite auf.
 
@@ -96,7 +96,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 | Grenzen für Fehler und Patzer | `js/analysis/mistakes.js` |
 | Grenzen für brillante und großartige Züge | `js/analysis/grades.js` |
 | Rechentiefe von Stockfish | in der App unter Einstellungen, Startwert in `js/store/state.js` |
-| Auswahl der Tagesaufgaben | `js/training/daily-plan.js` |
+| Unterpunkte, Farben und Stapelgröße bei „Eigene Fehler“ | `js/training/mistake-areas.js` |
 | Stockfish-Version tauschen | siehe [Die große Stockfish-Datei](#die-große-stockfish-datei) |
 
 Nach einer Änderung die Seite im Browser neu laden. Einen Build-Schritt gibt es nicht.

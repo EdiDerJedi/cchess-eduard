@@ -40,12 +40,6 @@ export async function saveTactics(progress) {
   emit("puzzles");
 }
 
-/** Trainingsplan für heute. */
-export const savePlan = (plan) => {
-  store.plan = plan;
-  return dbPut("meta", { id: "plan", value: plan });
-};
-
 export async function saveTrainerErrors() {
   await dbPut("meta", { id: "trainerErr", value: store.trainerErr });
 }

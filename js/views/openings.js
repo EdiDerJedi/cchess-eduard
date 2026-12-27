@@ -11,8 +11,6 @@ import { saveOpening, saveTrainerErrors } from "../store/progress.js";
 import { summary } from "../stats/summary.js";
 import { Board } from "../components/board.js";
 import { courses } from "../training/opening-courses.js";
-import { openingMistakeSummary, renderList, renderTrainer } from "./opening-mistakes.js";
-import { logTraining } from "../training/daily-plan.js";
 import { turnHead } from "../components/mascot.js";
 
 const REVIEW_DAYS = [1, 3, 7, 16, 35];
@@ -38,12 +36,9 @@ function lineStatus(key) {
 const gamesOfCourse = (course) =>
   store.games.filter((game) => game.color === course.side && course.families.includes(game.family));
 
-/** Kursliste, Kurs, Variante oder Eröffnungsfehler, je nach Adresse. */
+/** Kursliste, Kurs oder Variante, je nach Adresse. */
 export function render(page, rerender, param, query) {
   const [courseId, lineId] = (param || "").split("/");
-  if (courseId === "fehler") {
-    return lineId ? renderTrainer(page, rerender, lineId) : renderList(page, rerender);
-  }
   const course = courses().find((item) => item.id === courseId);
   if (!course) {
     return renderCourses(page);
@@ -53,53 +48,6 @@ export function render(page, rerender, param, query) {
   return selectedLine
     ? renderLine(page, course, selectedLine, query.modus === "ueben" ? "practice" : "learn", rerender)
     : renderCourse(page, course);
-}
-
-/** Welche Variante ist als Nächstes dran? Wird auch vom Trainingsplan benutzt. */
-export function nextLine() {
-  const ranked = courses()
-    .map((course) => ({ c: course, n: gamesOfCourse(course).length }))
-    .sort((a, b) => b.n - a.n);
-
-  const candidates = ranked.flatMap(({ c: course, n: count }) =>
-    course.lines.map((line) => ({
-      c: course,
-      l: line,
-      n: count,
-      st: lineStatus(line.key),
-      p: lineProgress(line.key),
-    })),
-  );
-
-  // Erst fällige, dann unsichere, dann neue aus Eröffnungen, die man schon spielt oder lernt
-  const next =
-    candidates.find((candidate) => candidate.p.level > 0 && candidate.st.cls === "due") ||
-    candidates.find((candidate) => candidate.st.cls === "due") ||
-    candidates.find(
-      (candidate) =>
-        candidate.st.cls === "new" &&
-        (candidate.n >= 3 || candidate.c.lines.some((line) => lineProgress(line.key).runs)),
-    ) ||
-    candidates.find((candidate) => candidate.st.cls === "new");
-
-  if (next) {
-    return {
-      course: next.c.name,
-      name: next.l.name,
-      learned: next.p.learned,
-      href: `#/eroeffnungen/${next.c.id}/${next.l.id}${next.p.learned ? "?modus=ueben" : ""}`,
-      why:
-        next.st.cls === "due"
-          ? next.p.level > 0
-            ? "Diese Variante ist zur Wiederholung fällig."
-            : "Diese Variante sitzt noch nicht."
-          : next.n >= 3
-            ? `Diese Eröffnung kam in ${next.n} deiner Partien vor.`
-            : "Eine neue Variante für dein Repertoire.",
-    };
-  }
-
-  return null;
 }
 
 /** Alle Kurse, häufig gespielte Eröffnungen zuerst. */
@@ -121,28 +69,52 @@ function renderCourses(page) {
     ),
   );
 
-  const openingFixes = openingMistakeSummary();
+  const trainerErr = Object.entries(store.trainerErr || {})
+    .filter(([, value]) => value.n > 0)
+    .sort((a, b) => b[1].n - a[1].n);
 
-  page.append(
-    el(
-      "a",
-      { class: "card opfix-teaser", href: "#/eroeffnungen/fehler" },
+  if (trainerErr.length) {
+    page.append(
       el(
         "div",
-        null,
-        el("h3", null, "Meine Eröffnungsfehler"),
-        el(
-          "div",
-          { class: "muted" },
-          openingFixes.repeated.length
-            ? `${openingFixes.repeated.length === 1 ? "Eine Stellung, in der" : `${openingFixes.repeated.length} Stellungen, in denen`} du in den ersten 12 Zügen immer wieder denselben Fehler machst.`
-            : "Hier erscheinen die Fehler, die du in den ersten 12 Zügen deiner Partien immer wieder machst.",
-        ),
+        { class: "card" },
+        el("h3", null, "Im Eröffnungstrainer falsch gespielt"),
+        trainerErr.slice(0, 8).map(([value, label]) => {
+          const [lineKey, stepIndex] = value.split("#");
+          const [courseId, lineId] = lineKey.split("/");
+          const course = courses().find((item) => item.id === courseId);
+          const courseLine = course?.lines.find((line) => line.id === lineId);
+
+          if (!courseLine) {
+            return null;
+          }
+          const step = courseLine.steps[+stepIndex];
+
+          return el(
+            "div",
+            { class: "linerow" },
+            el("div", { class: "lineno" }, label.n + "×"),
+            el(
+              "div",
+              { class: "linebody" },
+              el("b", null, `${course.name}: ${courseLine.name}`),
+              el(
+                "div",
+                { class: "muted small" },
+                `Zug ${Math.floor(+stepIndex / 2) + 1}: richtig ist ${figurine(step.san)}. ${step.note}`,
+              ),
+            ),
+            el("span"),
+            el(
+              "a",
+              { class: "btn ghost", href: `#/eroeffnungen/${courseId}/${lineId}?modus=ueben` },
+              "Variante üben",
+            ),
+          );
+        }),
       ),
-      openingFixes.due ? el("span", { class: "duechip" }, `${openingFixes.due} zu trainieren`) : null,
-      el("span", { class: "btn" }, "Ansehen ▸"),
-    ),
-  );
+    );
+  }
 
   page.append(el("h2", null, "Kurse"));
   const ranked = courses()
@@ -599,9 +571,6 @@ function renderLine(page, course, line, mode, rerender) {
     }
 
     await saveOpening(line.key, progress);
-    if (mode === "practice") {
-      await logTraining("kurs", line.key);
-    }
 
     if (!isClosed) {
       draw();

@@ -189,6 +189,36 @@
     stroke: #a6f56b;
   }
 
+  /* Eigene Fehler: leuchtende Linien in der Farbe der Dringlichkeit */
+  & .card.mirror {
+    --bad: #ff6b61;
+    --warn: #ffc04d;
+    --good: #8fdc58;
+    background: linear-gradient(180deg, #141512, #0d0e0c);
+  }
+
+  & .mirror-row i {
+    box-shadow: 0 0 10px var(--lv);
+  }
+
+  & .mirror-row s::after {
+    background: #11120f;
+  }
+
+  & .mirror-row i::after {
+    border-width: 2px;
+    background: #fff;
+    box-shadow: 0 0 12px var(--lv);
+  }
+
+  & .level i {
+    box-shadow: 0 0 9px var(--lv);
+  }
+
+  & .card.area {
+    border-top: 3px solid var(--lv);
+  }
+
   /* Weiße Schrift braucht dunklere Flächen als die Textfarben */
   & .res.win {
     background: #4f7d28;
@@ -241,7 +271,7 @@
   }
 
   /* Symbole auf hellen Holzfeldern */
-  & :is(.step-sq, .practice-sq).light {
+  & .practice-sq.light {
     color: #5b3a24;
   }
 
@@ -281,11 +311,11 @@
     pointer-events: none;
   }
 
-  & :is(.sq, .step-sq, .practice-sq).light {
+  & :is(.sq, .practice-sq).light {
     background: linear-gradient(135deg, #edd5ae, #e3c79b);
   }
 
-  & :is(.sq, .step-sq, .practice-sq).dark {
+  & :is(.sq, .practice-sq).dark {
     background: linear-gradient(135deg, #96654a, #87583a);
   }
 

@@ -36,32 +36,24 @@ export function winningPosition(game, analysis) {
   return out;
 }
 
-/** Nicht gewonnene Partien, in denen man am Zug war und mindestens 90 % Gewinnchance hatte. */
-export function missedWins() {
-  const wins = [];
+/** Nicht gewonnen, obwohl man am Zug war und mindestens 90 % Gewinnchance hatte? */
+export function isMissedWin(game) {
+  const analysis = store.analysis.get(game.id);
 
-  for (const game of store.games) {
-    if (game.result === "win") {
-      continue;
-    }
-    const analysis = store.analysis.get(game.id);
-
-    if (analysis && !analysis.skipped && analysis.ev?.length) {
-      if (
-        analysis.ev.some(
-          (evaluation, index) =>
-            index % 2 === (game.color === "w" ? 0 : 1) &&
-            index < analysis.ev.length - 1 &&
-            winPercent(evaluation, game.color) >= 90,
-        )
-      ) {
-        wins.push(game);
-      }
-    }
-  }
-
-  return wins;
+  return (
+    game.result !== "win" &&
+    !!analysis &&
+    !analysis.skipped &&
+    !!analysis.ev?.some(
+      (evaluation, index) =>
+        index % 2 === (game.color === "w" ? 0 : 1) &&
+        index < analysis.ev.length - 1 &&
+        winPercent(evaluation, game.color) >= 90,
+    )
+  );
 }
+
+export const missedWins = () => store.games.filter(isMissedWin);
 
 export const winProgress = (id) => {
   return (store.wins ||= {})[id] || { tries: 0, won: 0, clean: 0 };

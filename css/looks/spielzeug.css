@@ -121,11 +121,11 @@
   }
 
   /* Brett */
-  & :is(.sq, .step-sq, .practice-sq).light {
+  & :is(.sq, .practice-sq).light {
     background: var(--tile-light) center / 100% 100%;
   }
 
-  & :is(.sq, .step-sq, .practice-sq).dark {
+  & :is(.sq, .practice-sq).dark {
     background: var(--tile-dark) center / 100% 100%;
   }
 

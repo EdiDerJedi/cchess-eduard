@@ -647,7 +647,7 @@ function pairChart(mistakes) {
           el(
             "div",
             { class: "dot-name" },
-            el("a", { href: "#/training?cat=" + mistake.cat }, mistake.name),
+            el("a", { href: "#/fehler/" + mistake.cat }, mistake.name),
             el(
               "span",
               { class: "r" },
