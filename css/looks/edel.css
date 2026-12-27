@@ -519,6 +519,13 @@
   }
 }
 
+/* Ohne Kasten hat der Regler am Handy sonst keinen Platz für die letzte Stufe */
+@media (max-width: 760px) {
+  [data-look="edel"] .play-level {
+    padding-inline: 8px;
+  }
+}
+
 /* Figuren */
 [data-look="edel"] {
   & .pc.wK {

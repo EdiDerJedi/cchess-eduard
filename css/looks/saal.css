@@ -526,6 +526,10 @@
 
 @media (max-width: 760px) {
   [data-look="saal"] {
+    & .play-elo {
+      font-size: 64px;
+    }
+
     & .board-row {
       padding: 10px;
     }
