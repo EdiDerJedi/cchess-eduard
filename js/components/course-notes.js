@@ -88,9 +88,11 @@ export function courseSplit(comparison) {
   );
 }
 
-/** Kurze Zeile für die Partienliste: ein Punkt je eigenem Kurszug, dann wer abgewichen ist. */
-export function courseSummary(game) {
-  const comparison = compareWithCourse(game);
+/** Kurze Zeile für die Partienliste. */
+export const courseSummary = (game) => courseLine(compareWithCourse(game));
+
+/** Die Zeile zu einem Vergleich: ein Punkt je eigenem Kurszug, dann wer abgewichen ist. */
+export function courseLine(comparison) {
   const { kind, ply, ownMoves, rating } = comparison;
 
   if (kind === "none") {
