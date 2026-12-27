@@ -5,6 +5,7 @@
 
 import { el } from "../core/dom.js";
 import { t } from "../core/i18n.js";
+import { SITES } from "../core/sites.js";
 import { checkAccounts } from "../store/accounts.js";
 import { hasAccount, store } from "../store/state.js";
 import { addSample, saveSettings } from "../store/games.js";
@@ -27,11 +28,34 @@ export const needsWelcome = () => !hasAccount() && !store.settings.visited && !s
 export function render(page, rerender) {
   let isBusy = false;
 
-  const nameInput = (id, placeholder) =>
-    el("input", { type: "text", id, placeholder, autocomplete: "off", autocapitalize: "off", spellcheck: false });
+  // Die Werte sind die Namen der Einstellungen, siehe js/store/state.js
+  const siteField = el(
+    "select",
+    {
+      "aria-label": t("Schachseite"),
+      onchange: () => {
+        updateLabel();
+        showError("");
+        nameField.focus();
+      },
+    },
+    el("option", { value: "username" }, SITES.chesscom),
+    el("option", { value: "lichess" }, SITES.lichess),
+  );
 
-  const nameField = nameInput("welcome-name", t("Dein chess.com-Name"));
-  const lichessField = nameInput("welcome-lichess", t("Dein Lichess-Name"));
+  const nameField = el("input", {
+    type: "text",
+    autocomplete: "off",
+    autocapitalize: "off",
+    spellcheck: false,
+  });
+
+  const updateLabel = () => {
+    const label = siteField.value === "lichess" ? t("Dein Lichess-Name") : t("Dein chess.com-Name");
+    nameField.placeholder = label;
+    nameField.setAttribute("aria-label", label);
+  };
+  updateLabel();
 
   const goButton = el("button", { class: "btn", type: "submit" }, t("Los geht’s"));
   const message = el("p", { class: "msg bad", role: "alert", hidden: true });
@@ -41,19 +65,20 @@ export function render(page, rerender) {
     message.hidden = !text;
   };
 
-  /** Prüft die Namen, damit ein Tippfehler gleich auffällt. */
+  /** Prüft den Namen, damit ein Tippfehler gleich auffällt. */
   async function submit(event) {
     event.preventDefault();
-    const names = { username: nameField.value.trim(), lichess: lichessField.value.trim() };
+    const name = nameField.value.trim();
 
     if (isBusy) {
       return;
     }
-    if (!names.username && !names.lichess) {
+    if (!name) {
       showError(t("Tipp zuerst deinen Namen ein. Oder sieh dich unten ohne Namen um."));
       return nameField.focus();
     }
 
+    const names = { username: "", lichess: "", [siteField.value]: name };
     isBusy = goButton.disabled = true;
     goButton.textContent = t("Suche dich …");
     showError("");
@@ -65,7 +90,7 @@ export function render(page, rerender) {
       showError(error.message);
       isBusy = goButton.disabled = false;
       goButton.textContent = t("Los geht’s");
-      (error.field === "lichess" ? lichessField : nameField).focus();
+      nameField.focus();
     }
   }
 
@@ -90,14 +115,18 @@ export function render(page, rerender) {
       el(
         "form",
         { class: "row welcome-form", onsubmit: submit },
-        el("label", { class: "sr-only", for: "welcome-name" }, t("Dein chess.com-Name")),
+        siteField,
         nameField,
-        el("label", { class: "sr-only", for: "welcome-lichess" }, t("Dein Lichess-Name")),
-        lichessField,
         goButton,
       ),
       message,
-      el("p", { class: "muted small" }, t("Ein Name genügt, ohne Passwort. Deine Daten bleiben auf diesem Gerät.")),
+      el(
+        "p",
+        { class: "muted small" },
+        t(
+          "Ohne Passwort. Deine Daten bleiben auf diesem Gerät. Ein zweites Konto kannst du später in den Einstellungen ergänzen.",
+        ),
+      ),
       el(
         "div",
         { class: "welcome-alt" },

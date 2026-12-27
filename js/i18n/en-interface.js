@@ -1037,8 +1037,9 @@ export default {
   "Hallo! Wo spielst du Schach?": "Hello! Where do you play chess?",
   "Ich suche deine Fehler heraus und mache Übungen daraus.":
     "I’ll find your mistakes and turn them into exercises.",
-  "Ein Name genügt, ohne Passwort. Deine Daten bleiben auf diesem Gerät.":
-    "One name is enough, no password. Your data stays on this device.",
+  Schachseite: "Chess site",
+  "Ohne Passwort. Deine Daten bleiben auf diesem Gerät. Ein zweites Konto kannst du später in den Einstellungen ergänzen.":
+    "No password. Your data stays on this device. You can add a second account later in the settings.",
   "Erst eine Beispielpartie ansehen": "View a sample game first",
   ausgezeichnet: "excellent",
   gut: "good",
