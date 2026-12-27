@@ -95,7 +95,7 @@
 
 /* Zugliste */
 .moves {
-  max-height: 300px;
+  max-height: 440px;
   overflow: auto;
   padding: 10px;
 }
@@ -131,6 +131,53 @@
 .mv.cur {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* Vergleich mit dem Eröffnungskurs, der Punkt .course-lamp steht in components.css */
+.course-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px 4px;
+}
+
+.course-head > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+.mv.on-course:not(.cur) {
+  border-radius: 0 8px 8px 0;
+  box-shadow: inset 3px 0 0 var(--good);
+}
+
+.course-split {
+  margin: 6px 0;
+  padding: 11px 14px;
+  border: 1px solid var(--tone);
+  border-radius: 10px;
+}
+
+.course-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.course-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: baseline;
+  margin: 6px 0 0 21px;
+}
+
+.course-facts .link {
+  margin-left: auto;
+}
+
+.course-played {
+  color: var(--tone);
 }
 
 /* Kommentar zum aktuellen Zug. --gc = Farbe der Zugbewertung */

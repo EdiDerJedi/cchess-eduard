@@ -7,6 +7,7 @@ import { fmtDateTime, fmtNumber, TIME_CLASSES } from "../core/util.js";
 import { gradeIcon } from "../core/icons.js";
 import { gameAccuracy } from "../analysis/grades.js";
 import { store } from "../store/state.js";
+import { courseSummary } from "./course-notes.js";
 
 export const RESULT_LABELS = { win: "Sieg", draw: "Remis", loss: "Niederlage" };
 
@@ -28,8 +29,8 @@ export function timeClassChips(selected, onSelect, games = store.games) {
   );
 }
 
-/** Tabelle mit Partien. Ein Klick öffnet die Partie. */
-export function gameTable(games) {
+/** Tabelle mit Partien. Ein Klick öffnet die Partie. withCourse = Vergleich mit dem Eröffnungskurs zeigen. */
+export function gameTable(games, { withCourse = false } = {}) {
   return el(
     "table",
     { class: "tbl" },
@@ -60,6 +61,7 @@ export function gameTable(games) {
             "td",
             { class: "muted hide-s" },
             game.opening.length > 46 ? game.opening.slice(0, 45) + "…" : game.opening,
+            withCourse ? courseSummary(game) : null,
           ),
           el(
             "td",

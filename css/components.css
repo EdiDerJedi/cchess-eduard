@@ -392,6 +392,60 @@ i.m {
   border-bottom: 0;
 }
 
+/* Vergleich mit dem Eröffnungskurs. --tone = Farbe der Abweichung */
+.tone-good {
+  --tone: var(--good);
+}
+
+.tone-info {
+  --tone: var(--info);
+}
+
+.tone-warn {
+  --tone: var(--warn);
+}
+
+.tone-bad {
+  --tone: var(--bad);
+}
+
+.tone-neutral {
+  --tone: var(--muted);
+}
+
+.course-lamp {
+  flex: none;
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.course-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 9px;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.course-line.muted {
+  color: var(--muted);
+}
+
+.course-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.course-dots .course-lamp {
+  width: 7px;
+  height: 7px;
+}
+
 .click {
   cursor: pointer;
 }

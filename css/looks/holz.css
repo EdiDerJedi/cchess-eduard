@@ -147,6 +147,11 @@
     box-shadow: 0 0 10px rgb(129 182 76 / 0.35);
   }
 
+  /* Vergleich mit dem Eröffnungskurs */
+  & .course-lamp {
+    box-shadow: 0 0 8px var(--tone);
+  }
+
   /* Netzdiagramm im Vergleich: leuchtende Neonröhre auf fast schwarzem Grund */
   & .card.staerke {
     --line: rgb(155 229 100 / 0.14);

@@ -39,6 +39,8 @@ import { createExplorer } from "../components/explorer.js";
 import { createLinePlayer } from "../components/line-player.js";
 import { explainPly } from "../explain/explain.js";
 import { whyBox } from "../components/why-box.js";
+import { courseHead, courseSplit } from "../components/course-notes.js";
+import { compareWithCourse } from "../training/course-compare.js";
 import { brilliantText, resolveSacrifice } from "../explain/brilliant-text.js";
 
 const GRADE_TEXTS = {
@@ -397,7 +399,8 @@ export function render(page, rerender, param, query) {
   const moveList = el("div", { class: "moves" });
   const evalgraph = el("div", { class: "evalgraph" });
   const tabs = el("div", { class: "chips rtabs" });
-  const movesCard = el("div", { class: "card pad0 movescard" }, moveList);
+  const courseBox = el("div");
+  const movesCard = el("div", { class: "card pad0 movescard" }, courseBox, moveList);
 
   /** Leiste mit Name, Wertung und Genauigkeit über und unter dem Brett. */
   const playerStrip = (name, rating, color, isMine) => {
@@ -741,9 +744,18 @@ export function render(page, rerender, param, query) {
     );
   }
 
-  /** Zugliste mit den Symbolen der Zugbewertung. */
+  /** Zugliste mit den Symbolen der Zugbewertung und dem Vergleich mit dem Eröffnungskurs. */
   function drawMoves() {
     moveList.replaceChildren();
+    const comparison = compareWithCourse(game);
+    const split = courseSplit(comparison);
+    courseBox.replaceChildren(courseHead(comparison));
+
+    // Der Kasten steht vor einem abweichenden Zug von Weiß und unter einem von Schwarz.
+    // Am Ende des Kurses steht er unter dem letzten Kurszug.
+    const splitRow = Math.floor((comparison.kind === "end" ? comparison.ply - 1 : comparison.ply) / 2) * 2;
+    const isSplitBefore = comparison.kind !== "end" && comparison.ply % 2 === 0;
+
     for (let i = 0; i < moves.length; i += 2) {
       const mrow = el("div", { class: "mrow" }, el("span", { class: "no" }, i / 2 + 1));
 
@@ -758,14 +770,22 @@ export function render(page, rerender, param, query) {
         mrow.append(
           el(
             "span",
-            { class: "mv" + (ply === item + 1 ? " cur" : ""), onclick: () => goTo(item + 1) },
+            {
+              class:
+                "mv" + (ply === item + 1 ? " cur" : "") + (comparison.onCourse?.[item] ? " on-course" : ""),
+              onclick: () => goTo(item + 1),
+            },
             figurine(moves[item].san),
             grade && MARKED_GRADES.has(grade) ? gradeIcon(grade, 17, GRADES[grade].label) : null,
           ),
         );
       }
 
-      moveList.append(mrow);
+      if (split && i === splitRow) {
+        moveList.append(...(isSplitBefore ? [split, mrow] : [mrow, split]));
+      } else {
+        moveList.append(mrow);
+      }
     }
   }
 

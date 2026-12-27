@@ -31,7 +31,7 @@ const GREAT_GAP = 12;
 const colorAtPly = (ply) => (ply % 2 === 0 ? "w" : "b");
 
 /** Wie viel Gewinnchance ein Zug gekostet hat. */
-const winLoss = (evals, ply) =>
+export const winLoss = (evals, ply) =>
   Math.max(0, winPercent(evals[ply], colorAtPly(ply)) - winPercent(evals[ply + 1], colorAtPly(ply)));
 
 /** Genauigkeit eines Zugs (0 bis 100) aus dem Verlust an Gewinnchance. */

@@ -180,7 +180,7 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "card" },
-      gameTable(games.slice(0, view.limit)),
+      gameTable(games.slice(0, view.limit), { withCourse: true }),
       games.length > view.limit
         ? el(
             "button",
