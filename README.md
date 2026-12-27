@@ -88,7 +88,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 - `store/state.js` enthält alle Daten der laufenden App (`store`).
 - Ändert sich etwas, ruft der Code `emit("games")` oder ein ähnliches Ereignis auf. Seiten, die es betrifft, zeichnen sich dann neu.
 - Die Adresse bestimmt die Seite: `#/fehler` zeigt `js/views/mistakes.js`. Die Liste steht in `js/main.js` unter `ROUTES`, das Menü mit seinen Reitern darüber unter `AREAS`. Welche Seite beim Öffnen kommt, steht dort unter `START_PAGE`.
-- Beim ersten Besuch zeigt `js/main.js` statt der Seite das Willkommen aus `js/views/welcome.js`.
+- Beim ersten Besuch zeigt `js/main.js` statt der Seite das Willkommen aus `js/views/welcome.js`, nach der Eingabe des Namens geht es mit `#/willkommen` weiter.
 - Jede Seite hat eine Funktion `render()`. Gibt sie eine Funktion zurück, räumt diese beim Verlassen der Seite auf.
 
 ## Wo ändere ich was?
@@ -98,7 +98,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 | Farben oder Schrift eines Looks ändern | passende Datei in `css/looks/`, oben bei den Variablen |
 | andere Figuren | SVG-Dateien in `assets/pieces/<look>/` austauschen |
 | einen neuen Look | siehe [Looks](#looks) |
-| das Willkommen | `js/views/welcome.js`, die Beispielpartie steht in `js/data/sample-game.js` |
+| das Willkommen | `js/views/welcome.js`, die Seite danach `js/views/first-look.js`, beide mit `css/welcome.css`. Die Beispielpartie steht in `js/data/sample-game.js` |
 | eine Seite umbauen | passende Datei in `js/views/` |
 | eine neue Seite | Datei in `js/views/` anlegen und in `js/main.js` bei `ROUTES` eintragen, für einen Reiter auch bei `AREAS` |
 | Eröffnungen ergänzen | `js/data/opening-courses.js` |

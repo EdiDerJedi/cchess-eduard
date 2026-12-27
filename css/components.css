@@ -126,27 +126,6 @@
   height: 17px;
 }
 
-/* Willkommen */
-.welcome {
-  max-width: 940px;
-  margin: 0 auto;
-}
-
-.welcome-form input {
-  flex: 1 1 200px;
-  font-size: 18px;
-}
-
-.welcome-alt {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.welcome-looks {
-  margin-top: 46px;
-}
-
 /* Auswahl des Looks */
 .looks {
   display: grid;

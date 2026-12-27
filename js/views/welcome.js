@@ -1,6 +1,7 @@
 // welcome.js
 //
 // Willkommen beim ersten Besuch: chess.com-Name eingeben, umsehen oder eine Sicherung einlesen.
+// Nach dem Namen geht es mit js/views/first-look.js weiter.
 
 import { el } from "../core/dom.js";
 import { loadMonths } from "../chesscom/api.js";
@@ -8,8 +9,15 @@ import { store } from "../store/state.js";
 import { addSample, saveSettings } from "../store/games.js";
 import { backupButton } from "../store/backup.js";
 import { restoreOffer } from "../components/restore-offer.js";
-import { say } from "../components/mascot.js";
-import { lookPicker } from "../components/look-picker.js";
+import { Board } from "../components/board.js";
+import { lookLine } from "../components/look-picker.js";
+
+/** Stellung auf dem Brett unten: Der Springer gabelt König und Turm. */
+const FORK = {
+  fen: "r1b1kbnr/ppNp1ppp/2n1pq2/8/4P3/8/PPP2PPP/RNBQKB1R b KQkq - 0 6",
+  lastMove: "b5c7",
+  arrows: [{ uci: "c7e8" }, { uci: "c7a8" }],
+};
 
 /** Zeigen, solange es weder einen Namen noch Partien gibt und niemand „umsehen“ gewählt hat. */
 export const needsWelcome = () => !store.settings.username && !store.settings.visited && !store.games.length;
@@ -55,7 +63,7 @@ export function render(page, rerender) {
     try {
       await loadMonths(username);
       await saveSettings({ username, visited: true });
-      open("#/uebersicht");
+      open("#/willkommen");
     } catch (error) {
       showError(
         error.notFound
@@ -77,36 +85,31 @@ export function render(page, rerender) {
     }
   }
 
+  const boardBox = el("div");
+
   page.append(
     el(
       "div",
       { class: "welcome" },
       restoreOffer(() => open("#/uebersicht")),
-      say(
-        "froh",
-        el("h1", null, "Hallo! Zeig mir deine Partien."),
-        el("p", null, "Ich suche deine Fehler heraus und mache daraus Übungen, jeden Tag ein paar Minuten."),
-        el(
-          "form",
-          { class: "row welcome-form", onsubmit: submit },
-          el("label", { class: "sr-only", for: "welcome-name" }, "Dein chess.com-Name"),
-          nameField,
-          goButton,
-        ),
-        message,
-        el(
-          "p",
-          { class: "muted small" },
-          "Kein Passwort nötig, die Partien sind öffentlich. Alles bleibt auf diesem Gerät.",
-        ),
+      el("h1", null, "Hallo! Wie heißt du auf chess.com?"),
+      el("p", { class: "welcome-lead" }, "Ich suche deine Fehler heraus und mache Übungen daraus."),
+      el(
+        "form",
+        { class: "row welcome-form", onsubmit: submit },
+        el("label", { class: "sr-only", for: "welcome-name" }, "Dein chess.com-Name"),
+        nameField,
+        goButton,
       ),
+      message,
+      el("p", { class: "muted small" }, "Ohne Passwort. Deine Daten bleiben auf diesem Gerät."),
       el(
         "div",
         { class: "welcome-alt" },
         el(
           "button",
           {
-            class: "btn ghost",
+            class: "link",
             onclick: async () => {
               await saveSettings({ visited: true });
               open("#/partie/" + encodeURIComponent((await addSample()).id));
@@ -114,12 +117,17 @@ export function render(page, rerender) {
           },
           "Erst eine Beispielpartie ansehen",
         ),
-        backupButton("Sicherung einlesen", (error) => (error ? showError(error) : open("#/uebersicht"))),
+        backupButton(
+          "Sicherung einlesen",
+          (error) => (error ? showError(error) : open("#/uebersicht")),
+          "link",
+        ),
       ),
-      el("h2", { class: "welcome-looks" }, "Wie soll es aussehen?"),
-      lookPicker(),
+      lookLine(),
     ),
+    el("div", { class: "welcome-stage", "aria-hidden": "true" }, boardBox),
   );
 
+  new Board(boardBox).set(FORK.fen, { ...FORK, quiet: true });
   nameField.focus({ preventScroll: true });
 }

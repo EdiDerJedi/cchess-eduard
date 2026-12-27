@@ -31,6 +31,7 @@ import { tabBar } from "./components/tabs.js";
 import { hideTooltip } from "./views/compare.js";
 import { needsWelcome } from "./views/welcome.js";
 import * as welcomeView from "./views/welcome.js";
+import * as firstLookView from "./views/first-look.js";
 import * as practiceView from "./views/practice.js";
 import * as overviewView from "./views/overview.js";
 import * as gamesView from "./views/games.js";
@@ -92,6 +93,8 @@ const ROUTES = {
   uebersicht: { view: overviewView, area: "ich", live: ["games", "analysis", "sync"] },
   fehler: { view: mistakesView, area: "fehler", live: ["games", "analysis"] },
   vergleich: { view: compareView, area: "ich", live: ["peers"] },
+  // Kommt einmal nach der Eingabe des Namens und hält sich selbst aktuell
+  willkommen: { view: firstLookView, live: [] },
   // Gehört zu keinem Bereich, der Weg dorthin ist das Menü mit den drei Strichen
   einstellungen: { view: settingsView, live: [] },
 };

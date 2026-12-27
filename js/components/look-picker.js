@@ -1,6 +1,7 @@
 // look-picker.js
 //
-// Auswahl des Looks, mit einem kleinen Brett als Vorschau. Steht im Willkommen und in den Einstellungen.
+// Auswahl des Looks, mit einem kleinen Brett als Vorschau. Steht in den Einstellungen.
+// Im Willkommen steht dieselbe Auswahl als kurze Zeile.
 
 import { el } from "../core/dom.js";
 import { currentLook, LOOKS, setLook } from "../core/look.js";
@@ -54,4 +55,31 @@ export function lookPicker() {
 
   draw();
   return box;
+}
+
+/** Dieselbe Auswahl als eine Zeile, nur mit den Namen. */
+export function lookLine() {
+  const buttons = LOOKS.map((look) =>
+    el("button", { type: "button", role: "radio", onclick: () => choose(look.id) }, look.name),
+  );
+
+  const mark = () =>
+    buttons.forEach((button, index) => {
+      const isOn = LOOKS[index].id === currentLook();
+      button.className = "chip" + (isOn ? " on" : "");
+      button.setAttribute("aria-checked", String(isOn));
+    });
+
+  const choose = (id) => {
+    setLook(id);
+    mark();
+  };
+
+  mark();
+  return el(
+    "div",
+    { class: "look-line", role: "radiogroup", "aria-label": "Look" },
+    el("span", { class: "muted" }, "Aussehen:"),
+    buttons,
+  );
 }
