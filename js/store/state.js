@@ -19,7 +19,6 @@ export const store = {
   trainerErr: {},
   endgames: {},
   tactics: {},
-  plan: null,
   games: [],
   byId: new Map(),
   analysis: new Map(),

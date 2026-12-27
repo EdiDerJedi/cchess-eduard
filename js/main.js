@@ -22,14 +22,13 @@ import {
   startWorkers,
   stopAnalysis,
 } from "./store/analysis-queue.js";
-import { loadPuzzles } from "./training/tactics.js";
+import { duePuzzles, loadPuzzles } from "./training/tactics.js";
 import { computeBrilliants, computeComparisons } from "./store/background-jobs.js";
 import { addPastedText, openAddForm } from "./views/games.js";
+import { tabBar } from "./components/tabs.js";
 import { hideTooltip } from "./views/compare.js";
-import { addPlanStrip, updatePlanStrip } from "./views/plan.js";
 import { needsWelcome } from "./views/welcome.js";
 import * as welcomeView from "./views/welcome.js";
-import * as planView from "./views/plan.js";
 import * as practiceView from "./views/practice.js";
 import * as overviewView from "./views/overview.js";
 import * as gamesView from "./views/games.js";
@@ -64,24 +63,21 @@ const AREAS = {
       ["#/brillant", "Brillante Züge"],
     ],
   },
+  fehler: { label: "Eigene Fehler", icon: "target", href: "#/fehler" },
   ueben: {
     label: "Üben",
-    icon: "target",
+    icon: "training",
     href: "#/ueben",
     tabs: [
       ["#/training/puzzles", "Puzzles"],
-      ["#/training/fehler", "Eigene Fehler"],
       ["#/eroeffnungen", "Eröffnungen"],
       ["#/training/endspiele", "Endspiele"],
-      ["#/training/siege", "Verpasste Siege"],
     ],
   },
-  heute: { label: "Heute", icon: "today", href: "#/heute" },
 };
 
 /** view = Modul mit render(), live = Ereignisse, bei denen sich die Seite neu zeichnet. */
 const ROUTES = {
-  heute: { view: planView, area: "heute", live: ["games", "analysis", "sync"] },
   ueben: { view: practiceView, area: "ueben", live: ["games", "analysis"] },
   training: { view: trainingView, area: "ueben", live: [] },
   eroeffnungen: { view: openingsView, area: "ueben", live: [] },
@@ -89,7 +85,7 @@ const ROUTES = {
   brillant: { view: brilliantView, area: "partien", live: ["brilliant"] },
   partie: { view: gameView, area: "partien", live: [] },
   uebersicht: { view: overviewView, area: "ich", live: ["games", "analysis", "sync"] },
-  fehler: { view: mistakesView, area: "ich", live: ["games", "analysis"] },
+  fehler: { view: mistakesView, area: "fehler", live: ["games", "analysis"] },
   vergleich: { view: compareView, area: "ich", live: ["peers"] },
   // Gehört zu keinem Bereich, der Weg dorthin ist das Menü mit den drei Strichen
   einstellungen: { view: settingsView, live: [] },
@@ -107,17 +103,41 @@ const menuList = document.getElementById("menu-list");
 let cleanup = null;
 let currentRoute = null;
 
+/** Frühere Adressen von „Heute“ und den eigenen Fehlern, damit alte Links weiter gehen. */
+function redirectOldAddress() {
+  const [path, queryText] = location.hash.split("?");
+  const query = new URLSearchParams(queryText);
+  const cat = query.get("cat");
+  let target = null;
+
+  if (path === "#/heute") {
+    target = "#/ueben";
+  } else if (/^#\/training(\/fehler)?$/.test(path) && query.has("p")) {
+    target = "#/fehler/gemischt?p=" + encodeURIComponent(query.get("p"));
+  } else if (path === "#/training/fehler" || (path === "#/training" && cat)) {
+    target = "#/fehler" + (cat === "all" || cat === "tactics" ? "/gemischt" : cat ? "/" + cat : "");
+  } else if (path === "#/training") {
+    target = "#/ueben";
+  } else if (path.startsWith("#/training/siege")) {
+    target = path.replace("#/training/siege", "#/fehler/siege");
+  } else if (path.startsWith("#/eroeffnungen/fehler")) {
+    target = path.replace("#/eroeffnungen/fehler", "#/fehler/eroeffnung");
+  }
+
+  if (target) {
+    history.replaceState(null, "", target);
+  }
+}
+
 /** Zerlegt die Adresse, z. B. #/partie/123?ply=10. */
 function parseRoute() {
+  redirectOldAddress();
   const [path, queryText] = (location.hash.replace(/^#\/?/, "") || START_PAGE).split("?");
   const [name, ...rest] = path.split("/");
   const param = rest.join("/");
   const query = Object.fromEntries(new URLSearchParams(queryText || ""));
 
-  // Die Trainingsseite selbst gibt es nicht mehr, der Plan steht unter „Heute“
-  const isPlan = name === "training" && !param && !query.p && !query.cat;
-
-  return { name: isPlan ? "heute" : ROUTES[name] ? name : START_PAGE, param, query };
+  return { name: ROUTES[name] ? name : START_PAGE, param, query };
 }
 
 /** Zeichnet die aktuelle Seite. */
@@ -156,7 +176,6 @@ function renderRoute(keepScroll) {
 
   if (!isWelcome) {
     addTabs(page, route);
-    addPlanStrip(page);
   }
   if (activeElement?.isConnected && activeElement !== document.activeElement) {
     activeElement.focus({ preventScroll: true });
@@ -175,21 +194,9 @@ function addTabs(page, { name, param }) {
     return;
   }
 
-  const current = `#/${name}${name === "training" ? "/" + (param || "fehler") : ""}`;
+  const current = `#/${name}${name === "training" ? "/" + (param || "puzzles") : ""}`;
 
-  const bar = el(
-    "div",
-    { class: "chips subnav" },
-    tabs.map(([href, label]) => el("a", { class: "chip" + (href === current ? " on" : ""), href }, label)),
-  );
-
-  page.prepend(bar);
-
-  // Am Handy passt die Leiste nicht ganz hin, der aktive Reiter soll trotzdem zu sehen sein
-  const active = bar.querySelector(".on");
-  if (active) {
-    bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
-  }
+  page.prepend(tabBar(tabs, current));
 }
 
 /** Zeichnet das Menü und hebt den aktuellen Bereich hervor. */
@@ -197,9 +204,7 @@ function renderNav() {
   const nav = document.querySelector("#top nav");
 
   // Zahl am Menüpunkt Üben: fällige Wiederholungen
-  const dueCount = [...store.puzzles.values()].filter(
-    (puzzle) => puzzle.gap >= 12 && puzzle.tries > 0 && puzzle.due <= Date.now() / 1000,
-  ).length;
+  const dueCount = duePuzzles().length;
 
   nav.replaceChildren(
     ...Object.entries(AREAS).map(([key, { label, icon, href }]) =>
@@ -470,11 +475,15 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-const renderSoon = debounce(() => renderRoute(true), 1500);
+/** Zeichnet sich die aktuelle Seite bei diesem Ereignis neu? Mitten in einer Übung (#/fehler/…) nie. */
+const isLive = (event) =>
+  !!ROUTES[currentRoute]?.live.includes(event) && !(currentRoute === "fehler" && parseRoute().param);
+
+const renderSoon = debounce(() => isLive("analysis") && renderRoute(true), 1500);
 
 for (const event of ["games", "analysis", "sync", "feed", "brilliant", "peers"]) {
   on(event, () => {
-    if (ROUTES[currentRoute]?.live.includes(event)) {
+    if (isLive(event)) {
       (event === "analysis" ? renderSoon : renderRoute)(true);
     }
   });
@@ -485,8 +494,6 @@ for (const event of ["sync", "progress", "analysis", "games", "status"]) {
 }
 
 on("puzzles", renderNav);
-
-on("plan", updatePlanStrip);
 
 on("openings", renderNav);
 
@@ -534,7 +541,7 @@ window.addEventListener("hashchange", () => {
   document.addEventListener("paste", (event) => {
     if (
       !event.target.closest?.("input, textarea") &&
-      ["heute", "uebersicht", "partien", "partie"].includes(currentRoute) &&
+      ["uebersicht", "partien", "partie"].includes(currentRoute) &&
       !needsWelcome()
     ) {
       addPastedText(event.clipboardData.getData("text"));

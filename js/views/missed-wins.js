@@ -1,127 +1,16 @@
 // missed-wins.js
 //
-// Unterseite „Verpasste Siege“: Gewinnstellungen gegen Stockfish zu Ende spielen.
+// Übung zu „Verpasste Siege“ unter „Fehler“: Gewinnstellungen gegen Stockfish zu Ende spielen.
 
 import { el } from "../core/dom.js";
-import { fmtDate, TIME_CLASSES } from "../core/util.js";
+import { fmtDate } from "../core/util.js";
 import { figurine, winPercent } from "../analysis/notation.js";
 import { store } from "../store/state.js";
 import { REASON_LABELS } from "../stats/summary.js";
-import { Board } from "../components/board.js";
 import { createEngineTrainer, formatEvalFor } from "../components/engine-trainer.js";
-import { missedWins, saveWinProgress, winningPosition, winProgress } from "../training/missed-wins.js";
-import { logTraining } from "../training/daily-plan.js";
+import { saveWinProgress, winningPosition, winProgress } from "../training/missed-wins.js";
+import { nextInPile } from "../training/mistake-areas.js";
 import { turnHead } from "../components/mascot.js";
-import { factLine } from "../components/facts.js";
-
-/** Liste der verpassten Siege. */
-export function renderList(page, rerender) {
-  const wins = missedWins();
-  const openGames = wins.filter((win) => !winProgress(win.id).won);
-
-  page.append(
-    el(
-      "div",
-      { class: "head" },
-      el(
-        "div",
-        null,
-        el("h1", null, "Verpasste Siege"),
-        el(
-          "div",
-          { class: "muted" },
-          "Partien, in denen du klar auf Gewinn standest und nicht gewonnen hast. Spiel sie gegen Stockfish zu Ende.",
-        ),
-      ),
-      openGames.length
-        ? el(
-            "a",
-            { class: "btn", href: "#/training/siege/" + encodeURIComponent(openGames[0].id) },
-            "Nächste Stellung spielen ▸",
-          )
-        : null,
-    ),
-  );
-
-  if (!wins.length) {
-    page.append(
-      el(
-        "div",
-        { class: "card center" },
-        el("h2", null, "Noch nichts gefunden"),
-        el(
-          "p",
-          { class: "muted" },
-          "Sobald Stockfish Partien findet, in denen du einen Gewinn verschenkt hast, erscheinen sie hier.",
-        ),
-      ),
-    );
-    return;
-  }
-
-  page.append(
-    factLine(["noch offen", openGames.length], ["nachträglich gewonnen", wins.length - openGames.length]),
-  );
-
-  const cards = wins
-    .slice(0, 60)
-    .map((win) => ({ g: win, s: winningPosition(win, store.analysis.get(win.id)) }))
-    .filter((item) => item.s);
-
-  page.append(
-    el(
-      "div",
-      { class: "course-grid" },
-      cards.map(({ g: game, s: analysis }) => {
-        const miniBoard = el("div", { class: "mini" });
-        new Board(miniBoard, { orientation: game.color }).set(analysis.fen, {});
-        const progress = winProgress(game.id);
-
-        return el(
-          "a",
-          { class: "card course", href: "#/training/siege/" + encodeURIComponent(game.id) },
-          miniBoard,
-          el(
-            "div",
-            { class: "course-body" },
-            el(
-              "div",
-              { class: "course-side" },
-              el("span", { class: "colorpip " + game.color }),
-              `${fmtDate(game.end)} · ${TIME_CLASSES[game.tc] || game.tc}`,
-            ),
-            el("h3", null, "Gegen " + game.opp),
-            el(
-              "div",
-              { class: "muted small" },
-              `Zug ${Math.floor(analysis.ply / 2) + 1} · du standest bei ${formatEvalFor(analysis.ev, game.color)}`,
-            ),
-            el(
-              "div",
-              { class: "small" },
-              "Ausgang der Partie: ",
-              el(
-                "b",
-                { class: game.result === "loss" ? "down" : "" },
-                game.result === "loss" ? "verloren" : "remis",
-              ),
-              ` (${REASON_LABELS[game.reason] || game.reason})`,
-            ),
-            el(
-              "div",
-              null,
-              progress.won
-                ? el("span", { class: "lstat ok" }, progress.clean ? "✓ Gewonnen, ohne Hilfe" : "✓ Gewonnen")
-                : progress.tries
-                  ? el("span", { class: "lstat due" }, "Versucht, noch offen")
-                  : el("span", { class: "lstat new" }, "Offen"),
-            ),
-          ),
-        );
-      }),
-    ),
-  );
-}
 
 /** Eine Gewinnstellung gegen Stockfish zu Ende spielen. */
 export function renderTrainer(page, rerender, id) {
@@ -135,7 +24,7 @@ export function renderTrainer(page, rerender, id) {
         "div",
         { class: "card center" },
         el("h2", null, "Stellung nicht gefunden"),
-        el("a", { class: "link", href: "#/training/siege" }, "Zur Liste"),
+        el("a", { class: "link", href: "#/fehler" }, "Zu deinen Fehlern"),
       ),
     );
     return;
@@ -145,12 +34,12 @@ export function renderTrainer(page, rerender, id) {
 
   /** Knopf zur nächsten offenen Stellung. */
   const nextButton = () => {
-    const win = missedWins().find((win) => win.id !== game.id && !winProgress(win.id).won);
+    const win = nextInPile("siege", game.id);
 
-    if (win) {
+    if (win && win.id !== game.id) {
       return el(
         "a",
-        { class: "btn", href: "#/training/siege/" + encodeURIComponent(win.id) },
+        { class: "btn", href: "#/fehler/siege/" + encodeURIComponent(win.id) },
         "Nächste Stellung ▸",
       );
     }
@@ -242,9 +131,7 @@ export function renderTrainer(page, rerender, id) {
         return el(
           "p",
           { class: "muted small" },
-          state.helped
-            ? "Mit Hilfe gewonnen. Versuch es später noch einmal ohne."
-            : "Ohne Hilfe gewonnen. Stark!",
+          `${state.helped ? "Mit Hilfe" : "Ohne Hilfe"} gewonnen. Die Stellung ist jetzt aus deinem Stapel.`,
         );
       }
       return null;
@@ -279,9 +166,6 @@ export function renderTrainer(page, rerender, id) {
       }
 
       await saveWinProgress(game.id, progress);
-      if (outcome.win) {
-        await logTraining("sieg", game.id);
-      }
     },
   });
 
@@ -299,7 +183,6 @@ export function renderTrainer(page, rerender, id) {
           `Deine Partie gegen ${game.opp} vom ${fmtDate(game.end)} · ab Zug ${Math.floor(position.ply / 2) + 1}`,
         ),
       ),
-      el("a", { class: "btn ghost", href: "#/training/siege" }, "Zurück zur Liste"),
     ),
     trainer.el,
   );

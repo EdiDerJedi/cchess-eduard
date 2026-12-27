@@ -59,7 +59,7 @@ const AREAS = [
     id: "mittelspiel",
     name: "Mittelspiel",
     what: "Genauigkeit im Mittelspiel",
-    href: "#/training/fehler?cat=all",
+    href: "#/fehler",
     min: 60,
   },
   {
@@ -73,7 +73,7 @@ const AREAS = [
     id: "verwerten",
     name: "Vorteil verwerten",
     what: "Klar bessere Stellungen gewonnen",
-    href: "#/training/siege",
+    href: "#/fehler/siege",
     min: 15,
   },
 ];

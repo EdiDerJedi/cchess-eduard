@@ -926,7 +926,10 @@ export function render(page, rerender, param, query) {
               { class: "row" },
               el(
                 "a",
-                { class: "btn", href: "#/training?p=" + encodeURIComponent(game.id + ":" + mistake.ply) },
+                {
+                  class: "btn",
+                  href: "#/fehler/gemischt?p=" + encodeURIComponent(game.id + ":" + mistake.ply),
+                },
                 "Als Puzzle üben",
               ),
             ),

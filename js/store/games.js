@@ -44,9 +44,6 @@ export async function loadAll() {
     if (record.id === "tactics") {
       store.tactics = record.value;
     }
-    if (record.id === "plan") {
-      store.plan = record.value;
-    }
   }
 
   const savedStand = metaRecords.find((record) => record.id === "stand");
@@ -272,7 +269,6 @@ export async function saveSettings(patch) {
     stopAnalysis();
     store.an.paused = false;
     await Promise.all(["games", "analysis", "puzzles"].map(dbClear));
-    store.plan = null;
     await dbDelete("meta", "plan");
     store.feed = { stand: 0, need: 0, last: 0, at: 0, back: 0 };
     store.analysis = new Map();
@@ -399,7 +395,9 @@ async function addFromOpponent(opponent) {
 /** Verarbeitet die Eingabe „Name des Gegners oder PGN“. */
 export function addText(text) {
   if (!store.settings.username) {
-    throw new Error("Trag zuerst in den Einstellungen (drei Striche oben rechts) deinen chess.com-Namen ein.");
+    throw new Error(
+      "Trag zuerst in den Einstellungen (drei Striche oben rechts) deinen chess.com-Namen ein.",
+    );
   }
   const opponent = text
     .trim()

@@ -1,280 +1,26 @@
 // opening-mistakes.js
 //
-// Unterseite „Meine Eröffnungsfehler“: Liste und Training.
+// Übung zu „Eröffnungsfehler“ unter „Fehler“: Die Eröffnung läuft bis zur Fehlerstelle, dann ist man dran.
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
 import { turnHead } from "../components/mascot.js";
-import { DAY, fmtDate, fmtPercent, nowSeconds } from "../core/util.js";
+import { nowSeconds } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
 import { figurine, lineText } from "../analysis/notation.js";
 import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
 import { trainerEngine } from "../engine/engine.js";
 import { store } from "../store/state.js";
-import { progress } from "../store/analysis-queue.js";
 import { saveOpeningFix } from "../store/progress.js";
 import { Board } from "../components/board.js";
 import { createLinePlayer } from "../components/line-player.js";
 import { explainPly } from "../explain/explain.js";
 import { whyBox } from "../components/why-box.js";
-import { openingMistakes } from "../training/opening-mistakes.js";
-import { courses } from "../training/opening-courses.js";
-import { logTraining } from "../training/daily-plan.js";
-
-const REVIEW_DAYS = [1, 3, 7, 16, 35];
-
-const view = { all: false };
-
-const fixProgress = (id) => store.opfix[id] || { level: 0, due: 0, runs: 0 };
-
-/** Noch nie geübt, zuletzt nicht fehlerfrei oder zur Wiederholung fällig. */
-export const isDue = (mistake) => {
-  const progress = fixProgress(mistake.id);
-  return !progress.runs || progress.level === 0 || progress.due <= nowSeconds();
-};
+import { fixProgress, openingMistakes } from "../training/opening-mistakes.js";
+import { nextInPile } from "../training/mistake-areas.js";
 
 const numberedLine = (sans) =>
   sans.map((san, index) => (index % 2 ? "" : index / 2 + 1 + ". ") + figurine(san)).join(" ");
-
-/** z. B. „5.“ für Weiß oder „5…“ für Schwarz. */
-const moveNumberText = (fen) => {
-  const parts = fen.split(" ");
-  return parts[5] + (parts[1] === "w" ? "." : "…");
-};
-
-/** Alle Eröffnungsfehler (list), die wiederholten (repeated) und wie viele davon fällig sind (due). */
-export function openingMistakeSummary() {
-  const mistakes = openingMistakes();
-  return {
-    list: mistakes,
-    repeated: mistakes.filter((mistake) => mistake.wrong >= 2),
-    due: mistakes.filter((mistake) => mistake.wrong >= 2 && isDue(mistake)).length,
-  };
-}
-
-/** Liste „Meine Eröffnungsfehler“. */
-export function renderList(page, rerender) {
-  const { list, repeated } = openingMistakeSummary();
-  const shown = view.all ? list : repeated;
-  const analysisProgress = progress();
-
-  page.append(
-    el(
-      "div",
-      { class: "head" },
-      el(
-        "div",
-        null,
-        el("h1", null, "Meine Eröffnungsfehler"),
-        el(
-          "div",
-          { class: "muted" },
-          `Fehler in den ersten 12 Zügen deiner Partien · ${analysisProgress.done} von ${analysisProgress.total} Partien analysiert`,
-        ),
-      ),
-      el("a", { class: "btn ghost", href: "#/eroeffnungen" }, "Zurück zu Eröffnungen"),
-    ),
-  );
-
-  const nextDue = repeated.find(isDue);
-
-  page.append(
-    el(
-      "div",
-      { class: "card" },
-      el(
-        "p",
-        null,
-        `In ${repeated.length === 1 ? "einer Stellung" : `${repeated.length} Stellungen`} hast du denselben Eröffnungsfehler mindestens zweimal gemacht. Oben stehen die, die dir am häufigsten passieren.`,
-      ),
-      el(
-        "div",
-        { class: "row" },
-        nextDue
-          ? el(
-              "a",
-              { class: "btn", href: "#/eroeffnungen/fehler/" + nextDue.id },
-              "Häufigste Fehler trainieren ▸",
-            )
-          : el(
-              "span",
-              { class: "up" },
-              "Alle wiederholten Fehler sind trainiert. Wiederholungen werden automatisch fällig.",
-            ),
-        el(
-          "label",
-          { class: "check" },
-          el("input", {
-            type: "checkbox",
-            checked: view.all,
-            onchange: (event) => {
-              view.all = event.target.checked;
-              rerender();
-            },
-          }),
-          `Auch einmalige Fehler zeigen (${list.length - repeated.length})`,
-        ),
-      ),
-    ),
-  );
-
-  const trainerErr = Object.entries(store.trainerErr || {})
-    .filter(([, value]) => value.n > 0)
-    .sort((a, b) => b[1].n - a[1].n);
-
-  if (trainerErr.length) {
-    page.append(
-      el(
-        "div",
-        { class: "card" },
-        el("h3", null, "Im Eröffnungstrainer falsch gespielt"),
-        trainerErr.slice(0, 8).map(([value, label]) => {
-          const [lineKey, stepIndex] = value.split("#");
-          const [courseId, lineId] = lineKey.split("/");
-          const course = courses().find((item) => item.id === courseId);
-          const courseLine = course?.lines.find((line) => line.id === lineId);
-
-          if (!courseLine) {
-            return null;
-          }
-          const step = courseLine.steps[+stepIndex];
-
-          return el(
-            "div",
-            { class: "linerow" },
-            el("div", { class: "lineno" }, label.n + "×"),
-            el(
-              "div",
-              { class: "linebody" },
-              el("b", null, `${course.name}: ${courseLine.name}`),
-              el(
-                "div",
-                { class: "muted small" },
-                `Zug ${Math.floor(+stepIndex / 2) + 1}: richtig ist ${figurine(step.san)}. ${step.note}`,
-              ),
-            ),
-            el("span"),
-            el(
-              "a",
-              { class: "btn ghost", href: `#/eroeffnungen/${courseId}/${lineId}?modus=ueben` },
-              "Variante üben",
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  if (!shown.length) {
-    page.append(
-      el(
-        "div",
-        { class: "card center" },
-        el(
-          "h2",
-          null,
-          analysisProgress.done ? "Noch keine wiederholten Fehler gefunden" : "Die Analyse läuft noch",
-        ),
-        el(
-          "p",
-          { class: "muted" },
-          "Sobald Stockfish mehr Partien geprüft hat, erscheinen hier deine häufigsten Eröffnungsfehler.",
-        ),
-      ),
-    );
-    return;
-  }
-
-  page.append(
-    el(
-      "div",
-      { class: "opfix-list" },
-      shown.slice(0, 40).map((mistake) => {
-        const miniBoard = el("div", { class: "mini" });
-
-        new Board(miniBoard, { orientation: mistake.color }).set(mistake.fen, {
-          arrows: [{ uci: mistake.played, color: "var(--bad)" }],
-        });
-        const progress = fixProgress(mistake.id);
-        const occ = mistake.occ.slice(-8);
-        const occurrence = [...mistake.occ].reverse().find((occurrence) => occurrence.bad);
-
-        const status = progress.runs
-          ? isDue(mistake)
-            ? { cls: "due", label: "Wiederholen" }
-            : { cls: "ok", label: "★".repeat(progress.level) + " sitzt" }
-          : { cls: "new", label: "Neu" };
-
-        return el(
-          "div",
-          { class: "card opfix" },
-          miniBoard,
-          el(
-            "div",
-            { class: "opfix-body" },
-            el(
-              "div",
-              { class: "opfix-top" },
-              el("b", null, mistake.sample.g.family),
-              el(
-                "span",
-                { class: "muted small" },
-                el("span", { class: "colorpip " + mistake.color }),
-                mistake.color === "w" ? "mit Weiß" : "mit Schwarz",
-              ),
-              el("span", { class: "lstat " + status.cls }, status.label),
-            ),
-            el(
-              "div",
-              { class: "muted small" },
-              mistake.sample.line.length
-                ? "Nach " + numberedLine(mistake.sample.line)
-                : "Gleich im ersten Zug",
-            ),
-            el(
-              "div",
-              null,
-              el("span", { class: "bdg blunder" }, `${mistake.wrong}-mal falsch`),
-              el(
-                "span",
-                { class: "muted" },
-                ` bei ${mistake.reached} Partien mit dieser Stellung · danach ${fmtPercent(mistake.winrate)} gewonnen`,
-              ),
-            ),
-            el(
-              "div",
-              null,
-              "Meist gespielt: ",
-              el(
-                "b",
-                { class: "down" },
-                `${moveNumberText(mistake.fen)} ${figurine(lineText(mistake.fen, [mistake.played], 1).replace(/^\S+ /, ""))}`,
-              ),
-              el("span", { class: "muted" }, " · besser wäre ein anderer Zug"),
-            ),
-            el(
-              "div",
-              { class: "occ" },
-              el("span", { class: "muted small" }, "Zuletzt: "),
-              occ.map((occurrence) =>
-                el("i", {
-                  class: occurrence.bad ? "bad" : "ok",
-                  title: fmtDate(occurrence.end) + (occurrence.bad ? ": Fehler" : ": gut gespielt"),
-                }),
-              ),
-              el(
-                "span",
-                { class: "muted small" },
-                occurrence ? ` letzter Fehler am ${fmtDate(occurrence.end).slice(0, 6)}` : "",
-              ),
-            ),
-          ),
-          el("a", { class: "btn", href: "#/eroeffnungen/fehler/" + mistake.id }, "Trainieren"),
-        );
-      }),
-    ),
-  );
-}
 
 /** Prüft mit Stockfish, ob ein anderer Zug praktisch genauso gut ist. */
 async function isGoodEnough(fen, playedUci, bestUci) {
@@ -297,8 +43,7 @@ async function isGoodEnough(fen, playedUci, bestUci) {
 
 /** Trainer: Die Eröffnung läuft bis zur Fehlerstelle, dann ist der bessere Zug gefragt. */
 export function renderTrainer(page, rerender, id) {
-  const { list, repeated } = openingMistakeSummary();
-  const mistake = list.find((entry) => entry.id === id);
+  const mistake = openingMistakes().find((entry) => entry.id === id);
 
   if (!mistake) {
     page.append(
@@ -306,7 +51,7 @@ export function renderTrainer(page, rerender, id) {
         "div",
         { class: "card center" },
         el("h2", null, "Diesen Fehler gibt es nicht mehr"),
-        el("a", { class: "link", href: "#/eroeffnungen/fehler" }, "Zur Liste"),
+        el("a", { class: "link", href: "#/fehler" }, "Zu deinen Fehlern"),
       ),
     );
     return;
@@ -361,6 +106,7 @@ export function renderTrainer(page, rerender, id) {
     idx: 0,
     errors: 0,
     counted: false,
+    revealed: false,
     hints: 0,
     show: false,
     msg: null,
@@ -384,7 +130,6 @@ export function renderTrainer(page, rerender, id) {
         el("h1", null, "Eröffnungsfehler trainieren"),
         el("div", { class: "muted" }, `${game.family} · ${mistake.wrong}-mal falsch gespielt`),
       ),
-      el("a", { class: "btn ghost", href: "#/eroeffnungen/fehler" }, "Zurück zur Liste"),
     ),
     el(
       "div",
@@ -516,6 +261,7 @@ export function renderTrainer(page, rerender, id) {
                 disabled: state.show || state.busy,
                 onclick: () => {
                   state.show = true;
+                  state.revealed = true;
                   markWrong();
                   state.msg = null;
                   draw();
@@ -544,8 +290,8 @@ export function renderTrainer(page, rerender, id) {
       });
 
     const isClean = state.errors === 0;
-    const progress = fixProgress(mistake.id);
-    const nextMistake = repeated.find((item) => item.id !== mistake.id && isDue(item));
+    const nextMistake = nextInPile("eroeffnung", mistake.id);
+    const hasNext = nextMistake && nextMistake.id !== mistake.id;
 
     sideColumn.append(
       linePlayer.el,
@@ -585,25 +331,17 @@ export function renderTrainer(page, rerender, id) {
         el(
           "p",
           { class: "muted small" },
-          isClean
-            ? progress.level <= 1
-              ? "Kommt morgen zur Wiederholung."
-              : `Kommt in ${REVIEW_DAYS[progress.level - 1]} Tagen zur Wiederholung.`
-            : "Bleibt fällig, bis es ohne Hilfe klappt.",
+          state.revealed
+            ? "Bleibt im Stapel, bis du die Züge selbst findest."
+            : "Gelöst und aus deinem Stapel. Passiert dir der Fehler wieder, kommt die Stellung zurück.",
         ),
         el(
           "div",
           { class: "row" },
-          isClean
-            ? nextMistake
-              ? el(
-                  "a",
-                  { class: "btn", href: "#/eroeffnungen/fehler/" + nextMistake.id },
-                  "Nächster Fehler ▸",
-                )
-              : null
-            : el("button", { class: "btn", onclick: rerender }, "Nochmal ▸"),
-          isClean ? el("button", { class: "btn ghost", onclick: rerender }, "Nochmal") : null,
+          hasNext
+            ? el("a", { class: "btn", href: "#/fehler/eroeffnung/" + nextMistake.id }, "Nächster Fehler ▸")
+            : null,
+          el("button", { class: hasNext ? "btn ghost" : "btn", onclick: rerender }, "Nochmal"),
           el(
             "a",
             { class: "btn ghost", href: `#/partie/${encodeURIComponent(game.id)}?ply=${original.ply}` },
@@ -728,16 +466,11 @@ export function renderTrainer(page, rerender, id) {
 
     progress.runs++;
 
-    if (state.errors === 0) {
-      progress.level = Math.min(progress.level + 1, REVIEW_DAYS.length);
-      progress.due = nowSeconds() + REVIEW_DAYS[progress.level - 1] * DAY;
-    } else {
-      progress.level = 0;
-      progress.due = nowSeconds();
+    if (!state.revealed) {
+      progress.solvedAt = nowSeconds();
     }
 
     await saveOpeningFix(mistake.id, progress);
-    await logTraining("opfix", mistake.id);
 
     if (!isClosed) {
       draw();
