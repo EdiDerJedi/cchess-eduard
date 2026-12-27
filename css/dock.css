@@ -1,0 +1,178 @@
+/*
+ * dock.css
+ *
+ * Menüleiste am Computer: schwebt unten in der Mitte und enthält auch den Status und die drei Striche.
+ * Sie gilt für die Looks in der Liste :is(…). Ohne Eintrag bleibt das Menü oben, wie in layout.css.
+ * Am Handy bleibt es beim Kopf und der Leiste über die ganze Breite aus layout.css.
+ *
+ * Jeder Look legt nur die Farben fest:
+ *   --dock --dock-line --dock-ink      Leiste, ihr Rand, Schrift darauf
+ *   --dock-on --dock-on-line --dock-on-ink   dasselbe für den aktuellen Bereich
+ *   --dock-hover                       Fläche eines Knopfs unter dem Mauszeiger
+ *   --dock-glow                        Rand und sanftes Leuchten der Pille, die der Maus folgt
+ */
+
+@media (min-width: 761px) {
+  :is([data-look="edel"], [data-look="glas"], [data-look="saal"], [data-look="brett"], [data-look="holz"]) {
+    /* Platz über und unter dem Brett, damit die Knöpfe darunter nicht hinter der Leiste liegen */
+    --board-space: 330px;
+
+    /* #top steht überall davor, damit Regeln der Looks für Handy und Reiter die Leiste nicht verändern */
+    & #top {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      gap: 4px;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      margin: 0;
+      padding: 6px;
+      border: 1px solid var(--dock-line);
+      border-radius: 99px;
+      background: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04)), var(--dock);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        0 14px 34px rgb(0 0 0 / 0.35);
+      backdrop-filter: blur(22px) saturate(1.5);
+      translate: -50% 0;
+    }
+
+    & .first-visit #top,
+    & #top .brand {
+      display: none;
+    }
+
+    & #top nav {
+      position: relative;
+      gap: 4px;
+      margin: 0;
+    }
+
+    & #top nav a {
+      padding: 10px 18px;
+      border-radius: 99px;
+      color: var(--dock-ink);
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+
+    /* Die Schrift wächst nur optisch (scale), so rücken die Nachbarn nicht */
+    & .nav-text {
+      transition:
+        scale 0.38s cubic-bezier(0.3, 1.5, 0.5, 1),
+        text-shadow 0.22s;
+    }
+
+    & #top nav a:hover .nav-text {
+      scale: 1.07;
+      text-shadow: 0 0 12px color-mix(in srgb, var(--dock-glow) 50%, transparent);
+    }
+
+    & #top nav a:active .nav-text {
+      scale: 0.97;
+    }
+
+    & #top nav a::after {
+      content: none;
+    }
+
+    & #top button:hover,
+    & #top #menu-button[aria-expanded="true"] {
+      background: var(--dock-hover);
+    }
+
+    & #top nav a:is(.on, :hover) {
+      background: none;
+    }
+
+    & #top nav a.on {
+      color: var(--dock-on-ink);
+    }
+
+    /* Zwei Pillen gleicher Form gleiten hinter der Schrift: eine zum aktuellen Bereich, eine schwächere mit der Maus */
+    & .nav-mark {
+      display: block;
+      position: absolute;
+      z-index: -1;
+      inset: 0 auto 0 0;
+      border-radius: 99px;
+      background: var(--dock-on);
+      box-shadow: inset 0 0 0 1px var(--dock-on-line);
+      pointer-events: none;
+      transition: opacity 0.22s;
+    }
+
+    & .nav-mark.hover {
+      background: linear-gradient(
+        color-mix(in srgb, var(--dock-glow) 24%, transparent),
+        color-mix(in srgb, var(--dock-glow) 14%, transparent)
+      );
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--dock-glow) 50%, transparent),
+        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        0 0 22px color-mix(in srgb, var(--dock-glow) 38%, transparent);
+    }
+
+    /* Leicht federnd */
+    & .nav-mark.slides {
+      transition:
+        translate 0.42s cubic-bezier(0.3, 1.25, 0.4, 1),
+        width 0.42s cubic-bezier(0.3, 1.25, 0.4, 1),
+        opacity 0.22s;
+    }
+
+    & #top nav a.on .ico {
+      filter: drop-shadow(0 0 6px var(--glow, transparent));
+    }
+
+    & #top :is(#status-button, #menu-button) {
+      border-radius: 99px;
+      color: var(--dock-ink);
+    }
+
+    /* Feste Breite, sonst rückt die ganze Leiste, sobald aus „Bereit“ „Prüft 12 %“ wird */
+    & #top #status-button {
+      min-width: 118px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & #menu {
+      margin: 0 4px 0 0;
+    }
+
+    /* Beide Kästen gehen nach oben auf. Die Lücke ist Innenabstand, sonst ginge das Menü auf dem Weg dorthin zu */
+    & #status {
+      top: auto;
+      right: 0;
+      bottom: calc(100% + 10px);
+    }
+
+    & #menu-list {
+      top: auto;
+      bottom: 100%;
+      padding: 0 0 16px;
+    }
+
+    & #menu-list::before {
+      inset: 0 0 16px;
+    }
+
+    /* Unten bleibt Platz, damit die Leiste nichts verdeckt */
+    & .page {
+      padding-top: 22px;
+      padding-bottom: 110px;
+    }
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1080px) {
+  :is([data-look="edel"], [data-look="glas"], [data-look="saal"], [data-look="brett"], [data-look="holz"]) {
+    & #top nav a {
+      padding-inline: 12px;
+    }
+  }
+}

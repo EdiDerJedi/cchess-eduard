@@ -1,9 +1,9 @@
 /*
  * brett.css
  *
- * Look „Brett im Mittelpunkt“: ein Brett über die ganze Höhe, Pflaume und Pfirsich, daneben nur das Wichtigste.
+ * Look „Brett im Mittelpunkt“: ein großes Brett, Pflaume und Pfirsich, daneben nur das Wichtigste.
  * Bedeutung der Variablen: siehe css/base.css. Gemeinsames dunkler Looks: dunkel.css.
- * Aufbau: Menü links in ../layout-side.css, großes Brett in ../layout-stage.css und js/components/stage.js.
+ * Aufbau: großes Brett in ../layout-stage.css und js/components/stage.js.
  */
 
 @font-face {
@@ -52,7 +52,16 @@
   --font: "Manrope", "Segoe UI", system-ui, sans-serif;
   --font-head: var(--font);
 
-  --side: 176px;
+  --board: 720px;
+
+  --dock: rgb(38 32 41 / 0.76);
+  --dock-line: #54465a;
+  --dock-ink: #dccfd6;
+  --dock-on: rgb(255 181 146 / 0.18);
+  --dock-on-line: rgb(255 181 146 / 0.5);
+  --dock-on-ink: #ffd9c6;
+  --dock-hover: rgb(255 255 255 / 0.08);
+  --dock-glow: #ffb592;
 
   /* Der Springer */
   --m-fill: #fffaf4;
@@ -241,63 +250,9 @@
 }
 
 @media (min-width: 761px) {
-  [data-look="brett"] {
-    & #top {
-      border: 0;
-      padding: 26px 0 18px;
-    }
-
-    & .brand {
-      margin: 0 0 18px 20px;
-    }
-
-    & .brand .pc {
-      width: 50px;
-      height: 50px;
-    }
-
-    & .brand span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    & nav a {
-      padding: 9px 12px 9px 30px;
-      font-weight: 500;
-    }
-
-    & nav .ico {
-      display: none;
-    }
-
-    & #status-button {
-      padding: 9px 12px 9px 30px;
-      font-weight: 500;
-      text-align: left;
-    }
-
-    & #menu {
-      padding-left: 22px;
-    }
-
-    & .page {
-      max-width: 1160px;
-      padding: 26px 32px 60px;
-    }
-
-    & .board-col {
-      width: min(720px, 100%, max(340px, 100dvh - 264px));
-    }
-  }
-}
-
-/* Zu schmal für das große Brett: Neben dem Brett bleibt trotzdem Platz für den Text */
-@media (min-width: 761px) and (max-width: 1099px) {
-  [data-look="brett"] .board-col {
-    width: max(340px, min(100% - 372px, 100dvh - 264px));
+  [data-look="brett"] .page {
+    max-width: 1160px;
+    padding-inline: 32px;
   }
 }
 
@@ -397,7 +352,8 @@
     }
 
     & .wr-grid {
-      display: block;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 36px;
       margin: 0;
     }
 

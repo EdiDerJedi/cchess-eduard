@@ -1,7 +1,7 @@
 /*
  * glas.css
  *
- * Look „Glas und Licht“: durchscheinende Karten vor einem Nachthimmel, Mint als Hauptfarbe, Menü schwebt unten.
+ * Look „Glas und Licht“: durchscheinende Karten vor einem Nachthimmel, Mint als Hauptfarbe.
  * Bedeutung der Variablen: siehe css/base.css. Gemeinsames dunkler Looks: dunkel.css.
  */
 
@@ -54,6 +54,17 @@
   --radius-btn: 99px;
   --font: "Figtree", "Segoe UI", system-ui, sans-serif;
   --font-head: var(--font);
+
+  --board: 720px;
+
+  --dock: rgb(12 38 50 / 0.76);
+  --dock-line: var(--glass-line);
+  --dock-ink: #c9dde2;
+  --dock-on: rgb(134 242 207 / 0.18);
+  --dock-on-line: rgb(134 242 207 / 0.45);
+  --dock-on-ink: #c9ffec;
+  --dock-hover: rgb(220 250 255 / 0.1);
+  --dock-glow: #86f2cf;
 
   /* Der Springer */
   --m-fill: rgb(134 242 207 / 0.14);
@@ -358,83 +369,10 @@
   }
 }
 
-/* Menü schwebt unten in der Mitte: Der ganze Kopf zieht dorthin um */
 @media (min-width: 761px) {
-  [data-look="glas"] {
-    & #top {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      gap: 4px;
-      width: max-content;
-      max-width: calc(100vw - 24px);
-      margin: 0;
-      padding: 6px;
-      border: 1px solid var(--glass-line);
-      border-radius: 99px;
-      background: rgb(12 38 50 / 0.9);
-      box-shadow: 0 14px 34px rgb(0 8 14 / 0.5);
-      backdrop-filter: blur(14px);
-      translate: -50% 0;
-    }
-
-    & .first-visit #top,
-    & .brand {
-      display: none;
-    }
-
-    & nav {
-      gap: 4px;
-      margin: 0;
-    }
-
-    & nav a {
-      padding: 10px 18px;
-      font-size: 16px;
-      white-space: nowrap;
-    }
-
-    & #status-button {
-      font-weight: 500;
-    }
-
-    & #menu {
-      margin: 0 4px 0 0;
-    }
-
-    & #menu-button {
-      border-radius: 99px;
-    }
-
-    /* Beide Kästen gehen nach oben auf */
-    & #status {
-      top: auto;
-      right: 0;
-      bottom: calc(100% + 10px);
-    }
-
-    & #menu-list {
-      top: auto;
-      bottom: 100%;
-      padding: 0 0 16px;
-    }
-
-    & #menu-list::before {
-      inset: 0 0 16px;
-    }
-
-    & #menu-list > :last-child {
-      margin-bottom: 6px;
-    }
-
-    & .page {
-      max-width: 1400px;
-      padding: 22px 36px 110px;
-    }
-
-    & .board-col {
-      width: min(720px, 100%, max(340px, 100dvh - 330px));
-    }
+  [data-look="glas"] .page {
+    max-width: 1400px;
+    padding-inline: 36px;
   }
 }
 
@@ -502,12 +440,6 @@
 @media (max-width: 760px) {
   [data-look="glas"] nav a {
     border-radius: 18px;
-  }
-}
-
-@media (max-width: 1080px) {
-  [data-look="glas"] nav a {
-    padding-inline: 12px;
   }
 }
 

@@ -61,6 +61,17 @@
   --tip: #23221c;
   --nav-bar: #0f3527;
 
+  --board: 720px;
+
+  --dock: rgb(12 42 31 / 0.76);
+  --dock-line: rgb(220 183 106 / 0.4);
+  --dock-ink: #d5dfcf;
+  --dock-on: rgb(220 183 106 / 0.2);
+  --dock-on-line: rgb(220 183 106 / 0.6);
+  --dock-on-ink: #f6dfae;
+  --dock-hover: rgb(243 236 217 / 0.1);
+  --dock-glow: #dcb76a;
+
   --pen: #1f3f9a;
   --hand: "Patrick Hand", cursive;
   --serif: "Fraunces", Georgia, serif;
@@ -134,7 +145,7 @@
     font-size: 32px;
   }
 
-  /* Kopf: Name in Messing, Menü rechts */
+  /* Kopf am Handy: Name in Messing */
   & .brand {
     margin-right: auto;
     color: var(--accent);
@@ -509,18 +520,9 @@
 }
 
 @media (min-width: 761px) {
-  [data-look="saal"] {
-    & :is(#top, .page) {
-      max-width: 1320px;
-    }
-
-    & nav .ico {
-      display: none;
-    }
-
-    & .board-col {
-      width: min(720px, 100%, max(340px, 100dvh - 310px));
-    }
+  [data-look="saal"] .page {
+    max-width: 1320px;
+    padding-inline: 28px;
   }
 }
 

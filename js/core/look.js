@@ -13,13 +13,13 @@ export const LOOKS = [
   {
     id: "edel",
     name: "Ruhig und edel",
-    text: "Fast schwarz, feine Linien und Eisblau, Menü links.",
+    text: "Fast schwarz, feine Linien und Eisblau.",
     colors: { page: "#070c13", ink: "#6fdcff", light: "#90adc3", dark: "#4b6b85" },
   },
   {
     id: "glas",
     name: "Glas und Licht",
-    text: "Durchscheinende Karten vor Nachthimmel, Menü unten.",
+    text: "Durchscheinende Karten vor einem Nachthimmel.",
     colors: { page: "#0f3a44", ink: "#86f2cf", light: "#a9c7cb", dark: "#32677a" },
   },
   {

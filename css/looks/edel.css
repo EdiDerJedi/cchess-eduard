@@ -1,8 +1,8 @@
 /*
  * edel.css
  *
- * Look „Ruhig und edel“: fast schwarz, feine Linien statt Kästen, Eisblau als einzige Hauptfarbe, Menü links.
- * Bedeutung der Variablen: siehe css/base.css. Gemeinsames dunkler Looks: dunkel.css. Menü links: ../layout-side.css.
+ * Look „Ruhig und edel“: fast schwarz, feine Linien statt Kästen, Eisblau als einzige Hauptfarbe.
+ * Bedeutung der Variablen: siehe css/base.css. Gemeinsames dunkler Looks: dunkel.css.
  */
 
 @font-face {
@@ -87,7 +87,16 @@
   --font-head: var(--font);
   --font-number: "Barlow Condensed", "Barlow", sans-serif;
 
-  --side: 104px;
+  --board: 720px;
+
+  --dock: rgb(13 21 31 / 0.76);
+  --dock-line: #2a3c50;
+  --dock-ink: #b9c8d6;
+  --dock-on: rgb(111 220 255 / 0.14);
+  --dock-on-line: rgb(111 220 255 / 0.45);
+  --dock-on-ink: #c9f2ff;
+  --dock-hover: rgb(255 255 255 / 0.07);
+  --dock-glow: #6fdcff;
 
   /* Der Springer */
   --m-fill: #0d151f;
@@ -445,77 +454,9 @@
 }
 
 @media (min-width: 761px) {
-  [data-look="edel"] {
-    /* Schmale Leiste: Symbol über dem Text, der Name der App steht nur im Titel des Fensters */
-    & .brand {
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    & .brand .pc {
-      width: 48px;
-      height: 48px;
-    }
-
-    & .brand span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    & nav a {
-      flex-direction: column;
-      gap: 5px;
-      padding: 11px 4px;
-      font-size: 14px;
-      font-weight: 500;
-      text-align: center;
-    }
-
-    & nav .ico {
-      display: grid;
-    }
-
-    & nav a.on .ico {
-      color: var(--accent);
-      filter: drop-shadow(0 0 6px var(--glow));
-    }
-
-    & nav a.on::before {
-      box-shadow: 0 0 10px var(--glow);
-    }
-
-    & nav .pill {
-      position: absolute;
-      top: 6px;
-      left: calc(50% + 8px);
-      padding: 0 6px;
-      font-size: 12px;
-    }
-
-    & #status-button {
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px 4px;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    & #menu {
-      display: grid;
-      justify-items: center;
-    }
-
-    & .page {
-      max-width: 1280px;
-      padding: 22px 36px 60px;
-    }
-
-    & .board-col {
-      width: min(720px, 100%, max(340px, 100dvh - 264px));
-    }
+  [data-look="edel"] .page {
+    max-width: 1280px;
+    padding-inline: 36px;
   }
 }
 

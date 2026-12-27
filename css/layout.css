@@ -75,7 +75,7 @@ nav .ico {
   display: none;
 }
 
-/* Status: Knopf oben rechts und der Kasten dahinter */
+/* Status: Knopf im Menü und der Kasten dahinter */
 #status-button {
   display: flex;
   align-items: center;
@@ -243,14 +243,33 @@ nav .ico {
 }
 
 .page.enter {
-  animation: pagein 0.22s ease-out both;
+  animation: pagein 0.18s ease-out both;
 }
 
+/* Seitenwechsel: Die alte Seite liegt noch kurz über der neuen und blendet aus (js/components/transitions.js) */
+.leaving {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+  animation: pageout 0.12s ease-out both;
+}
+
+/* Nur blenden, nicht verschieben: So steht alles, was auf beiden Seiten gleich ist, still */
 @keyframes pagein {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
+}
+
+@keyframes pageout {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Die gleitende Markierung gibt es nur in der schwebenden Leiste (css/dock.css) */
+.nav-mark {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
