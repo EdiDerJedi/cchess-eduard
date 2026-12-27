@@ -42,9 +42,28 @@ import * as brilliantView from "./views/brilliant.js";
 
 engineInfo.changed = () => emit("progress");
 
-/** Das Menü. tabs = Unterseiten eines Bereichs, sie stehen als Leiste über der Seite. */
+/** Das Menü, von links nach rechts. tabs = Unterseiten eines Bereichs, sie stehen als Leiste über der Seite. */
 const AREAS = {
-  heute: { label: "Heute", icon: "today", href: "#/heute" },
+  ich: {
+    label: "Ich",
+    icon: "me",
+    href: "#/uebersicht",
+    tabs: [
+      ["#/uebersicht", "Überblick"],
+      ["#/fehler", "Fehler"],
+      ["#/vergleich", "Vergleich"],
+      ["#/einstellungen", "Einstellungen"],
+    ],
+  },
+  partien: {
+    label: "Partien",
+    icon: "games",
+    href: "#/partien",
+    tabs: [
+      ["#/partien", "Alle Partien"],
+      ["#/brillant", "Brillante Züge"],
+    ],
+  },
   ueben: {
     label: "Üben",
     icon: "target",
@@ -57,26 +76,7 @@ const AREAS = {
       ["#/training/siege", "Verpasste Siege"],
     ],
   },
-  partien: {
-    label: "Partien",
-    icon: "games",
-    href: "#/partien",
-    tabs: [
-      ["#/partien", "Alle Partien"],
-      ["#/brillant", "Brillante Züge"],
-    ],
-  },
-  ich: {
-    label: "Ich",
-    icon: "me",
-    href: "#/uebersicht",
-    tabs: [
-      ["#/uebersicht", "Überblick"],
-      ["#/fehler", "Fehler"],
-      ["#/vergleich", "Vergleich"],
-      ["#/einstellungen", "Einstellungen"],
-    ],
-  },
+  heute: { label: "Heute", icon: "today", href: "#/heute" },
 };
 
 /** view = Modul mit render(), live = Ereignisse, bei denen sich die Seite neu zeichnet. */
