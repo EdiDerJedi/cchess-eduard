@@ -14,6 +14,7 @@ import { stat } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createBackupHandler, defaultFolder } from "./backup-files.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,6 +22,13 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 // Mit einem anderen Port wäre alles scheinbar leer.
 const PORT = Number(process.env.PORT) || 8123;
 const URL_IN_BROWSER = `http://localhost:${PORT}/`;
+
+// Automatische Sicherung, siehe backup-files.mjs. Ein anderer Ordner geht mit SICHERUNG_ORDNER=/pfad/zum/ordner
+const handleBackup = createBackupHandler({
+  root: ROOT,
+  port: PORT,
+  folder: process.env.SICHERUNG_ORDNER ? path.resolve(process.env.SICHERUNG_ORDNER) : defaultFolder(PORT),
+});
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -56,6 +64,10 @@ const server = createServer(async (request, response) => {
     response.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
     response.end(text);
   };
+
+  if (handleBackup(request, response)) {
+    return;
+  }
 
   if (request.method !== "GET" && request.method !== "HEAD") {
     return fail(405, "Nur Lesen erlaubt");

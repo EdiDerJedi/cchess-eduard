@@ -811,3 +811,12 @@ td.acc {
     font-size: 21px;
   }
 }
+
+/* Automatische Sicherung */
+.restore-offer {
+  margin-bottom: 28px;
+}
+
+.auto-backup {
+  overflow-wrap: anywhere;
+}

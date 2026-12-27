@@ -34,6 +34,11 @@ async function loadBackupFile(file) {
   }
 
   await importBackup(backup);
+  await reloadApp();
+}
+
+/** Übernimmt frisch eingelesene Daten in die laufende App. */
+export async function reloadApp() {
   await loadAll();
   emit("games");
   emit("analysis");

@@ -17,6 +17,7 @@ import {
   resetAnalysis,
   setRechecking,
 } from "../store/analysis-queue.js";
+import { autoBackupStatus } from "../components/auto-backup-status.js";
 import { lookPicker } from "../components/look-picker.js";
 
 /** Zeichnet die Einstellungen. */
@@ -237,6 +238,7 @@ export function render(page, rerender) {
           ? "Partien, Analysen und Puzzle-Fortschritt liegen in diesem Browser auf diesem Gerät. Mit einer Sicherung kannst du sie auf deinen anderen Rechner mitnehmen."
           : "Achtung: Dieser Browser erlaubt hier kein dauerhaftes Speichern. Die Daten gehen beim Schließen verloren.",
       ),
+      autoBackupStatus(),
       el(
         "div",
         { class: "row" },

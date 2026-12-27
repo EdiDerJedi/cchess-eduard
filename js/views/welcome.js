@@ -7,6 +7,7 @@ import { loadMonths } from "../chesscom/api.js";
 import { store } from "../store/state.js";
 import { addSample, saveSettings } from "../store/games.js";
 import { backupButton } from "../store/backup.js";
+import { restoreOffer } from "../components/restore-offer.js";
 import { say } from "../components/mascot.js";
 import { lookPicker } from "../components/look-picker.js";
 
@@ -80,6 +81,7 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "welcome" },
+      restoreOffer(() => open("#/uebersicht")),
       say(
         "froh",
         el("h1", null, "Hallo! Zeig mir deine Partien."),
@@ -95,7 +97,7 @@ export function render(page, rerender) {
         el(
           "p",
           { class: "muted small" },
-          "Kein Passwort nötig, die Partien sind öffentlich. Alles bleibt in diesem Browser.",
+          "Kein Passwort nötig, die Partien sind öffentlich. Alles bleibt auf diesem Gerät.",
         ),
       ),
       el(
