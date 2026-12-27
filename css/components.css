@@ -228,6 +228,11 @@
   font: 700 18px/1.3 var(--font-head);
 }
 
+/* Winrate als große Zahl mit Umschalter (js/components/winrate-switch.js), Looks blenden sie statt .wr-grid ein */
+.wr-switch {
+  display: none;
+}
+
 /* Winrate je Zeitraum */
 .wr-grid {
   display: grid;
