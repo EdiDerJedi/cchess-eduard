@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="de" data-look="spielzeug">
+<html lang="de" data-look="holz">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Schach-Trainer</title>
     <link rel="icon" href="assets/pieces/spielzeug/bN.svg" />
 
-    <!-- Gewählten Look setzen, bevor etwas zu sehen ist. Die Auswahl steckt in js/core/look.js. -->
+    <!-- Gewählten Look setzen, bevor etwas zu sehen ist. Ohne Wahl gilt der aus <html> oben. Die Auswahl steckt in js/core/look.js. -->
     <script>
       try {
         const look = localStorage.getItem("schachtrainer-look");
@@ -34,7 +34,7 @@
   <body>
     <!-- Kopf: Name, Menü und Status. Menü und Status füllt js/main.js. -->
     <header id="top">
-      <a class="brand" href="#/heute"><i class="pc wN"></i><span>Schach-Trainer</span></a>
+      <a class="brand" href="#/uebersicht"><i class="pc wN"></i><span>Schach-Trainer</span></a>
       <nav aria-label="Hauptmenü"></nav>
       <button
         id="status-button"

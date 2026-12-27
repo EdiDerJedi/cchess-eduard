@@ -1,6 +1,6 @@
 // main.js
 //
-// Einstieg der App: Menü, Seitenwechsel über die Adresse (#/heute, #/partien …), Statusanzeige und Start.
+// Einstieg der App: Menü, Seitenwechsel über die Adresse (#/uebersicht, #/partien …), Statusanzeige und Start.
 
 import { el } from "./core/dom.js";
 import { debounce, fmtClock, fmtDateTime } from "./core/util.js";
@@ -42,9 +42,28 @@ import * as brilliantView from "./views/brilliant.js";
 
 engineInfo.changed = () => emit("progress");
 
-/** Das Menü. tabs = Unterseiten eines Bereichs, sie stehen als Leiste über der Seite. */
+/** Das Menü, von links nach rechts. tabs = Unterseiten eines Bereichs, sie stehen als Leiste über der Seite. */
 const AREAS = {
-  heute: { label: "Heute", icon: "today", href: "#/heute" },
+  ich: {
+    label: "Ich",
+    icon: "me",
+    href: "#/uebersicht",
+    tabs: [
+      ["#/uebersicht", "Überblick"],
+      ["#/fehler", "Fehler"],
+      ["#/vergleich", "Vergleich"],
+      ["#/einstellungen", "Einstellungen"],
+    ],
+  },
+  partien: {
+    label: "Partien",
+    icon: "games",
+    href: "#/partien",
+    tabs: [
+      ["#/partien", "Alle Partien"],
+      ["#/brillant", "Brillante Züge"],
+    ],
+  },
   ueben: {
     label: "Üben",
     icon: "target",
@@ -57,26 +76,7 @@ const AREAS = {
       ["#/training/siege", "Verpasste Siege"],
     ],
   },
-  partien: {
-    label: "Partien",
-    icon: "games",
-    href: "#/partien",
-    tabs: [
-      ["#/partien", "Alle Partien"],
-      ["#/brillant", "Brillante Züge"],
-    ],
-  },
-  ich: {
-    label: "Ich",
-    icon: "me",
-    href: "#/uebersicht",
-    tabs: [
-      ["#/uebersicht", "Überblick"],
-      ["#/fehler", "Fehler"],
-      ["#/vergleich", "Vergleich"],
-      ["#/einstellungen", "Einstellungen"],
-    ],
-  },
+  heute: { label: "Heute", icon: "today", href: "#/heute" },
 };
 
 /** view = Modul mit render(), live = Ereignisse, bei denen sich die Seite neu zeichnet. */
@@ -94,6 +94,9 @@ const ROUTES = {
   einstellungen: { view: settingsView, area: "ich", live: [] },
 };
 
+/** Diese Seite kommt, wenn die Adresse keine andere nennt. */
+const START_PAGE = "uebersicht";
+
 const mainElement = document.getElementById("main");
 const statusButton = document.getElementById("status-button");
 const statusBox = document.getElementById("status");
@@ -102,7 +105,7 @@ let currentRoute = null;
 
 /** Zerlegt die Adresse, z. B. #/partie/123?ply=10. */
 function parseRoute() {
-  const [path, queryText] = (location.hash.replace(/^#\/?/, "") || "heute").split("?");
+  const [path, queryText] = (location.hash.replace(/^#\/?/, "") || START_PAGE).split("?");
   const [name, ...rest] = path.split("/");
   const param = rest.join("/");
   const query = Object.fromEntries(new URLSearchParams(queryText || ""));
@@ -110,7 +113,7 @@ function parseRoute() {
   // Die Trainingsseite selbst gibt es nicht mehr, der Plan steht unter „Heute“
   const isPlan = name === "training" && !param && !query.p && !query.cat;
 
-  return { name: ROUTES[name] && !isPlan ? name : "heute", param, query };
+  return { name: isPlan ? "heute" : ROUTES[name] ? name : START_PAGE, param, query };
 }
 
 /** Zeichnet die aktuelle Seite. */

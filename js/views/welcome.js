@@ -54,7 +54,7 @@ export function render(page, rerender) {
     try {
       await loadMonths(username);
       await saveSettings({ username, visited: true });
-      open("#/heute");
+      open("#/uebersicht");
     } catch (error) {
       showError(
         error.notFound
@@ -112,7 +112,7 @@ export function render(page, rerender) {
           },
           "Erst eine Beispielpartie ansehen",
         ),
-        backupButton("Sicherung einlesen", (error) => (error ? showError(error) : open("#/heute"))),
+        backupButton("Sicherung einlesen", (error) => (error ? showError(error) : open("#/uebersicht"))),
       ),
       el("h2", { class: "welcome-looks" }, "Wie soll es aussehen?"),
       lookPicker(),

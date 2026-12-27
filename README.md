@@ -76,7 +76,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 
 - `store/state.js` enthält alle Daten der laufenden App (`store`).
 - Ändert sich etwas, ruft der Code `emit("games")` oder ein ähnliches Ereignis auf. Seiten, die es betrifft, zeichnen sich dann neu.
-- Die Adresse bestimmt die Seite: `#/heute` zeigt `js/views/plan.js`. Die Liste steht in `js/main.js` unter `ROUTES`, das Menü mit seinen Reitern darüber unter `AREAS`.
+- Die Adresse bestimmt die Seite: `#/heute` zeigt `js/views/plan.js`. Die Liste steht in `js/main.js` unter `ROUTES`, das Menü mit seinen Reitern darüber unter `AREAS`. Welche Seite beim Öffnen kommt, steht dort unter `START_PAGE`.
 - Beim ersten Besuch zeigt `js/main.js` statt der Seite das Willkommen aus `js/views/welcome.js`.
 - Jede Seite hat eine Funktion `render()`. Gibt sie eine Funktion zurück, räumt diese beim Verlassen der Seite auf.
 
