@@ -4,6 +4,7 @@
  * Menüleiste am Computer: schwebt unten in der Mitte und enthält auch den Status und die drei Striche.
  * Sie gilt für die Looks in der Liste :is(…). Ohne Eintrag bleibt das Menü oben, wie in layout.css.
  * Am Handy bleibt es beim Kopf und der Leiste über die ganze Breite aus layout.css.
+ * Dazu gehört das Gleiten der Seiten beim Wechsel zwischen den Bereichen.
  *
  * Jeder Look legt nur die Farben fest:
  *   --dock --dock-line --dock-ink      Leiste, ihr Rand, Schrift darauf
@@ -166,6 +167,35 @@
       padding-top: 22px;
       padding-bottom: 110px;
     }
+
+    /* Wechsel zwischen den Bereichen: Die Seiten gleiten in Richtung des neuen Menüpunkts (--direction: 1 oder -1) */
+    & .leaving.slide {
+      animation: slideout 0.2s ease-out both;
+    }
+
+    /* Ohne „both“: Danach darf nichts verschoben bleiben, sonst würde das feste Brett mitscrollen */
+    & .page.enter.slide {
+      animation: slidein 0.36s cubic-bezier(0.22, 0.9, 0.3, 1);
+    }
+
+    /* Solange die Seite noch rechts übersteht, soll keine Bildlaufleiste aufblitzen */
+    & #main:has(> .page.slide) {
+      overflow-x: hidden;
+    }
+  }
+}
+
+@keyframes slideout {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--direction) * -70px));
+  }
+}
+
+@keyframes slidein {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--direction) * 90px));
   }
 }
 
