@@ -156,7 +156,9 @@ function renderCourses(page) {
               { class: "muted small" },
               rec.n >= 3
                 ? `${rec.n} Partien gespielt · Winrate ${fmtPercent(rec.winrate)}`
-                : "Noch nicht gespielt",
+                : rec.n
+                  ? `${rec.n} ${rec.n === 1 ? "Partie" : "Partien"} gespielt`
+                  : "Noch nicht gespielt",
             ),
             el(
               "div",

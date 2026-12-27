@@ -92,6 +92,8 @@ export async function addSample() {
   await addGames([game]);
   await saveAnalysis(game, analysis);
   emit("analysis");
+  // Die Partie ist fertig analysiert, ihre Puzzles muss Stockfish aber noch prüfen
+  startWorkers();
   return game;
 }
 

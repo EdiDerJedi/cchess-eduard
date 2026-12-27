@@ -346,6 +346,8 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
     if (!state.revealed) {
       puzzle.solved++;
       session.solved++;
+      // Sonst käme es noch einmal, wenn man den Stapel verlässt und zurückkehrt
+      session.puzzleId = null;
     }
 
     state.phase = "done";
