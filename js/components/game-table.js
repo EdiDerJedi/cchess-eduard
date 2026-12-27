@@ -6,6 +6,7 @@ import { el } from "../core/dom.js";
 import { fmtDateTime, fmtNumber, TIME_CLASSES } from "../core/util.js";
 import { gradeIcon } from "../core/icons.js";
 import { gameAccuracy } from "../analysis/grades.js";
+import { countMoves } from "../analysis/quick-moves.js";
 import { store } from "../store/state.js";
 import { courseSummary } from "./course-notes.js";
 
@@ -63,6 +64,7 @@ export function gameTable(games, { withCourse = false } = {}) {
             game.opening.length > 46 ? game.opening.slice(0, 45) + "…" : game.opening,
             withCourse ? courseSummary(game) : null,
           ),
+          el("td", { class: "r muted move-count hide-s" }, moveCountText(game)),
           el(
             "td",
             { class: "r acc hide-s", title: "Genauigkeit (eigene Schätzung)" },
@@ -82,6 +84,12 @@ export function gameTable(games, { withCourse = false } = {}) {
       }),
     ),
   );
+}
+
+/** „34 Züge“, oder nichts, wenn die Züge nicht bekannt sind. */
+function moveCountText(game) {
+  const count = countMoves(game.pgn);
+  return count ? (count === 1 ? "1 Zug" : count + " Züge") : "";
 }
 
 /** Abzeichen, wenn brillante Züge dabei waren. */
