@@ -102,59 +102,66 @@ export function render(page, rerender) {
     ),
   );
 
-  // Wertung je Zeitklasse. Der Name der Seite steht nur dabei, wenn es zwei gibt
+  // Wertung je Zeitklasse. Bei zwei Konten bekommt jede Schachseite einen eigenen Abschnitt
   const allSeries = ratingSeries(store.games);
   const series = allSeries.filter((item) => view.site === "all" || item.site === view.site);
   const isMixed = new Set(allSeries.map((item) => item.site)).size > 1;
-  const seriesName = (item) => timeClassName(item) + (isMixed ? ` · ${SITES[item.site]}` : "");
   const monthAgo = Date.now() / 1000 - 30 * 86400;
 
-  page.append(
-    el(
-      "div",
-      { class: "tiles" },
-      series.map((item) => {
-          const { tc: timeClass, points: ratings } = item;
-          const isOn = view.tc === timeClass && (!isMixed || view.site === item.site);
-          const latestRating = ratings.at(-1).y;
-          const reference = [...ratings].reverse().find((rating) => rating.t < monthAgo) || ratings[0];
-          const change = latestRating - reference.y;
-          const best = Math.max(...ratings.map((rating) => rating.y));
-
-          return el(
-            "div",
-            {
-              class: "tile tc-" + timeClass + (isOn ? " on" : ""),
-              onclick: () => {
-                view.tc = isOn ? "all" : timeClass;
-                view.rtc = item.key;
-                if (isMixed) {
-                  view.site = isOn ? "all" : item.site;
-                }
-                rerender();
-              },
-            },
-            el(
-              "div",
-              { class: "tile-label" },
-              el("span", { class: "dotc", style: { background: TIME_CLASS_COLORS[timeClass] } }),
-              seriesName(item),
-            ),
-            el("div", { class: "big" }, latestRating),
-            el(
-              "div",
-              { class: "muted small" },
-              el(
-                "span",
-                { class: change >= 0 ? "up" : "down" },
-                (change >= 0 ? "▲ " : "▼ ") + Math.abs(change),
-              ),
-              t` in 30 Tagen · Bestwert ${best}`,
-            ),
-          );
-        }),
-    ),
+  // Rapid und Klassisch teilen sich eine Zeitklasse, markiert ist nur die angeklickte Wertung
+  const matching = allSeries.filter(
+    (item) => item.tc === view.tc && (!isMixed || item.site === view.site),
   );
+  const selected = matching.find((item) => item.key === view.rtc) || matching[0];
+
+  const ratingTile = (item) => {
+    const { tc: timeClass, points: ratings } = item;
+    const isOn = item === selected;
+    const latestRating = ratings.at(-1).y;
+    const reference = [...ratings].reverse().find((rating) => rating.t < monthAgo) || ratings[0];
+    const change = latestRating - reference.y;
+    const best = Math.max(...ratings.map((rating) => rating.y));
+
+    return el(
+      "div",
+      {
+        class: "tile tc-" + timeClass + (isOn ? " on" : ""),
+        onclick: () => {
+          view.tc = isOn ? "all" : timeClass;
+          view.rtc = item.key;
+          if (isMixed) {
+            view.site = isOn ? "all" : item.site;
+          }
+          rerender();
+        },
+      },
+      el(
+        "div",
+        { class: "tile-label" },
+        el("span", { class: "dotc", style: { background: TIME_CLASS_COLORS[timeClass] } }),
+        timeClassName(item),
+      ),
+      el("div", { class: "big" }, latestRating),
+      el(
+        "div",
+        { class: "muted small" },
+        el("span", { class: change >= 0 ? "up" : "down" }, (change >= 0 ? "▲ " : "▼ ") + Math.abs(change)),
+        t` in 30 Tagen · Bestwert ${best}`,
+      ),
+    );
+  };
+
+  // Beide Abschnitte bleiben auch bei gewähltem Filter stehen, sonst springt die Seite beim Klick auf eine Kachel
+  for (const site of isMixed ? Object.keys(SITES) : [null]) {
+    page.append(
+      ...(site ? [el("h2", null, SITES[site])] : []),
+      el(
+        "div",
+        { class: "tiles" },
+        allSeries.filter((item) => !site || item.site === site).map(ratingTile),
+      ),
+    );
+  }
 
   // Winrate je Zeitraum. Der Look entscheidet, ob als große Zahl mit Umschalter oder alle nebeneinander
   const winrates = summaryByPeriod(games);
@@ -195,6 +202,28 @@ export function render(page, rerender) {
   const chartStart = view.rdays ? Date.now() / 1000 - view.rdays * 86400 : 0;
   const points = (chart?.points || []).filter((item) => item.t >= chartStart);
 
+  const seriesChip = (item) =>
+    el(
+      "button",
+      {
+        class: "chip" + (chart === item ? " on" : ""),
+        onclick: () => {
+          view.rtc = item.key;
+          rerender();
+        },
+      },
+      timeClassName(item),
+    );
+
+  /** Bei zwei Konten eine Zeile je Schachseite, die Namen vorn stehen untereinander. */
+  const siteRows = Object.keys(SITES)
+    .map((site) => [site, choices.filter((item) => item.site === site)])
+    .filter(([, items]) => isMixed && items.length)
+    .flatMap(([site, items]) => [
+      el("span", { class: "muted" }, SITES[site]),
+      el("div", { class: "chips", role: "group", "aria-label": SITES[site] }, items.map(seriesChip)),
+    ]);
+
   const ratingBox = el(
     "div",
     null,
@@ -205,25 +234,7 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "row" },
-        choices.length > 1
-          ? el(
-              "div",
-              { class: "chips" },
-              choices.map((item) =>
-                el(
-                  "button",
-                  {
-                    class: "chip" + (chart === item ? " on" : ""),
-                    onclick: () => {
-                      view.rtc = item.key;
-                      rerender();
-                    },
-                  },
-                  seriesName(item),
-                ),
-              ),
-            )
-          : null,
+        choices.length > 1 && !isMixed ? el("div", { class: "chips" }, choices.map(seriesChip)) : null,
         el(
           "div",
           { class: "chips" },
@@ -247,6 +258,7 @@ export function render(page, rerender) {
         ),
       ),
     ),
+    siteRows.length ? el("div", { class: "rc-sites" }, siteRows) : null,
     points.length
       ? el(
           "div",
