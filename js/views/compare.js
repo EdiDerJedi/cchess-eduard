@@ -4,16 +4,18 @@
 
 import { el, svg } from "../core/dom.js";
 import { t } from "../core/i18n.js";
+import { SITES } from "../core/sites.js";
 import { clamp, fmtDate, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
 import { progress } from "../store/analysis-queue.js";
 import { compareJob, computeComparisons } from "../store/background-jobs.js";
 import { lineChart } from "../components/charts.js";
+import { siteChip } from "../components/game-table.js";
 import { comparableGames, compare, mainTimeClass } from "../stats/peer-comparison.js";
 
 const MY_COLOR = "var(--me)";
 const PEER_COLOR = "var(--peer)";
 
-const view = { tc: null, days: 0, table: {}, all: false };
+const view = { site: null, tc: null, days: 0, table: {}, all: false };
 
 const roundTo10 = (value) => Math.round(value / 10) * 10;
 const ratingDiffText = (area, rating) => signed(roundTo10(roundTo10(area.eq) - rating));
@@ -24,9 +26,20 @@ const signed = (value, format = (number) => String(number)) =>
 /** Zeichnet die Seite „Vergleich“. */
 export function render(page, rerender) {
   computeComparisons();
-  const counts = { rapid: comparableGames("rapid").length, blitz: comparableGames("blitz").length };
+
+  // Wertungen von chess.com und Lichess nie mischen. Ohne Auswahl zählt die Seite mit mehr Partien
+  const countsOf = (site) => ({
+    rapid: comparableGames(site, "rapid").length,
+    blitz: comparableGames(site, "blitz").length,
+  });
+  const totalOf = (site) => Object.values(countsOf(site)).reduce((sum, count) => sum + count);
+  const sites = Object.keys(SITES)
+    .filter(totalOf)
+    .sort((a, b) => totalOf(b) - totalOf(a));
+  const site = sites.includes(view.site) ? view.site : sites[0] || "chesscom";
+  const counts = countsOf(site);
   const available = ["rapid", "blitz"].filter((item) => counts[item]);
-  const timeClass = view.tc && counts[view.tc] ? view.tc : mainTimeClass();
+  const timeClass = view.tc && counts[view.tc] ? view.tc : mainTimeClass(site);
 
   /** Knopf eines Umschalters. */
   const chip = (isActive, label, onSelect) =>
@@ -42,7 +55,7 @@ export function render(page, rerender) {
       label,
     );
 
-  const comparison = compare(comparableGames(timeClass, view.days), timeClass);
+  const comparison = compare(comparableGames(site, timeClass, view.days), timeClass);
 
   page.append(
     el(
@@ -57,6 +70,18 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "row" },
+        sites.length > 1
+          ? el(
+              "div",
+              { class: "chips" },
+              Object.keys(SITES).map((item) =>
+                siteChip(item, site === item, () => {
+                  view.site = item;
+                  rerender();
+                }),
+              ),
+            )
+          : null,
         el(
           "div",
           { class: "chips" },
@@ -306,7 +331,7 @@ export function render(page, rerender) {
         "p",
         { class: "muted small" },
         t(
-          "chess.com lost dir Gegner mit fast gleicher Wertung zu. Darum sind deine eigenen Gegner die Vergleichsgruppe: gleiche Partien, gleiche Bedenkzeit, gleiche Prüfung durch Stockfish. ",
+          "Du bekommst Gegner mit fast gleicher Wertung zugelost. Darum sind deine eigenen Gegner die Vergleichsgruppe: gleiche Partien, gleiche Bedenkzeit, gleiche Prüfung durch Stockfish. ",
         ),
         t(
           "Bei der Genauigkeit zählen nur Züge aus offenen Stellungen mit einer Gewinnchance zwischen 10 und 90 %, denn in entschiedenen Stellungen macht jeder Spieler fast alles richtig. ",
@@ -314,6 +339,11 @@ export function render(page, rerender) {
         t(
           "Welcher Wertung ein Wert entspricht und was Spieler mit 200 Punkten mehr erreichen, ist aus 4.160 öffentlichen chess.com-Partien vom November 2026 geschätzt, ebenfalls mit Stockfish geprüft. chess.com rechnet anders, darum weichen die Zahlen von dort ab.",
         ),
+        site === "lichess"
+          ? t(
+              " Für Lichess sind diese Schätzungen gröber, denn dort liegen die Wertungen meistens höher als bei chess.com. Der Vergleich mit deinen Gegnern stimmt trotzdem.",
+            )
+          : null,
       ),
     ),
   );

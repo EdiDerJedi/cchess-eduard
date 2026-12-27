@@ -43,7 +43,7 @@
 
 .welcome-form {
   flex-wrap: nowrap;
-  width: 520px;
+  width: 640px;
   margin-top: 8px;
 }
 
@@ -51,6 +51,12 @@
   flex: 1;
   min-width: 0;
   padding: 14px 18px;
+  font-size: 18px;
+}
+
+.welcome-form select {
+  flex: none;
+  padding-block: 14px;
   font-size: 18px;
 }
 

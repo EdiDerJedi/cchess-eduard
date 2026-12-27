@@ -726,6 +726,15 @@ td.move-count {
   margin: 0;
 }
 
+/* Zwei Konten: je Schachseite eine Zeile zur Auswahl der Kurve */
+.rc-sites {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 18px;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
 .rc-now {
   display: flex;
   gap: 18px;

@@ -5,7 +5,8 @@
 import { el, svg } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import { onKeys } from "../core/shortcuts.js";
-import { fmtDateTime, fmtNumber, TIME_CLASSES } from "../core/util.js";
+import { siteOf } from "../core/sites.js";
+import { fmtDateTime, fmtNumber, timeClassName } from "../core/util.js";
 import { dbPut } from "../core/database.js";
 import { GRADE_COLORS, gradeIcon } from "../core/icons.js";
 import { figurine, formatEval, lineText, winPercent } from "../analysis/notation.js";
@@ -580,7 +581,7 @@ export function render(page, rerender, param, query) {
           "div",
           { class: "muted" },
           el("span", { class: "res " + game.result }, RESULT_LABELS[game.result][0]),
-          ` ${RESULT_LABELS[game.result]} · ${game.me ? "Paris 1858" : `${TIME_CLASSES[game.tc] || game.tc} · ${fmtDateTime(game.end)}`} · ${t(game.opening)}`,
+          ` ${RESULT_LABELS[game.result]} · ${game.me ? "Paris 1858" : `${timeClassName(game)} · ${fmtDateTime(game.end)}`} · ${t(game.opening)}`,
         ),
       ),
       el(
@@ -590,7 +591,7 @@ export function render(page, rerender, param, query) {
           ? el(
               "a",
               { class: "btn ghost", href: game.url, target: "_blank", rel: "noopener" },
-              t("Auf chess.com öffnen"),
+              siteOf(game) === "lichess" ? t("Auf Lichess öffnen") : t("Auf chess.com öffnen"),
             )
           : null,
         el("a", { class: "btn ghost", href: "#/partien" }, t("Zurück")),

@@ -4,7 +4,7 @@
 
 import { el } from "../core/dom.js";
 import { t } from "../core/i18n.js";
-import { fmtDate, TIME_CLASSES } from "../core/util.js";
+import { fmtDate, timeClassName } from "../core/util.js";
 import { dbPut } from "../core/database.js";
 import { GRADE_COLORS, gradeIcon } from "../core/icons.js";
 import { figurine } from "../analysis/notation.js";
@@ -204,7 +204,7 @@ export function render(page, rerender) {
                 "span",
                 { class: "muted small" },
                 el("span", { class: "colorpip " + game.color }),
-                t`gegen ${game.opp}${game.oppRating ? ` (${game.oppRating})` : ""} · ${fmtDate(game.end)} · ${TIME_CLASSES[game.tc] || game.tc}`,
+                t`gegen ${game.opp}${game.oppRating ? ` (${game.oppRating})` : ""} · ${fmtDate(game.end)} · ${timeClassName(game)}`,
               ),
               el(
                 "span",

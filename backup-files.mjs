@@ -26,7 +26,7 @@ const MAX_BYTES = 256 * 1024 * 1024;
 const FILE_NAME = /^schach-sicherung-(\d{4}-\d{2}-\d{2})\.json$/;
 
 /** Diese Einträge aus der Tabelle meta sind kein Lernstand. */
-const NOT_LEARNED = ["settings", "stand", "plan", "play"];
+const NOT_LEARNED = ["settings", "stand", "lichess", "plan", "play"];
 
 /** Fehler mit HTTP-Status und einem Text, den die App anzeigen darf. */
 class RequestError extends Error {
@@ -53,7 +53,8 @@ function summarize(backup) {
   }
 
   const settings = backup.meta.find((record) => record?.id === "settings")?.value;
-  const username = typeof settings?.username === "string" ? settings.username : "";
+  // Mit zwei Konten steht hier der Name bei chess.com
+  const username = [settings?.username, settings?.lichess].find((name) => name && typeof name === "string") || "";
 
   // Umfang des Lernstands: einfach die Länge aller Einträge, dann zählen auch künftige Übungen mit
   const learned = [

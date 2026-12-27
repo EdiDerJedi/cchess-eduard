@@ -47,6 +47,10 @@ export const fmtNumber = (value, digits = 1) => (isFinite(value) ? decimals(valu
 /** Anzeigenamen der Zeitklassen von chess.com. */
 export const TIME_CLASSES = { rapid: "Rapid", blitz: "Blitz", bullet: "Bullet", daily: "Daily" };
 
+/** Name der Bedenkzeit. Klassisch und UltraBullet gibt es nur bei Lichess, siehe js/lichess/api.js. */
+export const timeClassName = ({ tc, speed }) =>
+  speed === "classical" ? t("Klassisch") : speed === "ultraBullet" ? "UltraBullet" : TIME_CLASSES[tc] || tc;
+
 /** Führt fn erst aus, wenn eine Weile kein neuer Aufruf kam. */
 export function debounce(fn, delay) {
   let timer;

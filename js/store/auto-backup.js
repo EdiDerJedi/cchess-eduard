@@ -7,7 +7,7 @@ import { t } from "../core/i18n.js";
 import { exportBackup, isDatabaseEmpty, persistent, restoreIntoEmpty } from "../core/database.js";
 import { sleep } from "../core/util.js";
 import { reloadApp } from "./backup.js";
-import { emit, store } from "./state.js";
+import { emit, hasAccount, store } from "./state.js";
 
 /** Läuft die App auf dem eigenen Rechner? Nur dort gibt es den Server, der sichern kann. */
 export const canAutoBackup = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -51,7 +51,7 @@ function setStatus(patch) {
 
 /** Gibt es schon etwas, das sich zu sichern lohnt? Die Beispielpartie allein zählt nicht. */
 const hasContent = () =>
-  (store.settings.username && store.games.length) ||
+  (hasAccount() && store.games.length) ||
   [store.openings, store.opfix, store.endgames, store.tactics].some((value) => Object.keys(value || {}).length);
 
 /** Sichert, falls es heute noch nicht passiert ist. Fehler stören die App nicht, sie stehen in den Einstellungen. */

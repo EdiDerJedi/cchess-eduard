@@ -4,8 +4,9 @@
 
 import { el } from "../core/dom.js";
 import { LOCALE, t } from "../core/i18n.js";
-import { fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
-import { store } from "../store/state.js";
+import { siteOf, SITES } from "../core/sites.js";
+import { fmtNumber, fmtPercent, timeClassName } from "../core/util.js";
+import { accountLabel, hasAccount, store } from "../store/state.js";
 import { isAnalyzed } from "../store/analysis-queue.js";
 import {
   currentStreak,
@@ -17,9 +18,9 @@ import {
 } from "../stats/summary.js";
 import { winrateSwitch } from "../components/winrate-switch.js";
 import { ratingChart, TIME_CLASS_COLORS, wdlBar } from "../components/charts.js";
-import { gameTable, RESULT_LABELS, timeClassChips } from "../components/game-table.js";
+import { gameTable, RESULT_LABELS, siteChips, timeClassChips } from "../components/game-table.js";
 
-const view = { tc: "all", allOpenings: false, open: null, rtc: null, rdays: 0 };
+const view = { site: "all", tc: "all", allOpenings: false, open: null, rtc: null, rdays: 0 };
 
 /** Großes Brett bei Looks mit Bühne: der größte Fehler aus der neuesten Partie. Siehe js/components/stage.js. */
 export function stage(page) {
@@ -47,17 +48,19 @@ export function render(page, rerender) {
         el(
           "h2",
           null,
-          store.sync.state === "loading" ? t("Deine Partien werden geladen …") : t("Noch keine Partien"),
+          [store.sync.state, store.lichess.state].includes("loading") ? t("Deine Partien werden geladen …") : t("Noch keine Partien"),
         ),
         el(
           "p",
           { class: "muted" },
           store.sync.state === "error"
             ? store.sync.msg
-            : store.settings.username
+            : store.lichess.state === "error"
+              ? store.lichess.msg
+              : hasAccount()
               ? t("Das dauert beim ersten Mal einen Moment.")
               : t(
-                  "Trag in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein, dann erscheinen hier deine Zahlen.",
+                  "Trag in den Einstellungen (drei Striche im Menü) deinen Namen bei chess.com oder Lichess ein, dann erscheinen hier deine Zahlen.",
                 ),
         ),
       ),
@@ -65,7 +68,10 @@ export function render(page, rerender) {
     return;
   }
 
-  const games = view.tc === "all" ? store.games : store.games.filter((game) => game.tc === view.tc);
+  const games = store.games.filter(
+    (game) =>
+      (view.tc === "all" || game.tc === view.tc) && (view.site === "all" || siteOf(game) === view.site),
+  );
 
   page.append(
     el(
@@ -74,67 +80,88 @@ export function render(page, rerender) {
       el(
         "div",
         null,
-        el("h1", null, store.settings.username || t("Deine Zahlen")),
+        el("h1", null, accountLabel() || t("Deine Zahlen")),
         el(
           "div",
           { class: "muted" },
           store.games.length === 1 ? t("1 Partie") : t`${store.games.length.toLocaleString(LOCALE)} Partien`,
         ),
       ),
-      timeClassChips(view.tc, (selected) => {
-        view.tc = selected;
-        rerender();
-      }),
+      el(
+        "div",
+        { class: "row" },
+        siteChips(view.site, (selected) => {
+          view.site = selected;
+          rerender();
+        }),
+        timeClassChips(view.tc, (selected) => {
+          view.tc = selected;
+          rerender();
+        }),
+      ),
     ),
   );
 
-  // Wertung je Zeitklasse
-  const series = ratingSeries(store.games);
+  // Wertung je Zeitklasse. Bei zwei Konten bekommt jede Schachseite einen eigenen Abschnitt
+  const allSeries = ratingSeries(store.games);
+  const series = allSeries.filter((item) => view.site === "all" || item.site === view.site);
+  const isMixed = new Set(allSeries.map((item) => item.site)).size > 1;
   const monthAgo = Date.now() / 1000 - 30 * 86400;
 
-  page.append(
-    el(
-      "div",
-      { class: "tiles" },
-      Object.keys(TIME_CLASSES)
-        .filter((timeClass) => series[timeClass]?.length)
-        .map((timeClass) => {
-          const ratings = series[timeClass];
-          const latestRating = ratings.at(-1).y;
-          const reference = [...ratings].reverse().find((rating) => rating.t < monthAgo) || ratings[0];
-          const change = latestRating - reference.y;
-          const best = Math.max(...ratings.map((rating) => rating.y));
-
-          return el(
-            "div",
-            {
-              class: "tile tc-" + timeClass + (view.tc === timeClass ? " on" : ""),
-              onclick: () => {
-                view.tc = view.tc === timeClass ? "all" : timeClass;
-                rerender();
-              },
-            },
-            el(
-              "div",
-              { class: "tile-label" },
-              el("span", { class: "dotc", style: { background: TIME_CLASS_COLORS[timeClass] } }),
-              TIME_CLASSES[timeClass],
-            ),
-            el("div", { class: "big" }, latestRating),
-            el(
-              "div",
-              { class: "muted small" },
-              el(
-                "span",
-                { class: change >= 0 ? "up" : "down" },
-                (change >= 0 ? "▲ " : "▼ ") + Math.abs(change),
-              ),
-              t` in 30 Tagen · Bestwert ${best}`,
-            ),
-          );
-        }),
-    ),
+  // Rapid und Klassisch teilen sich eine Zeitklasse, markiert ist nur die angeklickte Wertung
+  const matching = allSeries.filter(
+    (item) => item.tc === view.tc && (!isMixed || item.site === view.site),
   );
+  const selected = matching.find((item) => item.key === view.rtc) || matching[0];
+
+  const ratingTile = (item) => {
+    const { tc: timeClass, points: ratings } = item;
+    const isOn = item === selected;
+    const latestRating = ratings.at(-1).y;
+    const reference = [...ratings].reverse().find((rating) => rating.t < monthAgo) || ratings[0];
+    const change = latestRating - reference.y;
+    const best = Math.max(...ratings.map((rating) => rating.y));
+
+    return el(
+      "div",
+      {
+        class: "tile tc-" + timeClass + (isOn ? " on" : ""),
+        onclick: () => {
+          view.tc = isOn ? "all" : timeClass;
+          view.rtc = item.key;
+          if (isMixed) {
+            view.site = isOn ? "all" : item.site;
+          }
+          rerender();
+        },
+      },
+      el(
+        "div",
+        { class: "tile-label" },
+        el("span", { class: "dotc", style: { background: TIME_CLASS_COLORS[timeClass] } }),
+        timeClassName(item),
+      ),
+      el("div", { class: "big" }, latestRating),
+      el(
+        "div",
+        { class: "muted small" },
+        el("span", { class: change >= 0 ? "up" : "down" }, (change >= 0 ? "▲ " : "▼ ") + Math.abs(change)),
+        t` in 30 Tagen · Bestwert ${best}`,
+      ),
+    );
+  };
+
+  // Beide Abschnitte bleiben auch bei gewähltem Filter stehen, sonst springt die Seite beim Klick auf eine Kachel
+  for (const site of isMixed ? Object.keys(SITES) : [null]) {
+    page.append(
+      ...(site ? [el("h2", null, SITES[site])] : []),
+      el(
+        "div",
+        { class: "tiles" },
+        allSeries.filter((item) => !site || item.site === site).map(ratingTile),
+      ),
+    );
+  }
 
   // Winrate je Zeitraum. Der Look entscheidet, ob als große Zahl mit Umschalter oder alle nebeneinander
   const winrates = summaryByPeriod(games);
@@ -168,12 +195,34 @@ export function render(page, rerender) {
   );
 
   // Rating-Verlauf
-  const ratedClasses = Object.keys(TIME_CLASSES).filter((timeClass) => series[timeClass]?.length);
-  const mainClass = [...ratedClasses].sort((a, b) => series[b].length - series[a].length)[0];
-  const timeClass =
-    view.tc !== "all" && series[view.tc] ? view.tc : ratedClasses.includes(view.rtc) ? view.rtc : mainClass;
+  const charts = view.tc === "all" ? series : series.filter((item) => item.tc === view.tc);
+  const choices = charts.length ? charts : series;
+  const mainChart = [...choices].sort((a, b) => b.points.length - a.points.length)[0];
+  const chart = choices.find((item) => item.key === view.rtc) || mainChart;
   const chartStart = view.rdays ? Date.now() / 1000 - view.rdays * 86400 : 0;
-  const points = (series[timeClass] || []).filter((item) => item.t >= chartStart);
+  const points = (chart?.points || []).filter((item) => item.t >= chartStart);
+
+  const seriesChip = (item) =>
+    el(
+      "button",
+      {
+        class: "chip" + (chart === item ? " on" : ""),
+        onclick: () => {
+          view.rtc = item.key;
+          rerender();
+        },
+      },
+      timeClassName(item),
+    );
+
+  /** Bei zwei Konten eine Zeile je Schachseite, die Namen vorn stehen untereinander. */
+  const siteRows = Object.keys(SITES)
+    .map((site) => [site, choices.filter((item) => item.site === site)])
+    .filter(([, items]) => isMixed && items.length)
+    .flatMap(([site, items]) => [
+      el("span", { class: "muted" }, SITES[site]),
+      el("div", { class: "chips", role: "group", "aria-label": SITES[site] }, items.map(seriesChip)),
+    ]);
 
   const ratingBox = el(
     "div",
@@ -185,25 +234,7 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "row" },
-        view.tc === "all" && ratedClasses.length > 1
-          ? el(
-              "div",
-              { class: "chips" },
-              ratedClasses.map((rtc) =>
-                el(
-                  "button",
-                  {
-                    class: "chip" + (timeClass === rtc ? " on" : ""),
-                    onclick: () => {
-                      view.rtc = rtc;
-                      rerender();
-                    },
-                  },
-                  TIME_CLASSES[rtc],
-                ),
-              ),
-            )
-          : null,
+        choices.length > 1 && !isMixed ? el("div", { class: "chips" }, choices.map(seriesChip)) : null,
         el(
           "div",
           { class: "chips" },
@@ -227,6 +258,7 @@ export function render(page, rerender) {
         ),
       ),
     ),
+    siteRows.length ? el("div", { class: "rc-sites" }, siteRows) : null,
     points.length
       ? el(
           "div",
@@ -243,7 +275,7 @@ export function render(page, rerender) {
           el("span", { class: "muted" }, t`Bestwert ${Math.max(...points.map((point) => point.y))}`),
         )
       : null,
-    ratingChart(points, TIME_CLASS_COLORS[timeClass] || "var(--good)"),
+    ratingChart(points, TIME_CLASS_COLORS[chart?.tc] || "var(--good)"),
   );
 
   // Auf einen Blick: Serie, Farben, Gründe für Siege und Niederlagen

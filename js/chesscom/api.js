@@ -80,7 +80,7 @@ function openingFromUrl(url) {
 }
 
 /** Kürzt auf die Familie, z. B. „Sicilian Defense“. */
-function openingFamily(name) {
+export function openingFamily(name) {
   const match = name.match(/^(.*?\b(?:Defense|Game|Opening|Gambit|Attack|System|Countergambit))\b/);
   let family = match ? match[1] : name.split(/ \d/)[0];
   family = family.replace(/ \d+\..*$/, "");

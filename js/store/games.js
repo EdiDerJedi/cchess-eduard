@@ -4,13 +4,16 @@
 
 import { t } from "../core/i18n.js";
 import { DAY, fmtDateTime } from "../core/util.js";
-import { dbClear, dbDelete, dbGetAll, dbPut, dbPutMany } from "../core/database.js";
+import { siteOf, isLichessPgn } from "../core/sites.js";
+import { dbClear, dbDelete, dbDeleteMany, dbGetAll, dbPut, dbPutMany } from "../core/database.js";
 import { monthOf } from "../chesscom/feed-timing.js";
 import { feedUrls, gameFromPgn, loadGames } from "../chesscom/api.js";
+import { gameFromLichessPgn } from "../lichess/api.js";
 import { movesOf } from "../analysis/game-analysis.js";
 import { SAMPLE_ID, sampleAnalysis, sampleGame } from "../data/sample-game.js";
-import { emit, store } from "./state.js";
+import { emit, hasAccount, newLichessState, store } from "./state.js";
 import { sync } from "./sync.js";
+import { restoreLichess, syncLichess } from "./lichess-sync.js";
 import { analyzeFirst, saveAnalysis, startWorkers, stopAnalysis } from "./analysis-queue.js";
 
 /** Lädt beim Start alles aus der Datenbank in den Speicher. */
@@ -53,20 +56,21 @@ export async function loadAll() {
   const savedStand = metaRecords.find((record) => record.id === "stand");
 
   // Früher stand der Name fest im Programm. Wer schon Partien geladen hat, behält ihn
-  if (!store.settings.username && games.length) {
+  if (!hasAccount() && games.length) {
     store.settings.username = savedStand?.user || ownName(store.games);
     if (store.settings.username) {
       await dbPut("meta", { id: "settings", value: store.settings });
     }
   }
 
-  if (store.settings.username && store.byId.has(SAMPLE_ID)) {
+  if (hasAccount() && store.byId.has(SAMPLE_ID)) {
     await removeSample();
   }
 
   const stand = savedStand?.user === store.settings.username ? savedStand : null;
 
   store.feed = { stand: stand?.stand || 0, need: 0, last: stand?.last || 0, at: 0, back: 0 };
+  restoreLichess(metaRecords.find((record) => record.id === "lichess"));
   loaded = true;
   store.rev++;
   await persistMerges();
@@ -81,7 +85,8 @@ function ownName(games) {
 }
 
 /** Wie heißt man selbst in dieser Partie? In der Beispielpartie ist man Paul Morphy. */
-export const myName = (game) => game.me || store.settings.username || t("Du");
+export const myName = (game) =>
+  game.me || (siteOf(game) === "lichess" ? store.settings.lichess : store.settings.username) || t("Du");
 
 /** Legt die Beispielpartie mit ihrer fertigen Analyse an. */
 export async function addSample() {
@@ -130,7 +135,9 @@ function gameSignature(game) {
       .split(/\s+/)
       .join(" ");
 
-    signature = `${game.color}|${(game.opp || "").toLowerCase()}|${text}`;
+    // Dieselben Züge gegen denselben Namen auf einer anderen Seite sind eine andere Partie
+    const site = siteOf(game) === "lichess" ? "lichess " : "";
+    signature = `${site}${game.color}|${(game.opp || "").toLowerCase()}|${text}`;
     signatureCache.set(game, signature);
   }
 
@@ -144,7 +151,7 @@ let loaded = false;
 function setGames(games) {
   const byId = new Map();
 
-  /** Partien von chess.com gehen vor eingefügten, solche mit Uhrzeit vor denen ohne. */
+  /** Geladene Partien gehen vor eingefügten, solche mit Uhrzeit vor denen ohne. */
   const rank = (game) => (game.pasted ? (game.noTime ? 0 : 1) : 2);
 
   for (const game of games) {
@@ -264,26 +271,64 @@ async function persistMerges() {
   }
 }
 
-/** Speichert Einstellungen. Ein neuer Benutzername löscht die bisherigen Partien. */
+/** Entfernt alle Partien dieser Seiten samt Analysen und Puzzles, auch die Beispielpartie. */
+async function removeSites(sites) {
+  const isGone = (game) => game.id === SAMPLE_ID || sites.includes(siteOf(game));
+  const kept = store.games.filter((game) => !isGone(game));
+
+  if (kept.length) {
+    const goneIds = new Set(store.games.filter(isGone).map((game) => game.id));
+    const gonePuzzles = [...store.puzzles.values()].filter((puzzle) => goneIds.has(puzzle.gameId));
+
+    await dbDeleteMany("games", goneIds);
+    await dbDeleteMany("analysis", goneIds);
+    await dbDeleteMany(
+      "puzzles",
+      gonePuzzles.map((puzzle) => puzzle.id),
+    );
+    goneIds.forEach((id) => store.analysis.delete(id));
+    gonePuzzles.forEach((puzzle) => store.puzzles.delete(puzzle.id));
+  } else {
+    await Promise.all(["games", "analysis", "puzzles"].map(dbClear));
+    store.analysis = new Map();
+    store.puzzles = new Map();
+  }
+
+  setGames(kept);
+}
+
+/**
+ * Speichert Einstellungen. Ein neuer Name (username für chess.com, lichess für Lichess) löscht die bisherigen
+ * Partien von dieser Seite, die der anderen bleiben.
+ */
 export async function saveSettings(patch) {
-  const isNewUser =
-    patch.username != null && patch.username.trim().toLowerCase() !== store.settings.username.toLowerCase();
+  const isNew = (key) =>
+    patch[key] != null && patch[key].trim().toLowerCase() !== store.settings[key].toLowerCase();
+  const newSites = [isNew("username") && "chesscom", isNew("lichess") && "lichess"].filter(Boolean);
+
   Object.assign(store.settings, patch);
   await dbPut("meta", { id: "settings", value: store.settings });
 
-  if (isNewUser) {
+  if (newSites.length) {
     stopAnalysis();
     store.an.paused = false;
-    await Promise.all(["games", "analysis", "puzzles"].map(dbClear));
+    if (newSites.includes("chesscom")) {
+      store.feed = { stand: 0, need: 0, last: 0, at: 0, back: 0 };
+      Object.assign(store.sync, { state: "idle", msg: "" });
+      await dbDelete("meta", "stand");
+    }
+    if (newSites.includes("lichess")) {
+      store.lichess = newLichessState();
+      await dbDelete("meta", "lichess");
+    }
     await dbDelete("meta", "plan");
-    store.feed = { stand: 0, need: 0, last: 0, at: 0, back: 0 };
-    store.analysis = new Map();
-    store.puzzles = new Map();
+    await removeSites(newSites);
     store.rev++;
-    setGames([]);
     emit("games");
     emit("analysis");
     sync(Date.now() - 3000);
+    syncLichess();
+    startWorkers();
   } else {
     emit("settings");
     startWorkers();
@@ -320,7 +365,10 @@ function guessOpening(game) {
 
 /** Fügt eine Partie aus PGN-Text ein. */
 async function addPgn(pgn) {
-  const game = gameFromPgn(pgn, store.settings.username);
+  const { username, lichess } = store.settings;
+  const game = isLichessPgn(pgn)
+    ? gameFromLichessPgn(pgn, lichess || username)
+    : gameFromPgn(pgn, username || lichess);
 
   try {
     if (!movesOf(game).length) {
@@ -332,6 +380,9 @@ async function addPgn(pgn) {
 
   const known = store.bySig.get(gameSignature(game));
 
+  if (store.byId.has(game.id)) {
+    return store.byId.get(game.id);
+  }
   if (known && Math.abs(known.end - game.end) <= 3 * DAY) {
     return known;
   }
@@ -400,12 +451,18 @@ async function addFromOpponent(opponent) {
 
 /** Verarbeitet die Eingabe „Name des Gegners oder PGN“. */
 export function addText(text) {
-  if (!store.settings.username) {
-    throw new Error(t("Trag zuerst in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein."));
+  if (!hasAccount()) {
+    throw new Error(t("Trag zuerst in den Einstellungen (drei Striche im Menü) deinen Namen ein."));
   }
   const opponent = text
     .trim()
     .match(/^(?:https?:\/\/(?:www\.)?chess\.com\/(?:\w+\/)?member\/)?([\w-]{3,25})\/?(?:\s*\(\d+\))?$/)?.[1];
+
+  if (opponent ? !store.settings.username : /^\s*(https?:\/\/)?lichess\.org\/\S*\s*$/.test(text)) {
+    throw new Error(
+      t("Partien von Lichess lädt die App von selbst. Eine einzelne kannst du hier als PGN einfügen."),
+    );
+  }
   return opponent ? addFromOpponent(opponent) : addPgn(text);
 }
 

@@ -3,6 +3,7 @@
 // Taktiktraining mit der freien Puzzle-Sammlung von Lichess (data/puzzles.txt).
 // Die Themen werden nach den eigenen Fehlern gewichtet: Was oft schiefgeht, kommt öfter dran.
 
+import { siteOf } from "../core/sites.js";
 import { t } from "../core/i18n.js";
 import { DAY, nowSeconds } from "../core/util.js";
 import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
@@ -126,7 +127,9 @@ export const today = () => {
 const startRating = () => {
   const game =
     [...store.games].sort((a, b) => b.end - a.end).find((game) => game.tc === "rapid") || store.games[0];
-  return Math.max(600, Math.min(1500, Math.round((game?.myRating || 500) + 300)));
+  // Die Puzzles haben Wertungen von Lichess, die von chess.com liegen etwa 300 Punkte darunter
+  const rating = game && siteOf(game) === "lichess" ? game.myRating || 800 : (game?.myRating || 500) + 300;
+  return Math.max(600, Math.min(1500, Math.round(rating)));
 };
 
 /** Lernstand mit Standardwerten: r = Wertung, n = gespielt, ok = gelöst, th = je Thema, done = je Puzzle. */

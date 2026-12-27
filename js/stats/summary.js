@@ -3,6 +3,7 @@
 // Auswertung über mehrere Partien: Winrate, Wertung, Eröffnungen, Serien.
 
 import { t } from "../core/i18n.js";
+import { siteOf } from "../core/sites.js";
 import { DAY } from "../core/util.js";
 
 const PERIODS = [
@@ -42,20 +43,37 @@ export function summaryByPeriod(games, now) {
   });
 }
 
-/** Wertungsverlauf je Zeitklasse. */
+const TIME_CLASS_ORDER = ["rapid", "blitz", "bullet", "daily"];
+
+/**
+ * Wertungsverlauf je Schachseite und Bedenkzeit, denn beide Seiten rechnen verschieden.
+ * Liefert [{ key, site, tc, speed, points }]. speed gibt es nur für Klassisch und UltraBullet von Lichess.
+ */
 export function ratingSeries(games) {
-  const byTimeClass = {};
+  const byKey = new Map();
 
   for (const game of games) {
-    if (game.rated && game.myRating) {
-      (byTimeClass[game.tc] ??= []).push({ t: game.end, y: game.myRating });
+    const site = siteOf(game);
+
+    // Varianten wie Chess960 haben bei Lichess eine eigene Wertung
+    if (!game.rated || !game.myRating || (site === "lichess" && game.rules !== "chess")) {
+      continue;
     }
+    const key = `${site}-${game.speed || game.tc}`;
+    if (!byKey.has(key)) {
+      byKey.set(key, { key, site, tc: game.tc, speed: game.speed, points: [] });
+    }
+    byKey.get(key).points.push({ t: game.end, y: game.myRating });
   }
 
-  for (const key in byTimeClass) {
-    byTimeClass[key].sort((a, b) => a.t - b.t);
+  const rank = ({ site, tc, speed }) =>
+    (site === "lichess" ? 10 : 0) + TIME_CLASS_ORDER.indexOf(tc) + (speed ? 0.5 : 0);
+  const list = [...byKey.values()].sort((a, b) => rank(a) - rank(b));
+
+  for (const { points } of list) {
+    points.sort((a, b) => a.t - b.t);
   }
-  return byTimeClass;
+  return list;
 }
 
 /** Ergebnisse je Eröffnungsfamilie und Farbe. */

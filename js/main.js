@@ -9,7 +9,7 @@ import { persistent } from "./core/database.js";
 import { navIcon } from "./core/icons.js";
 import { startShortcuts } from "./core/shortcuts.js";
 import { ENGINE_LABELS, engineInfo } from "./engine/stockfish-loader.js";
-import { emit, on, store } from "./store/state.js";
+import { emit, hasAccount, on, store } from "./store/state.js";
 import { loadAll } from "./store/games.js";
 import { autoRefresh, isWaitingForFeed, pendingGameTime, refreshNow, wake } from "./store/sync.js";
 import {
@@ -261,26 +261,67 @@ function renderNav() {
   moveNavMark();
 }
 
-/** Zeilen zum Abgleich mit chess.com: Punkt, Text und passender Link. */
+/** Zeilen zum Abgleich mit den Schachseiten. Bei zwei Konten steht der Name der Seite darüber. */
 function syncStatus() {
-  const { state, msg, found } = store.sync;
-  const feed = store.feed;
-  const standText = feed.stand ? fmtClock(feed.stand + 10000) : null;
-  const statusRow = (state, label) =>
-    el("div", { class: "st-row" }, el("span", { class: "st-dot " + state }), el("span", null, label));
+  const { username, lichess } = store.settings;
+  if (!hasAccount()) {
+    return [
+      statusRow("wait", t("Noch kein Name eingetragen")),
+      el("a", { class: "link inline small", href: "#/einstellungen" }, t("Namen eintragen")),
+    ];
+  }
+  const title = (name) => (username && lichess ? el("b", { class: "small" }, name) : null);
 
-  const link = el(
+  return [
+    ...(username ? [title("chess.com"), ...chesscomStatus()] : []),
+    ...(lichess ? [title("Lichess"), ...lichessStatus()] : []),
+  ];
+}
+
+const statusRow = (state, label) =>
+  el("div", { class: "st-row" }, el("span", { class: "st-dot " + state }), el("span", null, label));
+
+const checkLink = () =>
+  el(
     "button",
     { class: "link inline small", style: { textAlign: "left" }, onclick: refreshNow },
     t("Jetzt prüfen"),
   );
 
-  if (!store.settings.username) {
+const foundText = (found) =>
+  found
+    ? t`${found.toLocaleString(LOCALE)} neue ${found === 1 ? t("Partie") : t("Partien##Anzahl")} geladen`
+    : t("Alles aktuell");
+
+/** Abgleich mit Lichess: Punkt, Text und passender Link. */
+function lichessStatus() {
+  const { state, msg, found, stand, at } = store.lichess;
+
+  if (state === "loading") {
+    return [statusRow("busy", msg)];
+  }
+  if (state === "error") {
     return [
-      statusRow("wait", t("Noch kein chess.com-Name")),
-      el("a", { class: "link inline small", href: "#/einstellungen" }, t("Namen eintragen")),
+      statusRow("err", msg),
+      at ? el("div", { class: "muted small" }, t`Nächster Versuch um ${fmtClock(at)}`) : null,
+      checkLink(),
     ];
   }
+  return stand
+    ? [
+        statusRow("ok", foundText(found)),
+        el("div", { class: "muted small" }, t`Stand: ${fmtClock(stand)}`),
+        checkLink(),
+      ]
+    : [statusRow("ok", t("Bereit"))];
+}
+
+/** Abgleich mit chess.com: Punkt, Text und passender Link. */
+function chesscomStatus() {
+  const { state, msg, found } = store.sync;
+  const feed = store.feed;
+  const standText = feed.stand ? fmtClock(feed.stand + 10000) : null;
+  const link = checkLink();
 
   if (state === "loading") {
     return [statusRow("busy", msg)];
@@ -321,9 +362,7 @@ function syncStatus() {
     return [
       statusRow(
         "ok",
-        found
-          ? t`${found.toLocaleString(LOCALE)} neue ${found === 1 ? t("Partie") : t("Partien##Anzahl")} geladen`
-          : t("Alles aktuell"),
+        foundText(found),
       ),
       el("div", { class: "muted small" }, t`Stand: ${standText}`),
       link,
@@ -335,10 +374,10 @@ function syncStatus() {
 
 /** Kurzfassung auf dem Knopf im Menü: Farbe des Punkts und Text. */
 function shortStatus(hasWork, percent) {
-  if (store.an.error || store.sync.state === "error") {
+  if (store.an.error || [store.sync.state, store.lichess.state].includes("error")) {
     return ["err", t("Problem")];
   }
-  if (store.sync.state === "loading") {
+  if ([store.sync.state, store.lichess.state].includes("loading")) {
     return ["busy", t("Lädt …")];
   }
   if (store.an.running) {
