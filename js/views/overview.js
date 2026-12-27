@@ -38,7 +38,7 @@ export function render(page, rerender) {
             ? store.sync.msg
             : store.settings.username
               ? "Das dauert beim ersten Mal einen Moment."
-              : "Trag in den Einstellungen deinen chess.com-Namen ein, dann erscheinen hier deine Zahlen.",
+              : "Trag in den Einstellungen (drei Striche oben rechts) deinen chess.com-Namen ein, dann erscheinen hier deine Zahlen.",
         ),
       ),
     );

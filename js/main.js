@@ -53,7 +53,6 @@ const AREAS = {
       ["#/uebersicht", "Überblick"],
       ["#/fehler", "Fehler"],
       ["#/vergleich", "Vergleich"],
-      ["#/einstellungen", "Einstellungen"],
     ],
   },
   partien: {
@@ -92,7 +91,8 @@ const ROUTES = {
   uebersicht: { view: overviewView, area: "ich", live: ["games", "analysis", "sync"] },
   fehler: { view: mistakesView, area: "ich", live: ["games", "analysis"] },
   vergleich: { view: compareView, area: "ich", live: ["peers"] },
-  einstellungen: { view: settingsView, area: "ich", live: [] },
+  // Gehört zu keinem Bereich, der Weg dorthin ist das Menü mit den drei Strichen
+  einstellungen: { view: settingsView, live: [] },
 };
 
 /** Diese Seite kommt, wenn die Adresse keine andere nennt. */
@@ -168,7 +168,7 @@ function renderRoute(keepScroll) {
 /** Leiste mit den Unterseiten des Bereichs. Mitten in einer Übung oder Partie stört sie nur. */
 function addTabs(page, { name, param }) {
   const depth = (param || "").split("/").filter(Boolean).length;
-  const tabs = AREAS[ROUTES[name].area].tabs;
+  const tabs = AREAS[ROUTES[name].area]?.tabs;
   const isInside = name === "partie" || depth > (name === "training" ? 1 : 0);
 
   if (!tabs || isInside || name === "ueben") {
