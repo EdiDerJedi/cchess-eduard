@@ -464,6 +464,268 @@ const COURSES_A = [
       },
     ],
   },
+  {
+    id: "gegen-skandinavisch",
+    name: "Gegen Skandinavisch: 2.exd5",
+    side: "w",
+    families: ["Scandinavian Defense"],
+    intro:
+      "Gegen 1…d5 schlägst du einfach auf d5. Nimmt die Dame zurück, greifst du sie mit Sc3 an und entwickelst dich, während sie wieder ziehen muss.",
+    lines: [
+      {
+        id: "da5",
+        name: "Hauptlinie mit 3…Da5",
+        intro: "Du entwickelst alle Figuren und stellst mit Ld2 und Sd5 eine kleine Falle gegen die Dame.",
+        moves: `
+          e4 {Wie immer: Zentrum besetzen.}
+          d5 exd5 {Nimm den Bauern. Das ist der beste Zug, e5 oder d3 geben den Vorteil ab.}
+          Qxd5 Nc3 {Entwicklung mit Tempo: Die Dame ist angegriffen und muss noch einmal ziehen.}
+          Qa5 d4 {Zentrum besetzen. Beide Läufer haben jetzt freie Bahn.}
+          Nf6 Nf3 {Entwickelt sich und deckt d4.}
+          c6 Bc4 {Der Läufer zielt auf f7. Danach kannst du rochieren.}
+          Bf5 Bd2 {Zielt durch den Springer c3 auf die Dame. Zieht der Springer weg, ist sie angegriffen.}
+          e6 Nd5 {Der Abzug! Der Läufer greift die Dame an. Nimmt Schwarz mit dem Bauern auf d5, schlägst du die Dame.}
+          Qd8 Nxf6+ {Tauscht den wichtigsten Verteidiger des Königsflügels.}
+          Qxf6 Qe2 {Macht den Weg für die lange Rochade frei und bereitet d5 vor.}`,
+      },
+      {
+        id: "dd8",
+        name: "Die Dame geht zurück: 3…Dd8",
+        intro:
+          "Schwarz hat mit der Dame Zeit verloren. Du entwickelst dich schneller und fragst den Läufer g4 mit h3.",
+        moves: `
+          e4 d5 exd5 Qxd5 Nc3 Qd8 d4 {Zentrum besetzen. Du hast schon einen Springer entwickelt, Schwarz noch nichts.}
+          Nf6 Nf3 {Entwickelt sich und deckt d4.}
+          Bg4 h3 {Frag den Läufer: Tauschen oder weggehen?}
+          Bxf3 Qxf3 {Mit der Dame zurückschlagen. Sie greift sofort b7 an.}
+          c6 Be3 {Wichtig: Der Springer f3 ist weg, also braucht d4 eine neue Deckung.}
+          e6 Bd3 {Der Läufer zielt auf h7.}
+          Nbd7 O-O {König sicher. Du hast das Läuferpaar und mehr Raum.}`,
+      },
+      {
+        id: "dd6",
+        name: "Die moderne Variante 3…Dd6",
+        intro: "Auf d6 schaut die Dame auf d4. Du deckst den Bauern gut und entwickelst dich in Ruhe.",
+        moves: `
+          e4 d5 exd5 Qxd5 Nc3 Qd6 d4 {Zentrum besetzen. Die Dame kann hier nicht nehmen, deine Dame deckt d4.}
+          Nf6 Nf3 {Entwickelt sich und deckt d4 noch einmal.}
+          c6 Bd3 {Der Läufer zielt auf h7, und die Rochade ist frei.}
+          Bg4 Be3 {Deckt d4. Der Springer f3 ist gefesselt und allein zu wenig.}
+          e6 h3 {Frag den Läufer, wohin er will.}
+          Bh5 Qe2 {Die Dame deckt den Springer f3, und du kannst jetzt lang rochieren.}`,
+      },
+      {
+        id: "de5",
+        name: "Das Damenschach 3…De5+",
+        intro:
+          "Sieht gefährlich aus, ist es aber nicht. Du stellst den Läufer dazwischen und jagst die Dame weiter.",
+        moves: `
+          e4 d5 exd5 Qxd5 Nc3 Qe5+ Be2 {Ruhig dazwischenstellen. Die Dame steht auf e5 schlecht und muss bald wieder ziehen.}
+          Bg4 d4 {Greift die Dame an. Den Läufer e2 darf Schwarz ruhig tauschen.}
+          Bxe2 Ngxe2 {Mit diesem Springer schlagen. Die Rochade ist frei, und die Dame ist weiter angegriffen.}
+          Qa5 O-O {König sicher. Schwarz hat bisher nur mit der Dame gespielt.}
+          Nf6 d5 {Raumgewinn. Der Bauer nimmt dem Springer b8 das Feld c6.}`,
+      },
+      {
+        id: "dc6",
+        name: "Die Damenfalle: 3…Dc6",
+        intro: "Geht die Dame nach c6, gewinnst du sie sofort. Diesen Trick solltest du nie verpassen.",
+        moves: `
+          e4 d5 exd5 Qxd5 Nc3 Qc6 Bb5 {Fesselt die Dame an den König! Sie kommt nicht mehr weg.}
+          Qxb5 Nxb5 {Du hast die Dame für einen Läufer gewonnen. Außerdem droht Sxc7+ mit Gabel auf König und Turm.}
+          Na6 Nf3 {Schwarz hat c7 gedeckt. Jetzt einfach entwickeln, du stehst klar auf Gewinn.}
+          c6 Nc3 {Zurück auf ein sicheres Feld. Danach folgen Rochade und d4.}`,
+      },
+      {
+        id: "sf6",
+        name: "Schwarz spielt 2…Sf6",
+        intro: "Schwarz will mit dem Springer zurückschlagen. Du lässt ihn und baust dir ein großes Zentrum.",
+        moves: `
+          e4 d5 exd5 Nf6 d4 {Halte den Bauern d5 nicht krampfhaft fest. Ein starkes Zentrum ist mehr wert.}
+          Nxd5 c4 {Greift den Springer an und gewinnt Raum.}
+          Nb6 Nf3 {Entwickelt sich und deckt d4.}
+          g6 Nc3 {Der zweite Springer kommt ins Spiel und kontrolliert d5.}
+          Bg7 h3 {Verhindert …Lg4. So bleibt der Springer f3 ein sicherer Schutz für d4.}
+          O-O Be3 {Noch ein Verteidiger für d4.}
+          Nc6 Be2 {Macht die Rochade frei.}
+          e5 d5 {Vorbeischieben statt tauschen. Der Springer c6 muss weichen.}`,
+      },
+    ],
+  },
+  {
+    id: "gegen-carokann",
+    name: "Gegen Caro-Kann: Abtausch",
+    side: "w",
+    families: ["Caro Kann Defense"],
+    intro:
+      "Gegen 1…c6 tauschst du auf d5 und stellst den Läufer nach d3. Fast immer dieselben Züge: Ld3, c3, Lf4, Sf3 und Rochade. Leicht zu merken und sicher.",
+    lines: [
+      {
+        id: "lg4",
+        name: "Hauptlinie mit …Lg4",
+        intro: "Schwarz bringt den Läufer nach g4. Du weichst mit der Dame nach b3 aus und greifst b7 an.",
+        moves: `
+          e4 {Wie immer: Zentrum besetzen.}
+          c6 d4 {Das volle Zentrum, wenn man dich lässt.}
+          d5 exd5 {Tauschen. So bekommst du eine klare Stellung ohne viel Theorie.}
+          cxd5 Bd3 {Das beste Feld. Der Läufer zielt auf h7 und lässt …Lf5 nicht zu.}
+          Nc6 c3 {Deckt d4 fest ab.}
+          Nf6 Bf4 {Der Läufer kommt raus und kontrolliert e5.}
+          Bg4 Qb3 {Weg aus der Diagonale des Läufers, und b7 ist angegriffen.}
+          Qd7 Nd2 {Entwickelt sich und bereitet Sgf3 vor.}
+          e6 Ngf3 {Schlägt der Läufer jetzt, nimmt der andere Springer zurück. Deine Bauern bleiben heil.}
+          Bxf3 Nxf3 {Mit dem Springer zurückschlagen. Er schaut nach e5.}
+          Bd6 Bxd6 {Der Tausch ist gut für dich, danach hat Schwarz weniger Kontrolle über e5.}
+          Qxd6 O-O {König sicher. Dein Plan: Te1 und Se5.}`,
+      },
+      {
+        id: "e6",
+        name: "Schwarz sperrt den Läufer ein (…e6)",
+        intro:
+          "Nach …e6 kommt der Läufer c8 schwer ins Spiel. Du setzt einen Springer nach e5 und stellst eine Falle.",
+        moves: `
+          e4 c6 d4 d5 exd5 cxd5 Bd3 Nf6 c3 {Deckt d4, bevor Schwarz ihn angreift.}
+          e6 Bf4 {Dein Läufer steht draußen, der schwarze auf c8 ist eingesperrt.}
+          Bd6 Bxd6 {Tauschen. Schwarz behält den schlechten Läufer.}
+          Qxd6 Nf3 {Entwickelt sich und kontrolliert e5.}
+          Nc6 O-O {König in Sicherheit.}
+          O-O Re1 {Der Turm stützt das Feld e5.}
+          Bd7 Ne5 {Der Vorposten. Tauscht Schwarz hier, wird es teuer.}
+          Nxe5 dxe5 {Bauerngabel! Dame und Springer sind gleichzeitig angegriffen.}`,
+      },
+      {
+        id: "g6",
+        name: "Schwarz spielt …g6",
+        intro: "Mit …g6 will Schwarz …Lf5 vorbereiten. Du entwickelst dich normal und behältst e5 im Blick.",
+        moves: `
+          e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 g6 Nf3 {Entwickelt sich und kontrolliert e5.}
+          Bg7 O-O {König in Sicherheit.}
+          Nf6 Bf4 {Derselbe Aufbau wie immer.}
+          O-O Nbd2 {Der letzte Springer kommt. Er stützt f3 und e4.}
+          Nh5 Be3 {Einfach ausweichen. Der Springer steht am Rand nicht gut.}`,
+      },
+      {
+        id: "dc7",
+        name: "Schwarz verhindert Lf4 mit …Dc7",
+        intro: "Die Dame nimmt dir das Feld f4. Dafür nimmst du Schwarz mit h3 das Feld g4.",
+        moves: `
+          e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Qc7 h3 {Lf4 geht nicht, also nimmst du dem Läufer c8 sein bestes Feld g4.}
+          Nf6 Nf3 {Entwickeln. Niemand kann den Springer jetzt fesseln.}
+          g6 O-O {König in Sicherheit.}
+          Bg7 Re1 {Der Turm geht auf die offene Linie und kontrolliert e5.}
+          O-O Be3 {Der Läufer entwickelt sich und stützt d4.}`,
+      },
+      {
+        id: "dxd5",
+        name: "Schwarz schlägt mit der Dame",
+        intro:
+          "Viele nehmen auf d5 mit der Dame zurück. Dann spielst du wie gegen Skandinavisch, und auf …Lg4 gibt es einen starken Trick.",
+        moves: `
+          e4 c6 d4 d5 exd5 Qxd5 Nc3 {Entwicklung mit Tempo gegen die Dame.}
+          Qd8 Nf3 {Entwickelt sich und deckt d4.}
+          Nf6 Bc4 {Der Läufer zielt auf f7. Achte ab jetzt auf den Trick dort.}
+          Bg4 Bxf7+ {Der Trick! Du gibst den Läufer her und holst dir gleich den auf g4.}
+          Kxf7 Ne5+ {Gabel auf König und Läufer.}
+          Kg8 Nxg4 {Figur zurück. Du hast einen Bauern mehr, und der König steht schlecht.}
+          Nxg4 Qxg4 {Zurückschlagen. Die Dame schaut schon nach e6.}
+          Qxd4 Qe6# {Matt! Der König hat kein Feld, weil seine eigenen Figuren im Weg stehen.}`,
+      },
+    ],
+  },
+  {
+    id: "gegen-franzoesisch",
+    name: "Gegen Französisch: Vorstoß",
+    side: "w",
+    families: ["French Defense"],
+    intro:
+      "Gegen 1…e6 schiebst du nach d4 und e5. Du hast mehr Raum, und der Läufer c8 ist hinter seinen eigenen Bauern eingesperrt. Schwarz greift d4 an, du hältst den Bauern mit c3 und Sf3.",
+    lines: [
+      {
+        id: "db6",
+        name: "Hauptlinie mit …Db6",
+        intro: "Schwarz drückt auf d4 und b2. Du antwortest mit a3 und b4 und gewinnst Raum am Damenflügel.",
+        moves: `
+          e4 {Wie immer: Zentrum besetzen.}
+          e6 d4 {Das volle Zentrum.}
+          d5 e5 {Vorbeischieben. Der Bauer nimmt dem Springer g8 das Feld f6.}
+          c5 c3 {Deckt d4. Tauscht Schwarz, schlägst du mit dem Bauern zurück.}
+          Nc6 Nf3 {Entwickelt sich und deckt d4 noch einmal.}
+          Qb6 a3 {Bereitet b4 vor und nimmt Schwarz das Feld b4.}
+          Nh6 b4 {Raum am Damenflügel. Der Druck auf d4 lässt nach.}
+          cxd4 cxd4 {Zurückschlagen, die Bauernkette bleibt stehen.}
+          Nf5 Bb2 {Deckt d4 ein weiteres Mal.}
+          Bd7 g4 {Vertreibt den Springer, der auf d4 drückt.}
+          Nfe7 Nc3 {Alles gedeckt. Du hast auf beiden Seiten mehr Raum.}`,
+      },
+      {
+        id: "c4",
+        name: "Schwarz schließt mit …c4",
+        intro: "Mit …c4 gibt Schwarz den Druck auf d4 auf. Du rochierst und spielst danach am Königsflügel.",
+        moves: `
+          e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 c4 Nbd2 {d4 ist nicht mehr in Gefahr. Entwickle dich in Ruhe.}
+          Na5 Be2 {Macht die Rochade frei.}
+          Bd7 O-O {König in Sicherheit.}
+          Ne7 Re1 {Macht f1 frei. Der Springer geht über f1 nach g3, zum Königsflügel.}`,
+      },
+      {
+        id: "ld7",
+        name: "Schwarz spielt …Ld7",
+        intro:
+          "Schwarz entwickelt sich ohne …Db6. Du rochierst, und wer dann auf d4 zu gierig ist, verliert eine Figur.",
+        moves: `
+          e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Bd7 Be2 {Hier noch nicht Ld3. Auf e2 bleibt die Linie der Dame nach d4 offen.}
+          Nge7 O-O {König in Sicherheit.}
+          cxd4 cxd4 {Zurückschlagen.}
+          Nf5 Nc3 {Das Feld c3 ist frei geworden. Der Springer drückt auf d5.}
+          Be7 Bd3 {Greift den Springer f5 an. d4 ist jetzt eine Falle.}
+          Nfxd4 Nxd4 {Tauschen.}
+          Nxd4 Qg4 {Doppelangriff auf den Springer d4 und den Bauern g7.}`,
+      },
+      {
+        id: "damenfalle",
+        name: "Die Damenfalle auf d4",
+        intro:
+          "Der Bauer d4 sieht ungedeckt aus. Schlägt die Dame dort zu, gewinnst du sie mit einem Abzugsschach.",
+        moves: `
+          e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Nge7 Bd3 {Der Läufer zielt auf h7 und versteckt deine Dame auf der d-Linie.}
+          cxd4 cxd4 {Zurückschlagen.}
+          Qb6 Nc3 {Entwickeln. d4 brauchst du nicht zu decken, das ist die Falle.}
+          Nxd4 Nxd4 {Tauschen.}
+          Qxd4 Bb5+ {Abzugsschach! Der Läufer gibt Schach und macht die d-Linie für deine Dame frei.}
+          Nc6 Qxd4 {Dame gewonnen.}`,
+      },
+      {
+        id: "tausch",
+        name: "Schwarz tauscht früh auf d4",
+        intro: "Nach dem frühen Tausch ist c3 frei für deinen Springer. Das macht dir das Leben leichter.",
+        moves: `
+          e4 e6 d4 d5 e5 c5 c3 cxd4 cxd4 {Mit dem Bauern zurückschlagen. Das Feld c3 ist jetzt frei.}
+          Nc6 Nf3 {Entwickelt sich und deckt d4.}
+          Qb6 Nc3 {Das beste Feld für den Springer. b2 deckt der Läufer c1.}
+          Bd7 Be2 {Nicht Ld3, sonst fehlt die Dame als Deckung für d4.}
+          Nge7 O-O {König in Sicherheit.}
+          Nf5 Na4 {Vertreibt die Dame, denn d4 war dreimal angegriffen.}`,
+      },
+      {
+        id: "laeuferopfer",
+        name: "Das Läuferopfer auf h7",
+        intro:
+          "Rochiert Schwarz zu früh, opferst du auf h7 und setzt matt. Geht der König nach …Kxh7 und Sg5+ nach g6 statt nach g8, greifst du mit h4 weiter an.",
+        moves: `
+          e4 e6 d4 d5 e5 c5 c3 cxd4 cxd4 Bb4+ Nc3 {Das Schach mit Entwicklung abwehren.}
+          Ne7 Nf3 {Entwickelt sich und schaut nach g5.}
+          O-O Bd3 {Zielt auf h7. Kein Springer steht auf f6, der den Punkt deckt.}
+          Nbc6 Bxh7+ {Das Opfer! Der König wird herausgezogen.}
+          Kxh7 Ng5+ {Schach, und die Dame bekommt den Weg nach h5 frei.}
+          Kg8 Qh5 {Droht Matt auf h7.}
+          Re8 Qh7+ {Den König weiter treiben.}
+          Kf8 Qh8+ {Nächstes Schach. Schwarz muss den Springer dazwischenstellen.}
+          Ng8 Nh7+ {Der Springer nimmt f8 und f6 und treibt den König nach e7.}
+          Ke7 Bg5+ {Jetzt greift auch der Läufer ein.}
+          f6 Qxg7# {Matt!}`,
+      },
+    ],
+  },
 ];
 
 const COURSES_B = [
@@ -558,7 +820,16 @@ const COURSES_B = [
 /** Alle Kurse in der Reihenfolge der Anzeige. */
 export const OPENING_COURSES = [
   ...COURSES_B,
-  ...["italienisch", "pirc", "skandinavisch", "carokann", "alapin", "london", "koenigsindisch"].map((item) =>
-    COURSES_A.find((entry) => entry.id === item),
-  ),
+  ...[
+    "italienisch",
+    "gegen-skandinavisch",
+    "gegen-carokann",
+    "gegen-franzoesisch",
+    "pirc",
+    "skandinavisch",
+    "carokann",
+    "alapin",
+    "london",
+    "koenigsindisch",
+  ].map((item) => COURSES_A.find((entry) => entry.id === item)),
 ];

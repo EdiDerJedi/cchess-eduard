@@ -58,7 +58,10 @@ function firstMoves(game) {
 
 const matchCache = new WeakMap();
 
-/** Der Kurs, dem die Partie am längsten folgt, oder null. Hängt nur von den Zügen ab. */
+/**
+ * Der Kurs, dem die Partie am längsten folgt, oder null. Hängt nur von den Zügen ab.
+ * Kurse können in dieselbe Stellung münden. Dann zählt der, in dem mehr Züge der Partie vorkommen.
+ */
 function findMatch(game) {
   if (matchCache.has(game)) {
     return matchCache.get(game);
@@ -74,14 +77,17 @@ function findMatch(game) {
       }
       const onCourse = moves.map((move) => positions.has(positionKey(move.after)));
       const reached = onCourse.lastIndexOf(true) + 1;
+      const hits = onCourse.filter(Boolean).length;
+      const isBetter = reached > (match?.reached ?? 0) || (reached === match?.reached && hits > match.hits);
 
       // Erst wenn beide einmal gezogen haben, steht die Eröffnung fest
-      if (reached >= 2 && reached > (match?.reached ?? 0)) {
+      if (reached >= 2 && isBetter) {
         match = {
           course,
           moves,
           onCourse,
           reached,
+          hits,
           position: positions.get(positionKey(moves[reached - 1].after)),
         };
       }
