@@ -17,6 +17,12 @@ export const LOOKS = [
     colors: { page: "#070c13", ink: "#6fdcff", light: "#90adc3", dark: "#4b6b85" },
   },
   {
+    id: "glas",
+    name: "Glas und Licht",
+    text: "Durchscheinende Karten vor Nachthimmel, Menü unten.",
+    colors: { page: "#0f3a44", ink: "#86f2cf", light: "#a9c7cb", dark: "#32677a" },
+  },
+  {
     id: "holz",
     name: "Holz",
     text: "Dunkle Seite, Holzbrett und klassische Figuren.",

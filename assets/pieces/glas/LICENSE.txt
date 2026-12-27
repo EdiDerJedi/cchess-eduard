@@ -1,0 +1,9 @@
+Schachfiguren von Cburnett und Rfc1394 (Wikimedia Commons), übernommen aus cm-chessboard von Stefan Haack.
+https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+https://github.com/shaack/cm-chessboard
+
+Lizenz: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Geändert: Farben angepasst und jede Figur als eigene Datei gespeichert.
+Auch diese geänderten Figuren stehen unter CC BY-SA 3.0.
