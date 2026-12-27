@@ -3,6 +3,7 @@
 // Seite „Eröffnungen“: Kurse, Varianten lernen und üben.
 
 import { el } from "../core/dom.js";
+import { HINT_KEY, NEXT_KEY } from "../core/shortcuts.js";
 import { DAY, fmtDate, fmtPercent, nowSeconds } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
 import { figurine } from "../analysis/notation.js";
@@ -391,7 +392,7 @@ function renderLine(page, course, line, mode, rerender) {
             mode === "learn"
               ? el(
                   "a",
-                  { class: "btn", href: `#/eroeffnungen/${course.id}/${line.id}?modus=ueben` },
+                  { class: "btn", ...NEXT_KEY, href: `#/eroeffnungen/${course.id}/${line.id}?modus=ueben` },
                   "Jetzt üben ▸",
                 )
               : isClean
@@ -400,12 +401,13 @@ function renderLine(page, course, line, mode, rerender) {
                       "a",
                       {
                         class: "btn",
+                        ...NEXT_KEY,
                         href: `#/eroeffnungen/${course.id}/${nextCourseLine.id}${lineProgress(nextCourseLine.key).learned ? "?modus=ueben" : ""}`,
                       },
                       "Nächste Variante ▸",
                     )
                   : null
-                : el("button", { class: "btn", onclick: rerender }, "Nochmal ▸"),
+                : el("button", { class: "btn", ...NEXT_KEY, onclick: rerender }, "Nochmal ▸"),
             mode === "practice" && isClean
               ? el("button", { class: "btn ghost", onclick: rerender }, "Nochmal")
               : null,
@@ -450,6 +452,7 @@ function renderLine(page, course, line, mode, rerender) {
                 "button",
                 {
                   class: "btn ghost",
+                  ...HINT_KEY,
                   disabled: state.hint || state.show,
                   onclick: () => {
                     state.hint = true;

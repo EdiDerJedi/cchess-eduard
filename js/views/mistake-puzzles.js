@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { HINT_KEY, NEXT_KEY, onKeys } from "../core/shortcuts.js";
 import { fmtDate } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
 import { figurine, lineText, PIECE_NAME, winPercent } from "../analysis/notation.js";
@@ -190,6 +191,7 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
               "button",
               {
                 class: "btn ghost",
+                ...HINT_KEY,
                 disabled: state.hints >= 2 || state.phase === "checking",
                 onclick: () => {
                   state.hints++;
@@ -253,7 +255,11 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
                   "Partie ansehen",
                 )
               : null,
-            el("button", { class: "btn", id: "next-puzzle", onclick: nextPuzzle }, "Nächstes Puzzle ▸"),
+            el(
+              "button",
+              { class: "btn", id: "next-puzzle", ...NEXT_KEY, onclick: nextPuzzle },
+              "Nächstes Puzzle ▸",
+            ),
           ),
         ),
         el(
@@ -466,8 +472,8 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
     }, 700);
   }
 
-  /** Enter oder Leertaste: nächstes Puzzle. Pfeiltasten: Lösung durchgehen. */
-  const onKey = (event) => {
+  /** Pfeiltasten: Lösung durchgehen. */
+  const offKeys = onKeys((event) => {
     if (state.phase === "done") {
       if (explorer.active) {
         if (event.key === "ArrowLeft") {
@@ -489,10 +495,7 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
         return;
       }
 
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        nextPuzzle();
-      } else if (event.key === "ArrowRight") {
+      if (event.key === "ArrowRight") {
         state.lineIdx = Math.min(state.lineIdx + 1, linePositions().length - 1);
         draw();
       } else if (event.key === "ArrowLeft") {
@@ -500,15 +503,14 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
         draw();
       }
     }
-  };
+  });
 
-  window.addEventListener("keydown", onKey);
   draw();
 
   return () => {
     isClosed = true;
     explorer.exit(true);
     linePlayer.exit(true);
-    window.removeEventListener("keydown", onKey);
+    offKeys();
   };
 }

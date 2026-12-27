@@ -3,6 +3,7 @@
 // Seite einer einzelnen Partie: Brett, Zugliste, Bewertungskurve, Auswertung und Erklärungen.
 
 import { el, svg } from "../core/dom.js";
+import { onKeys } from "../core/shortcuts.js";
 import { fmtDateTime, fmtNumber, TIME_CLASSES } from "../core/util.js";
 import { dbPut } from "../core/database.js";
 import { GRADE_COLORS, gradeIcon } from "../core/icons.js";
@@ -1063,38 +1064,34 @@ export function render(page, rerender, param, query) {
   }
 
   /** Pfeiltasten, Pos1, Ende und Esc. */
-  const onKey = (event) => {
-    if (event.target.tagName !== "INPUT") {
-      if (event.key === "ArrowLeft") {
-        if (explorer.active) {
-          explorer.back();
-        } else if (linePlayer.active) {
-          linePlayer.step(-1);
-        } else {
-          goTo(ply - 1);
-        }
-      } else if (event.key === "ArrowRight") {
-        if (linePlayer.active) {
-          linePlayer.step(1);
-        } else if (!explorer.active) {
-          goTo(ply + 1);
-        }
-      } else if (event.key === "Home") {
-        goTo(0);
-      } else if (event.key === "End") {
-        goTo(moves.length);
-      } else if (event.key === "Escape" && explorer.active) {
-        explorer.exit();
-      } else if (event.key === "Escape" && linePlayer.active) {
-        linePlayer.exit();
+  const offKeys = onKeys((event) => {
+    if (event.key === "ArrowLeft") {
+      if (explorer.active) {
+        explorer.back();
+      } else if (linePlayer.active) {
+        linePlayer.step(-1);
       } else {
-        return;
+        goTo(ply - 1);
       }
-      event.preventDefault();
+    } else if (event.key === "ArrowRight") {
+      if (linePlayer.active) {
+        linePlayer.step(1);
+      } else if (!explorer.active) {
+        goTo(ply + 1);
+      }
+    } else if (event.key === "Home") {
+      goTo(0);
+    } else if (event.key === "End") {
+      goTo(moves.length);
+    } else if (event.key === "Escape" && explorer.active) {
+      explorer.exit();
+    } else if (event.key === "Escape" && linePlayer.active) {
+      linePlayer.exit();
+    } else {
+      return;
     }
-  };
-
-  window.addEventListener("keydown", onKey);
+    event.preventDefault();
+  });
 
   // Für diese Partie gibt es eine neue Analyse
   const offAnalysis = on("analysis", () => {
@@ -1127,7 +1124,7 @@ export function render(page, rerender, param, query) {
     isClosed = true;
     explorer.exit(true);
     linePlayer.exit(true);
-    window.removeEventListener("keydown", onKey);
+    offKeys();
     offAnalysis();
   };
 }

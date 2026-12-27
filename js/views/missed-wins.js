@@ -3,6 +3,7 @@
 // Übung zu „Verpasste Siege“ unter „Fehler“: Gewinnstellungen gegen Stockfish zu Ende spielen.
 
 import { el } from "../core/dom.js";
+import { NEXT_KEY } from "../core/shortcuts.js";
 import { fmtDate } from "../core/util.js";
 import { figurine, winPercent } from "../analysis/notation.js";
 import { store } from "../store/state.js";
@@ -39,7 +40,7 @@ export function renderTrainer(page, rerender, id) {
     if (win && win.id !== game.id) {
       return el(
         "a",
-        { class: "btn", href: "#/fehler/siege/" + encodeURIComponent(win.id) },
+        { class: "btn", ...NEXT_KEY, href: "#/fehler/siege/" + encodeURIComponent(win.id) },
         "Nächste Stellung ▸",
       );
     }

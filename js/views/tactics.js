@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { HINT_KEY, NEXT_KEY, onKeys } from "../core/shortcuts.js";
 import { fmtPercent } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
 import { figurine, lineText, parseUci, PIECE_NAME } from "../analysis/notation.js";
@@ -315,6 +316,7 @@ function renderPuzzle(container, current, { onDone, next }) {
               "button",
               {
                 class: "btn ghost",
+                ...HINT_KEY,
                 disabled: state.hints >= 2 || isWaiting,
                 onclick: () => {
                   state.hints++;
@@ -374,7 +376,7 @@ function renderPuzzle(container, current, { onDone, next }) {
           "div",
           { class: "res-head" },
           el("h2", null, heading[0]),
-          el("button", { class: "btn", id: "tac-next", onclick: next }, "Nächstes Puzzle ▸"),
+          el("button", { class: "btn", id: "tac-next", ...NEXT_KEY, onclick: next }, "Nächstes Puzzle ▸"),
         ),
         el(
           "div",
@@ -536,9 +538,9 @@ function renderPuzzle(container, current, { onDone, next }) {
     }, 750);
   }
 
-  /** Enter oder Leertaste: nächstes Puzzle. Pfeiltasten: Lösung durchgehen. */
-  const onKey = (event) => {
-    if (state.phase === "done" && !/INPUT|SELECT/.test(event.target.tagName)) {
+  /** Pfeiltasten: Lösung durchgehen. */
+  const offKeys = onKeys((event) => {
+    if (state.phase === "done") {
       if (explorer.active) {
         if (event.key === "ArrowLeft") {
           explorer.back();
@@ -547,18 +549,14 @@ function renderPuzzle(container, current, { onDone, next }) {
         }
         return;
       }
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        next();
-      } else if (event.key === "ArrowRight") {
+      if (event.key === "ArrowRight") {
         step(1);
       } else if (event.key === "ArrowLeft") {
         step(-1);
       }
     }
-  };
+  });
 
-  window.addEventListener("keydown", onKey);
   window.__zug = () => (state.phase === "solve" ? puzzle.moves[state.idx] : null);
   board.set(puzzle.fen, {});
   drawPanel();
@@ -574,6 +572,6 @@ function renderPuzzle(container, current, { onDone, next }) {
     isClosed = true;
     clearTimeout(timer);
     explorer.exit(true);
-    window.removeEventListener("keydown", onKey);
+    offKeys();
   };
 }

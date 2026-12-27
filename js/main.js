@@ -6,6 +6,7 @@ import { el } from "./core/dom.js";
 import { debounce, fmtClock, fmtDateTime } from "./core/util.js";
 import { persistent } from "./core/database.js";
 import { navIcon } from "./core/icons.js";
+import { startShortcuts } from "./core/shortcuts.js";
 import { ENGINE_LABELS, engineInfo } from "./engine/stockfish-loader.js";
 import { emit, on, store } from "./store/state.js";
 import { loadAll } from "./store/games.js";
@@ -481,6 +482,8 @@ document.addEventListener("keydown", (event) => {
 /** Zeichnet sich die aktuelle Seite bei diesem Ereignis neu? Mitten in einer Übung (#/fehler/…) nie. */
 const isLive = (event) =>
   !!ROUTES[currentRoute]?.live.includes(event) && !(currentRoute === "fehler" && parseRoute().param);
+
+startShortcuts();
 
 const renderSoon = debounce(() => isLive("analysis") && renderRoute(true), 1500);
 
