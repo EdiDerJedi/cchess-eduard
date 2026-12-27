@@ -79,7 +79,7 @@ const COURSES_A = [
     side: "w",
     families: ["Italian Game", "Giuoco Piano Game"],
     intro:
-      "Deine erfolgreichste Eröffnung mit Weiß. Der Läufer auf c4 zielt auf f7, und mit c3 und d4 baust du ein starkes Zentrum.",
+      "Ein Klassiker mit schneller Entwicklung. Der Läufer auf c4 zielt auf f7, und mit c3 und d4 baust du ein starkes Zentrum.",
     lines: [
       {
         id: "c3d4",

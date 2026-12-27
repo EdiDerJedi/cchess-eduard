@@ -172,15 +172,19 @@ export function mistakeAreas() {
 
 /**
  * Der Übungsstapel eines Unterpunkts, größter Fehler zuerst. Jeder Eintrag hat eine id: Puzzle, Partie
- * (Verpasste Siege) oder Eröffnungsstellung. unchecked = Stellungen, die Stockfish noch prüft.
+ * (Verpasste Siege) oder Eröffnungsstellung. unchecked = Stellungen, die Stockfish noch prüft,
+ * solved = wie viele schon gelöst sind.
  */
 export function pile(id) {
   const recentIds = new Set(recentMistakes(RECENT_GAMES).ids);
   let entries;
   let unchecked = 0;
+  let solved = 0;
 
   if (id === "siege") {
-    entries = recentWins(recentIds).filter((win) => !winProgress(win.id).won);
+    const wins = recentWins(recentIds);
+    entries = wins.filter((win) => !winProgress(win.id).won);
+    solved = wins.length - entries.length;
   } else {
     const groups = openingGroups(recentIds);
 
@@ -188,6 +192,7 @@ export function pile(id) {
       entries = groups
         .filter((group) => !isFixed(group.entry))
         .map((group) => ({ id: group.id, drop: sumDrops(group.items), end: group.entry.occ.at(-1).end }));
+      solved = groups.length - entries.length;
     } else {
       const area = AREAS.find((area) => area.id === id);
       const inOpening = new Set(area ? groups.flatMap((group) => group.items.map((item) => item.id)) : []);
@@ -199,16 +204,18 @@ export function pile(id) {
             ? !NON_TACTICAL.has(puzzle.cat)
             : puzzle.cat === id;
 
-      const open = [...store.puzzles.values()].filter(
-        (puzzle) => recentIds.has(puzzle.gameId) && !isSolved(puzzle) && matches(puzzle),
+      const all = [...store.puzzles.values()].filter(
+        (puzzle) => recentIds.has(puzzle.gameId) && matches(puzzle),
       );
+      const open = all.filter((puzzle) => !isSolved(puzzle));
 
       entries = open.filter(isClearPuzzle);
       unchecked = open.filter((puzzle) => puzzle.gap == null).length;
+      solved = all.length - open.length;
     }
   }
 
-  return { list: entries.sort(byDrop).slice(0, PILE_SIZE), unchecked };
+  return { list: entries.sort(byDrop).slice(0, PILE_SIZE), unchecked, solved };
 }
 
 // Was in dieser Sitzung schon dran war, kommt erst wieder, wenn der Rest des Stapels durch ist
