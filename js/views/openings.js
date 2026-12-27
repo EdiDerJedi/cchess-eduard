@@ -12,6 +12,7 @@ import { saveOpening, saveTrainerErrors } from "../store/progress.js";
 import { summary } from "../stats/summary.js";
 import { Board } from "../components/board.js";
 import { courses } from "../training/opening-courses.js";
+import { courseExample } from "../components/course-example.js";
 import { turnHead } from "../components/mascot.js";
 
 const REVIEW_DAYS = [1, 3, 7, 16, 35];
@@ -53,6 +54,8 @@ export function render(page, rerender, param, query) {
 
 /** Alle Kurse, häufig gespielte Eröffnungen zuerst. */
 function renderCourses(page) {
+  const example = courseExample();
+
   page.append(
     el(
       "div",
@@ -60,7 +63,7 @@ function renderCourses(page) {
       el(
         "div",
         null,
-        el("h1", null, "Eröffnungen"),
+        el("div", { class: "title-row" }, el("h1", null, "Eröffnungen"), example.button),
         el(
           "div",
           { class: "muted" },
@@ -68,6 +71,7 @@ function renderCourses(page) {
         ),
       ),
     ),
+    example.card,
   );
 
   const trainerErr = Object.entries(store.trainerErr || {})

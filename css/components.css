@@ -425,6 +425,70 @@ i.m {
   height: 7px;
 }
 
+/* Ausrufezeichen neben einer Überschrift und die Karte mit dem Beispiel dahinter */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.info-button {
+  flex: none;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--link, var(--info));
+  cursor: pointer;
+}
+
+.info-button svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.info-button:hover,
+.info-button[aria-expanded="true"] {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.course-example:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px 36px;
+}
+
+.course-example ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.course-example li {
+  margin-bottom: 8px;
+}
+
+.example-box {
+  margin: 6px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+
+.example-box:last-child {
+  margin-bottom: 0;
+}
+
+.example-game {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+}
+
 .click {
   cursor: pointer;
 }
