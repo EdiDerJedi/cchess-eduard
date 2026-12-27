@@ -17,7 +17,7 @@ Ohne Startdatei geht es im Terminal mit `node server.mjs`, auch wenn der Mac `st
 Der Browser speichert Partien und Lernstand getrennt für jede Adresse. Beim ersten Start ist hier also alles leer. So ziehst du um:
 
 1. Alte HTML-Datei öffnen, **Einstellungen → Sicherung speichern**.
-2. Neue Version öffnen, **Einstellungen → Sicherung einlesen**.
+2. Neue Version öffnen, oben rechts im Menü mit den drei Strichen **Einstellungen → Sicherung einlesen**.
 
 Aus demselben Grund sollte der Port 8123 in `server.mjs` so bleiben.
 

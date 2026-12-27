@@ -399,7 +399,7 @@ async function addFromOpponent(opponent) {
 /** Verarbeitet die Eingabe „Name des Gegners oder PGN“. */
 export function addText(text) {
   if (!store.settings.username) {
-    throw new Error("Trag zuerst in den Einstellungen deinen chess.com-Namen ein.");
+    throw new Error("Trag zuerst in den Einstellungen (drei Striche oben rechts) deinen chess.com-Namen ein.");
   }
   const opponent = text
     .trim()
