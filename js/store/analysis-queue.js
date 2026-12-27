@@ -12,6 +12,7 @@ import { engineInfo } from "../engine/stockfish-loader.js";
 import { Engine } from "../engine/engine.js";
 import { emit, store } from "./state.js";
 import { saveSettings } from "./games.js";
+import { clearPositions, evaluateOnce, learnPositions } from "./position-cache.js";
 
 export const isAnalyzed = (game) => store.analysis.get(game.id)?.v === ANALYSIS_VERSION;
 export const canAnalyze = (game) => game.rules === "chess" && game.pgn;
@@ -41,6 +42,24 @@ export function progress() {
   }
 
   return { total, done };
+}
+
+/** So viele der neuesten Partien reichen, um loszulegen. Die älteren laufen danach nebenher. */
+const FIRST_BATCH = 100;
+
+/** Fortschritt bei den neuesten Partien. null, wenn es ohnehin nicht mehr Partien gibt. */
+export function firstBatchProgress() {
+  const newest = [];
+
+  // store.games ist nach Datum sortiert, die neueste Partie steht vorn
+  for (const game of store.games) {
+    if (inScope(game) && newest.push(game) > FIRST_BATCH) {
+      newest.pop();
+      return { total: FIRST_BATCH, done: newest.filter(isAnalyzed).length };
+    }
+  }
+
+  return null;
 }
 
 const recheckFailed = new Set();
@@ -96,7 +115,7 @@ const wantsRecheck = (game) =>
   !activeGames.has(game.id) &&
   (recheckRequests.has(game.id) || (isRechecking() && inScope(game) && needsRecheck(game)));
 
-/** Reihenfolge: dringende Partien, dann neue, dann Nachprüfungen. */
+/** Reihenfolge: dringende Partien, dann noch nicht analysierte (die neuesten zuerst), dann Nachprüfungen. */
 function nextGame() {
   while (urgentQueue.length) {
     const game = store.byId.get(urgentQueue.shift());
@@ -191,6 +210,18 @@ function pendingJobs() {
   return ids.size + Math.ceil(openPuzzleCount() / 10);
 }
 
+let hasLearned = false;
+
+/** Übernimmt beim ersten Start der Analyse, was aus früheren Partien schon bekannt ist. */
+function learnOnce() {
+  if (!hasLearned) {
+    hasLearned = true;
+    learnPositions(
+      store.games.filter(isAnalyzed).map((game) => [game, store.analysis.get(game.id)]),
+    );
+  }
+}
+
 /** Startet fehlende Instanzen. */
 export function startWorkers() {
   if (store.an.paused) {
@@ -199,6 +230,7 @@ export function startWorkers() {
   const missing = Math.min(workerCount() - workers.length, pendingJobs());
 
   if (!(missing <= 0)) {
+    learnOnce();
     store.an.running = true;
     store.an.error = "";
     for (let i = 0; i < missing; i++) {
@@ -265,7 +297,7 @@ async function runWorker(engine) {
       let gaps = null;
 
       try {
-        analysis = await analyzeGame(game, (fen) => engine.evaluate(fen, depth), depth, isCancelled);
+        analysis = await analyzeGame(game, (fen) => evaluateOnce(engine, fen, depth), depth, isCancelled);
         if (analysis && isRecheck) {
           gaps = await measureGaps(game, analysis, engine, depth, isCancelled);
         }
@@ -425,6 +457,7 @@ async function mergePuzzles(game, puzzles, gaps) {
 /** „Alles neu analysieren“. */
 export async function resetAnalysis() {
   stopAnalysis();
+  clearPositions();
   await dbClear("analysis");
   await dbClear("puzzles");
   store.analysis = new Map();
