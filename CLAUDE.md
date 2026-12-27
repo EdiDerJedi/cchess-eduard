@@ -9,7 +9,7 @@ Lies zuerst die [README](README.md). Dort stehen Start, Ordner, Datenfluss und d
 - Reines JavaScript als ES-Module, dazu HTML und CSS. Kein Framework, kein Build-Schritt, keine npm-Pakete.
 - Start mit `node server.mjs` (ab Node.js 18), dann `http://localhost:8123/`. Per Doppelklick starten `start.cmd` (Windows) und `start.command` (Mac).
 - Haupttabs: Ich, Partien, Eigene Fehler, Üben, Spielen. Sie stehen in `js/main.js` unter `AREAS`, die Adressen darunter unter `ROUTES`.
-- Es gibt keinen eigenen Dienst im Hintergrund. Partien kommen von chess.com, Stockfish rechnet im Browser, und alle Daten bleiben in der IndexedDB des Browsers.
+- Es gibt keinen eigenen Dienst im Hintergrund. Partien kommen von chess.com, Stockfish rechnet im Browser, und alle Daten bleiben in der IndexedDB des Browsers. Läuft die App über `server.mjs`, legt er davon einmal am Tag eine Sicherung im Benutzerordner ab (`backup-files.mjs`).
 
 ## Vor jeder Änderung
 
@@ -41,7 +41,7 @@ Partien, Analysen und Lernstand gibt es nur im Browser der Nutzer. Was hier kapu
 Automatische Tests gibt es im Repo nicht. Vor jedem Pull Request:
 
 1. Syntax jeder geänderten Datei prüfen: `node --check js/…`
-2. Mit leeren Daten starten, ohne die eigenen anzufassen: `PORT=8200 node server.mjs`. In der PowerShell: `$env:PORT=8200; node server.mjs`. Der Browser speichert für jeden Port getrennt.
+2. Mit leeren Daten starten, ohne die eigenen anzufassen: `PORT=8200 node server.mjs`. In der PowerShell: `$env:PORT=8200; node server.mjs`. Der Browser speichert für jeden Port getrennt, und die automatischen Sicherungen landen in einem eigenen Ordner, hier `Schach-Sicherung-8200`.
 3. Im Willkommen „Erst eine Beispielpartie ansehen“ wählen. So geht es ohne chess.com-Namen.
 4. Die geänderte Seite und die fünf Haupttabs öffnen und auf Fehler in der Browser-Konsole achten. Ein 404 für `stockfish-voll.wasm` ist normal, wenn die große Datei nicht in `engine/` liegt.
 5. Bei sichtbaren Änderungen alle Looks ansehen, bei Änderungen am Speicher eine ältere Sicherung einlesen.

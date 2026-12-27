@@ -19,7 +19,17 @@ Der Browser speichert Partien und Lernstand getrennt für jede Adresse. Beim ers
 1. Alte HTML-Datei öffnen, **Einstellungen → Sicherung speichern**.
 2. Neue Version öffnen, oben rechts im Menü mit den drei Strichen **Einstellungen → Sicherung einlesen**.
 
-Aus demselben Grund sollte der Port 8123 in `server.mjs` so bleiben.
+### Automatische Sicherung
+
+Einmal am Tag, wenn du die App benutzt, legt der Server deinen Stand als Datei in den Ordner `Schach-Sicherung` in deinem Benutzerordner (Mac: `/Users/<name>`, Windows: `C:\Users\<name>`). Es bleiben höchstens 7 Sicherungen. Die mit den meisten Partien und die mit dem größten Lernstand sind immer dabei, damit ein geleerter Browser sie nicht verdrängt.
+
+- **Zurückholen:** Ist der Browser leer, bietet das Willkommen die Sicherung an. Ältere Dateien liest du mit **Einstellungen → Sicherung einlesen** ein.
+- **Anderer Ordner:** Umgebungsvariable `SICHERUNG_ORDNER` setzen. Im Projektordner nimmt der Server keine Sicherung an, denn das Repo ist öffentlich.
+- **Auf GitHub Pages** gibt es keinen Server, der sichern könnte. Dort hilft nur **Einstellungen → Sicherung speichern**.
+
+### Port
+
+Der Browser speichert für jede Adresse getrennt, deshalb sollte der Port 8123 in `server.mjs` so bleiben.
 
 ## Ordner
 
@@ -29,6 +39,7 @@ cchess/
 ├─ start.cmd           Startet Server und Browser (Windows)
 ├─ start.command       Dasselbe für den Mac
 ├─ server.mjs          Kleiner Webserver, braucht keine weiteren Pakete
+├─ backup-files.mjs    Teil des Servers: schreibt und liest die automatischen Sicherungen
 │
 ├─ css/                Aufbau und Bausteine, für alle Looks gleich
 │  └─ looks/           Farben, Schrift, Brett und Figuren je Look
@@ -98,6 +109,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 | Grenzen für brillante und großartige Züge | `js/analysis/grades.js` |
 | Rechentiefe von Stockfish | in der App unter Einstellungen, Startwert in `js/store/state.js` |
 | Unterpunkte, Farben und Stapelgröße bei „Eigene Fehler“ | `js/training/mistake-areas.js` |
+| Ordner oder Anzahl der automatischen Sicherungen | `backup-files.mjs`, wann gesichert wird steht in `js/store/auto-backup.js` |
 | Stockfish-Version tauschen | siehe [Die große Stockfish-Datei](#die-große-stockfish-datei) |
 
 Nach einer Änderung die Seite im Browser neu laden. Einen Build-Schritt gibt es nicht.

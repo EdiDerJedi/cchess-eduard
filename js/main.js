@@ -24,6 +24,7 @@ import {
   stopAnalysis,
 } from "./store/analysis-queue.js";
 import { duePuzzles, loadPuzzles } from "./training/tactics.js";
+import { startAutoBackup } from "./store/auto-backup.js";
 import { computeBrilliants, computeComparisons } from "./store/background-jobs.js";
 import { addPastedText, openAddForm } from "./views/games.js";
 import { tabBar } from "./components/tabs.js";
@@ -514,6 +515,7 @@ window.addEventListener("hashchange", () => {
   renderStatus();
   startWorkers();
   computeBrilliants().then(computeComparisons);
+  startAutoBackup();
   let awaySince = 0;
   let isAway = true;
 

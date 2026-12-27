@@ -9,6 +9,7 @@
 
 const DB_NAME = "schachtrainer";
 const STORES = ["games", "analysis", "puzzles", "meta"];
+const NOT_EMPTY = "Hier sind schon Daten gespeichert. Die Sicherung wurde nicht eingespielt.";
 let dbPromise = null;
 
 /** Ersatzspeicher, falls IndexedDB nicht geht. */
@@ -131,4 +132,70 @@ export async function importBackup(backup) {
       await dbPutMany(store, backup[store]);
     }
   }
+}
+
+/** Ist noch gar nichts gespeichert, auch keine Einstellung? */
+export async function isDatabaseEmpty() {
+  for (const store of STORES) {
+    if (await withStore(store, "readonly", (table) => (table ? table.count() : memory[store].size))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Spielt eine Sicherung in die leere Datenbank ein. Prüfen und Schreiben sind ein einziger Vorgang:
+ * Steht doch schon etwas drin oder geht etwas schief, bleibt alles, wie es war.
+ */
+export async function restoreIntoEmpty(backup) {
+  if (backup?.app !== "schachtrainer") {
+    throw new Error("Das ist keine Sicherung vom Schach-Trainer.");
+  }
+  const db = await openDb();
+
+  if (!db) {
+    if (!(await isDatabaseEmpty())) {
+      throw new Error(NOT_EMPTY);
+    }
+    return importBackup(backup);
+  }
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORES, "readwrite");
+    let problem = null;
+    let unchecked = STORES.length;
+
+    const cancel = (error) => {
+      problem ??= error;
+      transaction.abort();
+    };
+
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(problem || transaction.error);
+
+    for (const store of STORES) {
+      const request = transaction.objectStore(store).count();
+      request.onsuccess = () => {
+        if (problem) {
+          return;
+        }
+        if (request.result) {
+          return cancel(new Error(NOT_EMPTY));
+        }
+        if (--unchecked) {
+          return;
+        }
+        try {
+          for (const name of STORES) {
+            for (const record of backup[name] || []) {
+              transaction.objectStore(name).put(record);
+            }
+          }
+        } catch (error) {
+          cancel(error);
+        }
+      };
+    }
+  });
 }
