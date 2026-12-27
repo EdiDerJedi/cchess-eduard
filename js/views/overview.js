@@ -19,6 +19,22 @@ import { gameTable, RESULT_LABELS, timeClassChips } from "../components/game-tab
 
 const view = { tc: "all", allOpenings: false, open: null, rtc: null, rdays: 0 };
 
+/** Großes Brett bei Looks mit Bühne: der größte Fehler aus der neuesten Partie. Siehe js/components/stage.js. */
+export function stage(page) {
+  const puzzle = [...store.puzzles.values()].sort((a, b) => b.end - a.end || b.drop - a.drop)[0];
+
+  return puzzle && page.querySelector(".rating-card")
+    ? {
+        puzzle,
+        solution: true,
+        text: "Dein letzter großer Fehler. Rot ist dein Zug, grün der bessere.",
+        href: `#/partie/${encodeURIComponent(puzzle.gameId)}?ply=${puzzle.ply}`,
+        label: "Partie ansehen",
+        cards: [...page.querySelectorAll(":scope > .card, .cols > .card")],
+      }
+    : null;
+}
+
 /** Zeichnet die Übersicht. */
 export function render(page, rerender) {
   if (!store.games.length) {

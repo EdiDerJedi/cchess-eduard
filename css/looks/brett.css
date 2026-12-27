@@ -1,0 +1,511 @@
+/*
+ * brett.css
+ *
+ * Look „Brett im Mittelpunkt“: ein Brett über die ganze Höhe, Pflaume und Pfirsich, daneben nur das Wichtigste.
+ * Bedeutung der Variablen: siehe css/base.css. Gemeinsames dunkler Looks: dunkel.css.
+ * Aufbau: Menü links in ../layout-side.css, großes Brett in ../layout-stage.css und js/components/stage.js.
+ */
+
+@font-face {
+  font-family: "Manrope";
+  src: url("../../assets/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+[data-look="brett"] {
+  --page: #1b151d;
+  --paper: #262029;
+  --soft: #30273a;
+  --ink: #f6ecee;
+  --muted: #b3a2b0;
+  --line: #3a2f3c;
+  --link: #ffc3a6;
+  --field-line: #5a4a5c;
+
+  --btn: #ffb592;
+  --on-btn: #33161a;
+  --btn2: #3a2f3d;
+  --on-btn2: #f6ecee;
+  --accent: #ffb592;
+  --on-accent: #33161a;
+  --accent-line: #ffb592;
+
+  --good: #8fdcae;
+  --bad: #ff7f78;
+  --warn: #ffc774;
+  --info: #a9bcff;
+
+  --track: #43364a;
+  --me: #ffb592;
+  --peer: #8d7b8f;
+  --eval-white: #fffaf4;
+  --eval-black: #4a3a4e;
+  --draw: #78667b;
+  --tip: #3a2f3d;
+  --fill-good: #2f7d53;
+  --glow: rgb(255 181 146 / 0.4);
+
+  --radius: 14px;
+  --radius-s: 10px;
+  --radius-btn: 10px;
+  --font: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-head: var(--font);
+
+  --side: 176px;
+
+  /* Der Springer */
+  --m-fill: #fffaf4;
+  --m-line: #33202e;
+  --m-mane: #ffb592;
+  --m-stroke: 4;
+}
+
+[data-look="brett"] {
+  & body {
+    background: var(--page);
+    font-weight: 500;
+  }
+
+  & h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  & :is(h2, h3) {
+    font-weight: 700;
+  }
+
+  & h3 {
+    font-size: 18px;
+  }
+
+  & .big {
+    font-weight: 300;
+    letter-spacing: -0.05em;
+  }
+
+  & .big.text {
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  & .tile.on,
+  & .look.on {
+    border-color: var(--accent);
+  }
+
+  & :is(.tile:not(.static), .practice):hover {
+    background: var(--soft);
+  }
+
+  & #status,
+  & #menu-list::before {
+    border: 1px solid var(--field-line);
+  }
+
+  /* Reiter und Knöpfe */
+  & .chip {
+    padding: 6px 12px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  & .chip:hover {
+    color: var(--ink);
+  }
+
+  & .chip.on {
+    background: var(--btn2);
+    color: var(--accent);
+  }
+
+  & .btn {
+    font-weight: 700;
+  }
+
+  & .btn:hover:not(:disabled) {
+    background: #ffc9ae;
+  }
+
+  & .btn.ghost:hover:not(:disabled),
+  & .nav button:hover:not(:disabled) {
+    background: #4a3d4e;
+  }
+
+  & :is(select, input[type="text"], .pgnbox) {
+    border-width: 1px;
+  }
+
+  & nav a.on {
+    font-weight: 700;
+  }
+
+  & :is(.wdl, .bar, .progress, .dots i) {
+    height: 4px;
+  }
+
+  /* Partie */
+  & .mv.cur {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  & .mv:hover:not(.cur) {
+    background: var(--soft);
+  }
+
+  & :is(.mrow, .gs-grade):nth-child(odd) {
+    background: none;
+  }
+
+  & .accbox {
+    background: none;
+  }
+
+  & .evalbar {
+    width: 8px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  & .evalbar span {
+    display: none;
+  }
+
+  & :is(.why-odds b, .play-elo) {
+    font-weight: 300;
+    letter-spacing: -0.05em;
+  }
+
+  & .play-sides button {
+    border-width: 1px;
+  }
+
+  & .practice-sq {
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  /* Brett */
+  & .board {
+    /* Pfeile auf dem Brett */
+    --good: #1f9d63;
+    --bad: #e23b3b;
+    --info: #4d6fe0;
+  }
+
+  & :is(.sq, .practice-sq).light {
+    background: #f2dccb;
+  }
+
+  & :is(.sq, .practice-sq).dark {
+    background: #8b5b79;
+  }
+
+  & .play-king {
+    --light: #f2dccb;
+    --dark: #8b5b79;
+  }
+
+  & .sq.light .coord {
+    color: #8b5b79;
+  }
+
+  & .sq.dark .coord {
+    color: #f2dccb;
+  }
+
+  & .sq.last::before {
+    background: rgb(255 190 90 / 0.6);
+  }
+
+  & .sq:is(.selected, .good)::before {
+    background: rgb(255 205 110 / 0.9);
+    box-shadow: inset 0 0 0 3px #fff3d6;
+  }
+
+  & .sq:is(.hint, .hint2)::before {
+    background: rgb(130 160 255 / 0.85);
+    box-shadow: inset 0 0 0 4px #4d6fe0;
+  }
+
+  & .sq.hint2::before {
+    background: rgb(130 160 255 / 0.5);
+  }
+
+  & .promo {
+    background: #f2dccb;
+  }
+}
+
+@media (min-width: 761px) {
+  [data-look="brett"] {
+    & #top {
+      border: 0;
+      padding: 26px 0 18px;
+    }
+
+    & .brand {
+      margin: 0 0 18px 20px;
+    }
+
+    & .brand .pc {
+      width: 50px;
+      height: 50px;
+    }
+
+    & .brand span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    & nav a {
+      padding: 9px 12px 9px 30px;
+      font-weight: 500;
+    }
+
+    & nav .ico {
+      display: none;
+    }
+
+    & #status-button {
+      padding: 9px 12px 9px 30px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    & #menu {
+      padding-left: 22px;
+    }
+
+    & .page {
+      max-width: 1160px;
+      padding: 26px 32px 60px;
+    }
+
+    & .board-col {
+      width: min(720px, 100%, max(340px, 100dvh - 264px));
+    }
+  }
+}
+
+/* Zu schmal für das große Brett: Neben dem Brett bleibt trotzdem Platz für den Text */
+@media (min-width: 761px) and (max-width: 1099px) {
+  [data-look="brett"] .board-col {
+    width: max(340px, min(100% - 372px, 100dvh - 264px));
+  }
+}
+
+/* Schmale Spalte neben dem großen Brett */
+@media (min-width: 1100px) {
+  [data-look="brett"] :is(.with-stage, .page:has(.review)) {
+    /* Die Spalte liegt offen auf der Seite, ohne Kästen */
+    & .card:where(:not(.stage-panel > .card)) {
+      padding: 0;
+      margin-bottom: 16px;
+      border-radius: 0;
+      background: none;
+    }
+
+    & .stage-panel > .card {
+      padding: 0;
+      background: none;
+    }
+
+    & .subnav {
+      gap: 0 2px;
+      margin: 0 0 6px -10px;
+    }
+
+    & .subnav .chip {
+      padding: 4px 10px;
+      font-size: 14px;
+    }
+
+    & .head {
+      gap: 10px;
+      margin: 4px 0 14px;
+    }
+
+    & .head > div:first-child {
+      flex-basis: 100%;
+    }
+
+    & .head .chips {
+      margin-left: -10px;
+    }
+
+    & .head .chips .chip {
+      padding: 4px 10px;
+      font-size: 14px;
+    }
+
+    & .head .btn {
+      padding: 8px 14px;
+      font-size: 15px;
+    }
+
+    & h2 {
+      margin: 18px 0 8px;
+      font-size: 18px;
+    }
+
+    /* Übersicht: die erste Wertung groß, die anderen klein darunter */
+    & .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0;
+    }
+
+    & .tile {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    & .tile:first-child {
+      grid-column: 1 / -1;
+    }
+
+    & .tile:first-child .big {
+      font-size: 68px;
+      line-height: 1;
+      margin-left: -4px;
+    }
+
+    & .tile:not(:first-child) .big {
+      font-size: 32px;
+    }
+
+    & .tile:not(:first-child) .muted.small {
+      font-size: 0;
+    }
+
+    & .tile:not(:first-child) .muted.small span {
+      font-size: 14px;
+    }
+
+    & .tile.on .tile-label {
+      color: var(--accent);
+    }
+
+    & .wr-grid {
+      display: block;
+      margin: 0;
+    }
+
+    & .card.wr {
+      display: flex;
+      justify-content: space-between;
+      margin: 0;
+      padding: 1px 0;
+      line-height: 1.6;
+    }
+
+    & .wr .big {
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: inherit;
+    }
+
+    & .wr :is(.wdl, .small) {
+      display: none;
+    }
+
+    /* Eigene Fehler: Name über den beiden Linien, die Kacheln darunter wären doppelt */
+    & .areas,
+    & .mirror > :is(h3, p),
+    & .mirror .mirror-head {
+      display: none;
+    }
+
+    & .levels {
+      display: none;
+    }
+
+    & .mirror .mirror-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 20px;
+      padding: 9px 10px;
+      margin: 0 -10px;
+    }
+
+    & .mirror .mirror-row .mirror-name {
+      grid-area: 1 / 1;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    & .mirror .mirror-trend {
+      grid-area: 1 / 2;
+      padding: 0;
+      font-size: 14px;
+      text-align: right;
+    }
+
+    & .mirror-row :is(i, s) {
+      width: calc((100% - 74px) * var(--share));
+    }
+
+    & .mirror-row b {
+      font-size: 15px;
+    }
+
+    & .accbox {
+      padding: 0;
+    }
+
+    & .moves {
+      padding: 4px 0;
+    }
+  }
+}
+
+/* Figuren */
+[data-look="brett"] {
+  & .pc.wK {
+    background-image: url("../../assets/pieces/brett/wK.svg");
+  }
+  & .pc.wQ {
+    background-image: url("../../assets/pieces/brett/wQ.svg");
+  }
+  & .pc.wR {
+    background-image: url("../../assets/pieces/brett/wR.svg");
+  }
+  & .pc.wB {
+    background-image: url("../../assets/pieces/brett/wB.svg");
+  }
+  & .pc.wN {
+    background-image: url("../../assets/pieces/brett/wN.svg");
+  }
+  & .pc.wP {
+    background-image: url("../../assets/pieces/brett/wP.svg");
+  }
+  & .pc.bK {
+    background-image: url("../../assets/pieces/brett/bK.svg");
+  }
+  & .pc.bQ {
+    background-image: url("../../assets/pieces/brett/bQ.svg");
+  }
+  & .pc.bR {
+    background-image: url("../../assets/pieces/brett/bR.svg");
+  }
+  & .pc.bB {
+    background-image: url("../../assets/pieces/brett/bB.svg");
+  }
+  & .pc.bN {
+    background-image: url("../../assets/pieces/brett/bN.svg");
+  }
+  & .pc.bP {
+    background-image: url("../../assets/pieces/brett/bP.svg");
+  }
+}

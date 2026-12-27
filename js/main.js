@@ -27,6 +27,7 @@ import { duePuzzles, loadPuzzles } from "./training/tactics.js";
 import { startAutoBackup } from "./store/auto-backup.js";
 import { computeBrilliants, computeComparisons } from "./store/background-jobs.js";
 import { addPastedText, openAddForm } from "./views/games.js";
+import { onStageChange, setUpStage } from "./components/stage.js";
 import { tabBar } from "./components/tabs.js";
 import { hideTooltip } from "./views/compare.js";
 import { needsWelcome } from "./views/welcome.js";
@@ -183,6 +184,7 @@ function renderRoute(keepScroll) {
   }
 
   if (!isWelcome) {
+    setUpStage(page, view, route.param, keepScroll);
     addTabs(page, route);
   }
   if (activeElement?.isConnected && activeElement !== document.activeElement) {
@@ -486,6 +488,13 @@ document.addEventListener("keydown", (event) => {
 /** Zeichnet sich die aktuelle Seite bei diesem Ereignis neu? Mitten in einer Übung (#/fehler/…) nie. */
 const isLive = (event) =>
   !!ROUTES[currentRoute]?.live.includes(event) && !(currentRoute === "fehler" && parseRoute().param);
+
+// Nur Übersichten haben eine Bühne. Mitten in einer Übung darf sich nichts neu zeichnen
+onStageChange(() => {
+  if (!needsWelcome() && ROUTES[currentRoute]?.view.stage && !parseRoute().param) {
+    renderRoute(true);
+  }
+});
 
 startShortcuts();
 

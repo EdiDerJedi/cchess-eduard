@@ -52,6 +52,28 @@ export function render(page, rerender, param, query) {
   return trainer(page, rerender, encodeURIComponent(next.id));
 }
 
+/** Großes Brett bei Looks mit Bühne: die erste Aufgabe aus dem wichtigsten Stapel. Siehe js/components/stage.js. */
+export function stage(page, param) {
+  if (param || !page.querySelector(".mirror")) {
+    return null;
+  }
+
+  for (const area of mistakeAreas().list) {
+    const puzzle = TRAINERS[area.id] ? null : nextInPile(area.id);
+    if (puzzle) {
+      return {
+        puzzle,
+        text: `Findest du den besseren Zug? Rot ist der, den du gespielt hast. Aus „${area.name}“.`,
+        href: `${areaUrl(area.id)}?p=${encodeURIComponent(puzzle.id)}`,
+        label: "Aufgabe lösen",
+        cards: [],
+      };
+    }
+  }
+
+  return null;
+}
+
 const areaTabs = (current) =>
   tabBar(
     [["#/fehler", "Übersicht"], ...mistakeAreas().list.map((area) => [areaUrl(area.id), area.name])],
