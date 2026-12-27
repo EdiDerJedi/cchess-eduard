@@ -28,7 +28,7 @@ import { startAutoBackup } from "./store/auto-backup.js";
 import { computeBrilliants, computeComparisons } from "./store/background-jobs.js";
 import { addPastedText, openAddForm } from "./views/games.js";
 import { onStageChange, setUpStage } from "./components/stage.js";
-import { fadeOutPage, slidingMark } from "./components/transitions.js";
+import { fadeOutPage, slideIn, slidingMark } from "./components/transitions.js";
 import { tabBar } from "./components/tabs.js";
 import { hideTooltip } from "./views/compare.js";
 import { needsWelcome } from "./views/welcome.js";
@@ -150,11 +150,20 @@ function parseRoute() {
   return { name: ROUTES[name] ? name : START_PAGE, param, query };
 }
 
+/** Wohin der Wechsel im Menü geht: 1 = nach rechts, -1 = nach links, 0 = gleicher oder kein Bereich. */
+function slideDirection(from, to) {
+  const order = Object.keys(AREAS);
+  const [start, end] = [from, to].map((name) => order.indexOf(ROUTES[name]?.area));
+
+  return start < 0 || end < 0 ? 0 : Math.sign(end - start);
+}
+
 /** Zeichnet die aktuelle Seite. */
 function renderRoute(keepScroll) {
   const route = parseRoute();
   const scrollTop = keepScroll ? mainElement.scrollTop : 0;
   const activeElement = document.activeElement;
+  const direction = keepScroll ? 0 : slideDirection(currentRoute, route.name);
 
   cleanup?.();
   cleanup = null;
@@ -163,7 +172,7 @@ function renderRoute(keepScroll) {
   if (keepScroll) {
     mainElement.replaceChildren();
   } else {
-    fadeOutPage(mainElement);
+    fadeOutPage(mainElement, direction);
   }
   const page = el("div", { class: keepScroll ? "page" : "page enter" });
 
@@ -173,6 +182,9 @@ function renderRoute(keepScroll) {
   const { view } = isWelcome ? { view: welcomeView } : ROUTES[route.name];
 
   mainElement.append(page);
+  if (!isWelcome) {
+    slideIn(page, direction);
+  }
 
   try {
     cleanup = view.render(page, () => renderRoute(true), route.param, route.query) || null;
