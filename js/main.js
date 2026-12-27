@@ -37,6 +37,7 @@ import * as mistakesView from "./views/mistakes.js";
 import * as compareView from "./views/compare.js";
 import * as openingsView from "./views/openings.js";
 import * as trainingView from "./views/training.js";
+import * as playView from "./views/play.js";
 import * as settingsView from "./views/settings.js";
 import * as brilliantView from "./views/brilliant.js";
 
@@ -74,6 +75,7 @@ const AREAS = {
       ["#/training/endspiele", "Endspiele"],
     ],
   },
+  spielen: { label: "Spielen", icon: "play", href: "#/spielen" },
 };
 
 /** view = Modul mit render(), live = Ereignisse, bei denen sich die Seite neu zeichnet. */
@@ -81,6 +83,7 @@ const ROUTES = {
   ueben: { view: practiceView, area: "ueben", live: ["games", "analysis"] },
   training: { view: trainingView, area: "ueben", live: [] },
   eroeffnungen: { view: openingsView, area: "ueben", live: [] },
+  spielen: { view: playView, area: "spielen", live: [] },
   partien: { view: gamesView, area: "partien", live: ["games", "analysis", "feed"] },
   brillant: { view: brilliantView, area: "partien", live: ["brilliant"] },
   partie: { view: gameView, area: "partien", live: [] },

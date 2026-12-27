@@ -44,6 +44,9 @@ export async function loadAll() {
     if (record.id === "tactics") {
       store.tactics = record.value;
     }
+    if (record.id === "play") {
+      store.play = record.value;
+    }
   }
 
   const savedStand = metaRecords.find((record) => record.id === "stand");

@@ -86,6 +86,7 @@ export function gradeIcon(grade, size = 20, title) {
 }
 
 const NAV_PATHS = {
+  play: ["M7 4.500l12.500 7.500L7 19.500z"],
   me: [
     "M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8z",
     "M4.500 20.500c.3-4 3.300-6.500 7.500-6.500s7.200 2.500 7.500 6.500",

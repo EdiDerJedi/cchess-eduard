@@ -14,13 +14,16 @@ export class Engine {
   /**
    * w = Worker, job = laufender Auftrag, kind = lite oder voll.
    * waitForFull: nicht mit Lite anfangen, solange die volle Version noch lädt.
+   * onlyLite: immer Lite, auch wenn die volle Version da ist.
    */
-  constructor({ waitForFull = false } = {}) {
+  constructor({ waitForFull = false, onlyLite = false } = {}) {
     this.waitForFull = waitForFull;
+    this.onlyLite = onlyLite;
     this.w = null;
     this.job = null;
     this.kind = null;
     this.multiPv = 1;
+    this.elo = null;
     this.dead = false;
     this.broken = false;
     this.ready = this.boot();
@@ -30,7 +33,7 @@ export class Engine {
   /** Startet die gewählte Version. Klappt die volle nicht, geht es mit Lite weiter. */
   async boot() {
     while (true) {
-      const { kind, module } = await getModule(this.waitForFull);
+      const { kind, module } = await getModule(this.waitForFull, this.onlyLite);
       if (this.dead) {
         throw new Error("beendet");
       }
@@ -130,6 +133,9 @@ export class Engine {
     } else if (line.startsWith("bestmove")) {
       this.job = null;
       const bestMove = line.split(" ")[1];
+      if (job.onlyMove) {
+        return job.res(bestMove);
+      }
       job.res(
         job.top ? job.top.filter(Boolean) : job.last || { cp: 0, best: bestMove, pv: [bestMove], depth: 0 },
       );
@@ -137,7 +143,7 @@ export class Engine {
   }
 
   /** Wartet, bis die Engine frei ist, und startet dann die Rechnung. */
-  async run(job, multiPv, positionCommand, depth) {
+  async run(job, multiPv, positionCommand, limit, elo = null) {
     await this.ready;
     while (this.job) {
       await this.job.p;
@@ -158,18 +164,39 @@ export class Engine {
       this.send("setoption name MultiPV value " + multiPv);
     }
 
+    if (elo !== this.elo) {
+      this.elo = elo;
+      this.send("setoption name UCI_LimitStrength value " + (elo != null));
+      if (elo != null) {
+        this.send("setoption name UCI_Elo value " + elo);
+      }
+    }
+
     this.send(positionCommand);
-    this.send("go depth " + depth);
+    this.send("go " + limit);
 
     return job.p;
   }
 
   evaluate(fen, depth, moves) {
-    return this.run({}, 1, "position fen " + fen + (moves ? " moves " + moves : ""), depth);
+    return this.run({}, 1, "position fen " + fen + (moves ? " moves " + moves : ""), "depth " + depth);
   }
 
   top2(fen, depth) {
-    return this.run({ top: [] }, 2, "position fen " + fen, depth);
+    return this.run({ top: [] }, 2, "position fen " + fen, "depth " + depth);
+  }
+
+  /** Bewertet alle möglichen Züge einer Stellung. */
+  allMoves(positionCommand, depth) {
+    return this.run({ top: [] }, 250, positionCommand, "depth " + depth);
+  }
+
+  /**
+   * Der Zug, den Stockfish spielen würde. limit = Grenze für „go“, elo = gebremste Spielstärke. Gebremst ist
+   * das oft nicht der beste Zug, deshalb zählt hier nur bestmove und nicht die letzte Bewertung.
+   */
+  bestMove(positionCommand, limit, elo) {
+    return this.run({ onlyMove: true }, 1, positionCommand, limit, elo);
   }
 
   stop() {
