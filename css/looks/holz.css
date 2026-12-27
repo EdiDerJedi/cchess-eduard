@@ -69,7 +69,9 @@
   }
 
   /* Karten */
-  & :is(.card, .tile, .bubble, .practice, .accpill, #status) {
+  /* #status steht einzeln: In :is() würde die ID alle späteren Regeln für Karten übertrumpfen */
+  & :is(.card, .tile, .bubble, .practice, .accpill),
+  & #status {
     border: 1px solid rgb(255 255 255 / 0.09);
     background: linear-gradient(180deg, #302e2a, #262421);
     box-shadow:
@@ -143,6 +145,43 @@
 
   & :is(.bar, .progress) i {
     box-shadow: 0 0 10px rgb(129 182 76 / 0.35);
+  }
+
+  /* Netzdiagramm im Vergleich: leuchtende Neonröhre auf fast schwarzem Grund */
+  & .card.staerke {
+    --line: rgb(155 229 100 / 0.14);
+    --me: #a6f56b;
+    background: linear-gradient(180deg, #141512, #0d0e0c);
+  }
+
+  & :is(.web-glow, .web-core) {
+    display: block;
+  }
+
+  & .web-glow {
+    stroke: #8dff4a;
+    stroke-width: 9;
+    stroke-opacity: 0.35;
+    filter: blur(9px);
+  }
+
+  & .web-line {
+    filter: drop-shadow(0 0 4px #8dff4a);
+  }
+
+  & .web-core {
+    stroke: #f2ffe8;
+    stroke-width: 1;
+  }
+
+  & .web-point {
+    fill: #f2ffe8;
+    stroke: none;
+    filter: drop-shadow(0 0 7px #8dff4a);
+  }
+
+  & .web-area:is(:hover, :focus-visible) .web-point {
+    stroke: #a6f56b;
   }
 
   /* Weiße Schrift braucht dunklere Flächen als die Textfarben */

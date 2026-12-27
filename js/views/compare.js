@@ -2,7 +2,7 @@
 //
 // Seite „Vergleich“: du gegen ähnlich starke Spieler.
 
-import { el } from "../core/dom.js";
+import { el, svg } from "../core/dom.js";
 import { clamp, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
 import { progress } from "../store/analysis-queue.js";
 import { compareJob, computeComparisons } from "../store/background-jobs.js";
@@ -11,7 +11,6 @@ import { comparableGames, compare, mainTimeClass } from "../stats/peer-compariso
 
 const MY_COLOR = "var(--me)";
 const PEER_COLOR = "var(--peer)";
-const WORSE_COLOR = "var(--bad)";
 
 const view = { tc: null, days: 0, table: {}, all: false };
 
@@ -160,7 +159,7 @@ export function render(page, rerender) {
       "staerke",
       "Deine Stärke je Bereich",
       [
-        `Die gestrichelte Linie sind deine Gegner mit im Schnitt ${Math.round(comparison.opp)} Punkten. Reicht ein Balken nach rechts, spielst du diesen Bereich besser als sie, nach links schwächer. Die Zahl sagt, welcher Wertung das entspricht.`,
+        `Je weiter eine Spitze nach außen reicht, desto stärker spielst du den Bereich. Die gestrichelte Linie sind deine Gegner mit im Schnitt ${Math.round(comparison.opp)} Punkten. Die Zahl sagt, welcher Wertung deine Leistung entspricht. Klick auf einen Bereich, um ihn zu üben.`,
         `Deine Gegner haben im Schnitt ${Math.round(comparison.opp)} Punkte. Die letzte Spalte sagt, welcher Wertung dein Wert entspricht.`,
       ],
       () => strengthChart(comparison),
@@ -337,7 +336,7 @@ function chartCard(key, title, notes, chart, table, rerender) {
   const asTable = !!view.table[key];
   return el(
     "div",
-    { class: "card cmp-card" },
+    { class: "card cmp-card " + key },
     el(
       "div",
       { class: "cmp-top" },
@@ -448,114 +447,126 @@ function withTooltip(element, rows) {
   return element;
 }
 
-/** Balken je Bereich: nach links schwächer, nach rechts stärker als die Gegner. */
-function strengthChart(comparison, { mini = false } = {}) {
-  const areas = comparison.areas.filter((area) => area.ok);
-  const range = Math.max(150, ...areas.map((area) => Math.abs(area.diff))) * 1.12;
-  const scale = (rating) => clamp(50 + (50 * (rating - comparison.opp)) / range, 0, 100);
-  const tickStep = range > 700 ? 400 : range > 320 ? 200 : 100;
-  const ticks = [];
+/** Maße des Netzdiagramms in Einheiten der viewBox: breit für den Computer, schmal für das Handy. */
+const WEB_WIDE = { name: "wide", width: 734, height: 500, y: 272, radius: 205, gap: 20, value: 29 };
+const WEB_NARROW = { name: "narrow", width: 344, height: 254, y: 138, radius: 84, gap: 12, value: 21 };
 
-  for (
-    let i = Math.ceil((comparison.opp - range) / tickStep) * tickStep;
-    i <= comparison.opp + range;
-    i += tickStep
-  ) {
-    if (i > 0) {
-      ticks.push(i);
-    }
-  }
+/** Punkt im Netz. 0 Grad ist oben, es geht im Uhrzeigersinn. */
+const webPoint = (degrees, radius) => {
+  const angle = ((degrees - 90) * Math.PI) / 180;
+  return [radius * Math.cos(angle), radius * Math.sin(angle)];
+};
 
-  const gridLines = () => ticks.map((tick) => el("i", { class: "cg", style: { left: scale(tick) + "%" } }));
+/** Name, Wertung und Abstand zu den Gegnern außen an der Achse. Schmal steht jedes Wort in einer Zeile. */
+function webLabel(area, degrees, size, opponent) {
+  const [x, pointY] = webPoint(degrees, size.radius + size.gap);
+  const anchor = Math.abs(x) < 1 ? "middle" : x > 0 ? "start" : "end";
+  const lines = size === WEB_NARROW ? area.name.split(" ") : [area.name];
+  const lineHeight = 15;
+  const height = (lines.length - 1) * lineHeight + size.value;
 
-  return el(
-    "div",
-    { class: "str" + (mini ? " mini" : "") },
-    el(
-      "div",
-      { class: "str-row str-head" },
-      el("span"),
-      el(
-        "div",
-        { class: "str-plot" },
-        el("span", { class: "str-ref" }, `Deine Gegner: ${Math.round(comparison.opp)}`),
-      ),
-      el("span"),
-      mini ? null : el("span"),
+  // Oben endet der Text über der Achse, unten beginnt er darunter, an den Seiten steht er mittig
+  const share = pointY < -size.radius ? 1 : pointY > 0 ? 0 : 0.5;
+  const y = pointY - share * height + (1 - share) * 8;
+
+  // Unsichtbare Fläche hinter dem Text, damit auch ein Klick zwischen die Buchstaben zählt
+  const boxWidth = size === WEB_NARROW ? 74 : 130;
+  const boxX = anchor === "middle" ? x - boxWidth / 2 : anchor === "end" ? x - boxWidth : x;
+
+  return [
+    svg("rect", { class: "web-hit", x: boxX, y: y - 16, width: boxWidth, height: height + 22 }),
+    svg(
+      "text",
+      { "text-anchor": anchor },
+      lines.map((line, index) => svg("tspan", { class: "web-name", x, y: y + index * lineHeight }, line)),
+      svg("tspan", { class: "web-value", x, y: y + height }, area.ok ? ratingText(area) : "–"),
+      area.ok ? svg("tspan", { class: "web-diff", dx: 6 }, ratingDiffText(area, opponent)) : null,
     ),
-    comparison.areas.map((area) => {
-      const isWeaker = area.diff < 0;
-      const position = area.ok ? scale(area.eq) : 50;
+  ];
+}
 
-      const strPlot = el(
-        "div",
-        { class: "str-plot" },
-        gridLines(),
-        el("i", { class: "cref" }),
+/**
+ * Netzdiagramm: je Bereich eine Achse, die Wertung ist der Abstand zur Mitte (dort liegt 0).
+ * Eine Linie verbindet die eigenen Werte, die gestrichelte ist der Durchschnitt der Gegner.
+ */
+function webChart({ areas, opp }, size) {
+  const highest = Math.max(opp, ...areas.filter((area) => area.ok).map((area) => area.eq)) * 1.05;
+  const step = 360 / areas.length;
+  const at = (index, rating) => webPoint(index * step, (size.radius * Math.max(0, rating)) / highest);
+  const pathOf = (points) => "M" + points.map((point) => point.join(" ")).join("L");
+  const outline = (rating) => pathOf(areas.map((_, index) => at(index, rating))) + "Z";
+
+  // Fehlt ein Wert, bleibt die Linie dort offen
+  const complete = areas.every((area) => area.ok);
+  const line = complete
+    ? pathOf(areas.map((area, index) => at(index, area.eq))) + "Z"
+    : areas
+        .map((area, index) => [index, (index + 1) % areas.length])
+        .filter(([from, to]) => areas[from].ok && areas[to].ok)
+        .map(([from, to]) => pathOf([at(from, areas[from].eq), at(to, areas[to].eq)]))
+        .join("");
+
+  return svg(
+    "svg",
+    {
+      class: "web " + size.name,
+      viewBox: `${-size.width / 2} ${-size.y} ${size.width} ${size.height}`,
+      role: "group",
+      "aria-label": `Netzdiagramm: deine Stärke je Bereich, deine Gegner bei ${Math.round(opp)}`,
+    },
+    areas.map((_, index) => svg("path", { class: "web-grid", d: pathOf([[0, 0], at(index, highest)]) })),
+    svg("path", { class: "web-peer", d: outline(opp) }),
+    // Drei Lagen übereinander ergeben die Neonröhre: Schein, Farbe, heller Kern
+    ["web-glow", "web-line", "web-core"].map((name) => svg("path", { class: name, d: line })),
+    areas.map((area, index) => {
+      const [cx, cy] = area.ok ? at(index, area.eq) : [0, 0];
+
+      const link = svg(
+        "a",
+        {
+          class: "web-area",
+          href: area.href,
+          "aria-label": `${area.name}: ${area.ok ? `${ratingText(area)} (${ratingDiffText(area, opp)})` : "noch zu wenige Daten"}, üben`,
+        },
+        // Unsichtbar, macht den Punkt leichter zu treffen
+        area.ok ? svg("circle", { class: "web-hit", cx, cy, r: 20 }) : null,
+        area.ok ? svg("circle", { class: "web-point", cx, cy, r: size === WEB_NARROW ? 4 : 5 }) : null,
+        webLabel(area, index * step, size, opp),
+      );
+
+      return withTooltip(
+        link,
         area.ok
-          ? el("i", {
-              class: "cbar" + (isWeaker ? " less" : ""),
-              style: {
-                left: Math.min(50, position) + "%",
-                width: Math.max(0.6, Math.abs(position - 50)) + "%",
-                background: isWeaker ? WORSE_COLOR : MY_COLOR,
-              },
-            })
-          : el("span", { class: "muted small str-none" }, "noch zu wenige Daten"),
+          ? [
+              [
+                ratingText(area),
+                `entspricht dieser Wertung, ungenau um ±${Math.max(10, roundTo10(area.err))}`,
+                MY_COLOR,
+              ],
+              [formatMetric(area, area.mine), `du (${area.what})`],
+              [formatMetric(area, area.theirs), "deine Gegner"],
+              ...(area.up != null ? [[formatMetric(area, area.up), "Spieler mit 200 Punkten mehr"]] : []),
+            ]
+          : [["Noch zu wenige Daten", `(${area.what})`]],
       );
-
-      const strRow = el(
-        "div",
-        { class: "str-row" },
-        el(
-          "div",
-          { class: "str-name" },
-          el("b", null, area.name),
-          el("span", { class: "muted small" }, area.what),
-        ),
-        strPlot,
-        el(
-          "div",
-          { class: "str-val" },
-          area.ok
-            ? [
-                el("b", null, ratingText(area)),
-                el("span", { class: "muted small" }, ratingDiffText(area, comparison.opp)),
-              ]
-            : el("span", { class: "muted" }, "–"),
-        ),
-        mini ? null : el("a", { class: "btn ghost", href: area.href, title: `${area.name} üben` }, "Üben"),
-      );
-
-      if (area.ok) {
-        return withTooltip(strRow, [
-          [
-            ratingText(area),
-            "entspricht dieser Wertung, ungenau um ±" + Math.max(10, roundTo10(area.err)),
-            isWeaker ? WORSE_COLOR : MY_COLOR,
-          ],
-          [formatMetric(area, area.mine), `du (${area.what})`],
-          [formatMetric(area, area.theirs), "deine Gegner"],
-          ...(area.up != null ? [[formatMetric(area, area.up), "Spieler mit 200 Punkten mehr"]] : []),
-        ]);
-      }
-
-      return strRow;
     }),
-    el(
-      "div",
-      { class: "str-row str-axis" },
-      el("span"),
-      el(
-        "div",
-        { class: "str-plot" },
-        ticks.map((tick) => el("span", { style: { left: scale(tick) + "%" } }, tick)),
-      ),
-      el("span"),
-      mini ? null : el("span"),
-    ),
   );
 }
+
+/** Netzdiagramm mit Legende. Welche der beiden Größen zu sehen ist, entscheidet css/compare.css. */
+const strengthChart = (comparison) =>
+  el(
+    "div",
+    null,
+    webChart(comparison, WEB_WIDE),
+    webChart(comparison, WEB_NARROW),
+    el(
+      "div",
+      { class: "legend web-legend" },
+      el("span", null, el("i", { class: "key own" }), "Du"),
+      el("span", null, el("i", { class: "key dash" }), `Deine Gegner: ${Math.round(comparison.opp)}`),
+    ),
+  );
 
 /** Eigener Wert und Wert der Gegner als Punkte auf einer Skala. */
 function dotChart(stats) {
