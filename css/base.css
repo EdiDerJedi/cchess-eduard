@@ -18,8 +18,10 @@
  *
  * Dunkle Looks, die css/looks/dunkel.css mitbenutzen, brauchen außerdem:
  *   --fill-good --glow           Grün oder Blau hinter weißer Schrift, Farbe des Leuchtens
- * Looks mit Menü links (css/layout-side.css):
- *   --side                       Breite der Leiste
+ * Farben der Menüleiste:
+ *   --dock …                     siehe css/dock.css
+ * Wer mag:
+ *   --board                      größte Breite des Bretts, sonst 600px
  */
 
 :root {

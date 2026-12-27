@@ -28,6 +28,7 @@ import { startAutoBackup } from "./store/auto-backup.js";
 import { computeBrilliants, computeComparisons } from "./store/background-jobs.js";
 import { addPastedText, openAddForm } from "./views/games.js";
 import { onStageChange, setUpStage } from "./components/stage.js";
+import { fadeOutPage, slidingMark } from "./components/transitions.js";
 import { tabBar } from "./components/tabs.js";
 import { hideTooltip } from "./views/compare.js";
 import { needsWelcome } from "./views/welcome.js";
@@ -159,7 +160,11 @@ function renderRoute(keepScroll) {
   cleanup = null;
   hideTooltip();
   currentRoute = route.name;
-  mainElement.replaceChildren();
+  if (keepScroll) {
+    mainElement.replaceChildren();
+  } else {
+    fadeOutPage(mainElement);
+  }
   const page = el("div", { class: keepScroll ? "page" : "page enter" });
 
   // Beim ersten Besuch gibt es nur das Willkommen, ohne Menü
@@ -209,24 +214,36 @@ function addTabs(page, { name, param }) {
   page.prepend(tabBar(tabs, current));
 }
 
-/** Zeichnet das Menü und hebt den aktuellen Bereich hervor. */
-function renderNav() {
-  const nav = document.querySelector("#top nav");
+/** Die Menüpunkte bleiben stehen, nur so kann die Markierung von einem zum nächsten gleiten. */
+const navLinks = Object.entries(AREAS).map(([key, { label, icon, href }]) => [
+  key,
+  el("a", { href }, el("span", { class: "ico" }, navIcon(icon)), el("span", { class: "nav-text" }, label)),
+]);
+const duePill = el("span", { class: "pill" });
+const moveNavMark = slidingMark(
+  document.querySelector("#top nav"),
+  navLinks.map(([, link]) => link),
+);
 
+/** Hebt im Menü den aktuellen Bereich hervor. */
+function renderNav() {
   // Zahl am Menüpunkt Üben: fällige Wiederholungen
   const dueCount = duePuzzles().length;
 
-  nav.replaceChildren(
-    ...Object.entries(AREAS).map(([key, { label, icon, href }]) =>
-      el(
-        "a",
-        { href, class: ROUTES[currentRoute].area === key ? "on" : "" },
-        el("span", { class: "ico" }, navIcon(icon)),
-        label,
-        key === "ueben" && dueCount ? el("span", { class: "pill" }, dueCount) : null,
-      ),
-    ),
-  );
+  for (const [key, link] of navLinks) {
+    const isOn = ROUTES[currentRoute]?.area === key;
+    link.classList.toggle("on", isOn);
+    link.ariaCurrent = isOn ? "page" : null;
+    if (key === "ueben") {
+      duePill.textContent = dueCount;
+      if (dueCount) {
+        link.append(duePill);
+      } else {
+        duePill.remove();
+      }
+    }
+  }
+  moveNavMark();
 }
 
 /** Zeilen zum Abgleich mit chess.com: Punkt, Text und passender Link. */
@@ -301,7 +318,7 @@ function syncStatus() {
   return [statusRow("ok", "Bereit")];
 }
 
-/** Kurzfassung auf dem Knopf oben rechts: Farbe des Punkts und Text. */
+/** Kurzfassung auf dem Knopf im Menü: Farbe des Punkts und Text. */
 function shortStatus(hasWork, percent) {
   if (store.an.error || store.sync.state === "error") {
     return ["err", "Problem"];
@@ -318,7 +335,7 @@ function shortStatus(hasWork, percent) {
   return hasWork ? ["wait", "Pause"] : ["ok", "Bereit"];
 }
 
-/** Knopf oben rechts und der Kasten dahinter: Stand der Partien und der Analyse. */
+/** Knopf im Menü und der Kasten dahinter: Stand der Partien und der Analyse. */
 function renderStatus() {
   const analysisProgress = progress();
   const recheck = recheckProgress();

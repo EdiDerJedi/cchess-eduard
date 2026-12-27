@@ -401,7 +401,7 @@ async function addFromOpponent(opponent) {
 export function addText(text) {
   if (!store.settings.username) {
     throw new Error(
-      "Trag zuerst in den Einstellungen (drei Striche oben rechts) deinen chess.com-Namen ein.",
+      "Trag zuerst in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein.",
     );
   }
   const opponent = text

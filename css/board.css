@@ -14,7 +14,7 @@
 
 .board-col {
   flex: 0 0 auto;
-  width: min(600px, 100%, max(340px, 100dvh - 260px));
+  width: min(var(--board, 600px), 100%, max(340px, 100dvh - var(--board-space, 260px)));
 }
 
 .side-col {

@@ -1,8 +1,8 @@
 /*
  * layout-stage.css
  *
- * Großes Brett über die ganze Höhe des Fensters, daneben eine schmale Spalte. Gilt nur für die Looks, die unten in :is()
- * stehen, und nur auf breiten Fenstern. Diese Looks nehmen auch das Menü links aus layout-side.css.
+ * Großes Brett, so hoch wie das Fenster über der Menüleiste, daneben eine schmale Spalte. Gilt nur für die Looks, die unten in :is()
+ * stehen, und nur auf breiten Fenstern.
  * Übungen und Partien (.review) brauchen dafür nur dieses CSS. Übersichten baut js/components/stage.js um (.with-stage).
  */
 
@@ -48,14 +48,16 @@
 
 @media (min-width: 1100px) {
   :is([data-look="brett"]) {
-    --stage: min(100dvh, 100vw - var(--side) - 340px);
+    /* Brett und Spalte stehen zusammen in der Mitte, die Spalte ist höchstens 560px breit */
+    --stage: min(100dvh - 104px, 100vw - 400px);
+    --stage-left: max(20px, (100vw - var(--stage) - 616px) / 2);
 
     /* Brett steht fest, nur die Spalte daneben scrollt */
     & .page:is(.with-stage, :has(.review)) {
       max-width: none;
       min-height: 100%;
       margin: 0;
-      padding: 20px 28px 22px calc(var(--stage) + 32px);
+      padding: 16px 28px 100px calc(var(--stage-left) + var(--stage) + 34px);
     }
 
     & .page:is(.with-stage, :has(.review)) > * {
@@ -64,8 +66,8 @@
 
     & :is(.review .board-row, .page > .stage) {
       position: fixed;
-      top: 0;
-      left: var(--side);
+      top: 16px;
+      left: var(--stage-left);
       width: var(--stage);
       max-width: none;
       height: var(--stage);
@@ -81,11 +83,6 @@
       top: 0;
       bottom: 0;
       left: 100%;
-    }
-
-    /* Verschieben würde das feste Brett beim Einblenden mitnehmen */
-    & .page.enter {
-      animation-name: stage-in;
     }
 
     & .review {
@@ -181,11 +178,5 @@
     & .stage-note .btn {
       display: block;
     }
-  }
-}
-
-@keyframes stage-in {
-  from {
-    opacity: 0;
   }
 }

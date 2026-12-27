@@ -145,7 +145,7 @@ function renderOverview(page) {
         el(
           "p",
           { class: "muted" },
-          "Sobald Stockfish die ersten Partien geprüft hat, siehst du hier, welche Fehler du machst. Den Fortschritt siehst du oben rechts.",
+          "Sobald Stockfish die ersten Partien geprüft hat, siehst du hier, welche Fehler du machst. Den Fortschritt siehst du im Menü.",
         ),
       ),
     );

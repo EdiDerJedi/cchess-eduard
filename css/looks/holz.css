@@ -43,6 +43,15 @@
   --tip: #0f0e0d;
   --nav-bar: #131211;
 
+  --dock: rgb(30 28 26 / 0.76);
+  --dock-line: rgb(255 255 255 / 0.16);
+  --dock-ink: #d8d3ca;
+  --dock-on: rgb(129 182 76 / 0.2);
+  --dock-on-line: rgb(129 182 76 / 0.5);
+  --dock-on-ink: #c4ea9b;
+  --dock-hover: rgb(255 255 255 / 0.08);
+  --dock-glow: #81b64c;
+
   --radius: 16px;
   --radius-s: 9px;
   --radius-btn: 11px;

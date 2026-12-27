@@ -17,7 +17,7 @@ Ohne Startdatei geht es im Terminal mit `node server.mjs`, auch wenn der Mac `st
 Der Browser speichert Partien und Lernstand getrennt für jede Adresse. Beim ersten Start ist hier also alles leer. So ziehst du um:
 
 1. Alte HTML-Datei öffnen, **Einstellungen → Sicherung speichern**.
-2. Neue Version öffnen, oben rechts im Menü mit den drei Strichen **Einstellungen → Sicherung einlesen**.
+2. Neue Version öffnen, im Menü bei den drei Strichen **Einstellungen → Sicherung einlesen**.
 
 ### Automatische Sicherung
 
@@ -41,7 +41,7 @@ cchess/
 ├─ server.mjs          Kleiner Webserver, braucht keine weiteren Pakete
 ├─ backup-files.mjs    Teil des Servers: schreibt und liest die automatischen Sicherungen
 │
-├─ css/                Aufbau und Bausteine, für alle Looks gleich. layout-side.css setzt das Menü nach links, layout-stage.css macht das Brett so hoch wie das Fenster
+├─ css/                Aufbau und Bausteine, für alle Looks gleich. dock.css ist die schwebende Menüleiste, layout-stage.css macht das Brett so hoch wie das Fenster
 │  └─ looks/           Farben, Schrift, Brett und Figuren je Look. dunkel.css teilen sich mehrere dunkle Looks
 ├─ assets/pieces/      Je Look ein Ordner mit 12 Figuren als SVG
 ├─ assets/fonts/       Schriften der Looks mit ihren Lizenzen
@@ -133,7 +133,7 @@ So kommt ein neuer dazu:
 4. Die CSS-Datei in `index.html` eintragen.
 5. Den Look in `js/core/look.js` bei `LOOKS` ergänzen.
 
-Für einen dunklen Look die Kennung oben in `css/looks/dunkel.css` bei `:is(…)` eintragen, für ein Menü links in `css/layout-side.css`. Für ein Brett über die ganze Höhe kommt sie auch in `css/layout-stage.css`, dazu bei `LOOKS` der Eintrag `stage: true`. Dann klappen auf den Übersichten die Karten erst auf Klick neben der Spalte auf (`js/components/stage.js`). So bleibt jede Seite nur einmal gebaut. Der Look für den ersten Besuch steht in `index.html` im Attribut `data-look`. Wer schon einen gewählt hat, behält ihn.
+Für einen dunklen Look die Kennung oben in `css/looks/dunkel.css` bei `:is(…)` eintragen. Für die schwebende Menüleiste unten kommt die Kennung in `css/dock.css`, der Look gibt ihr nur Farben (`--dock…`). Für ein Brett über die ganze Höhe kommt die Kennung in `css/layout-stage.css`, dazu bei `LOOKS` der Eintrag `stage: true`. Dann klappen auf den Übersichten die Karten erst auf Klick neben der Spalte auf (`js/components/stage.js`). So bleibt jede Seite nur einmal gebaut. Der Look für den ersten Besuch steht in `index.html` im Attribut `data-look`. Wer schon einen gewählt hat, behält ihn.
 
 ## Die große Stockfish-Datei
 

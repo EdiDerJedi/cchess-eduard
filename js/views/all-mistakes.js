@@ -98,7 +98,7 @@ export function render(page, rerender) {
         el(
           "p",
           { class: "muted" },
-          "Sobald Stockfish die ersten Partien geprüft hat, erscheint hier dein Fehlerprofil. Den Fortschritt siehst du oben rechts.",
+          "Sobald Stockfish die ersten Partien geprüft hat, erscheint hier dein Fehlerprofil. Den Fortschritt siehst du im Menü.",
         ),
       ),
     );
