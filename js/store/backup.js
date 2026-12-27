@@ -47,10 +47,10 @@ export async function reloadApp() {
 }
 
 /** Knopf zum Auswählen einer Sicherung. onDone(null) nach Erfolg, sonst onDone(Fehlertext). */
-export const backupButton = (label, onDone) =>
+export const backupButton = (label, onDone, className = "btn ghost") =>
   el(
     "label",
-    { class: "btn ghost" },
+    { class: className },
     label,
     el("input", {
       type: "file",

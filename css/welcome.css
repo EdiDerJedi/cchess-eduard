@@ -1,0 +1,264 @@
+/*
+ * welcome.css
+ *
+ * Willkommen beim ersten Besuch (js/views/welcome.js) und die Seite danach (js/views/first-look.js).
+ * Farben und Formen kommen aus dem Look.
+ */
+
+/* Das Brett unten reicht in jedem Look über die ganze Breite */
+.first-visit #main {
+  scrollbar-gutter: auto;
+}
+
+.first-visit #main .page {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  min-height: 100%;
+  padding: 14px 0 0;
+}
+
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 16px;
+  padding: 26px 20px 0;
+  text-align: center;
+}
+
+.welcome > * {
+  max-width: 100%;
+  margin: 0;
+}
+
+.welcome h1 {
+  font-size: 44px;
+  line-height: 1.12;
+}
+
+.welcome-lead {
+  font-size: 19px;
+}
+
+.welcome-form {
+  flex-wrap: nowrap;
+  width: 520px;
+  margin-top: 8px;
+}
+
+.welcome-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px;
+  font-size: 18px;
+}
+
+.welcome-form .btn {
+  flex: none;
+  padding-block: 15px;
+}
+
+.welcome-alt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 28px;
+}
+
+.welcome .restore-offer {
+  width: 560px;
+  margin-bottom: 14px;
+}
+
+.welcome .restore-offer .row {
+  justify-content: center;
+}
+
+/* Auswahl des Looks in einer Zeile */
+.look-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.look-line .chip {
+  padding: 5px 12px;
+  font-size: 15px;
+}
+
+/* Nach hinten gekipptes Brett, läuft unten aus */
+.welcome-stage {
+  flex: 1 0 300px;
+  overflow: hidden;
+  margin-top: 14px;
+  perspective: 1000px;
+  mask-image: linear-gradient(#000 55%, transparent);
+  pointer-events: none;
+}
+
+.welcome-stage > div {
+  width: min(760px, 78vw);
+  margin: 12px auto 0;
+  transform: rotateX(56deg);
+  transform-origin: 50% 0;
+}
+
+/* Die Seite nach der Eingabe des Namens */
+.first-sub {
+  margin-top: 4px;
+  font-size: 17px;
+}
+
+.first-progress {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+.first-progress b {
+  min-width: 82px;
+  text-align: right;
+}
+
+/* Die Linie übernimmt Leuchten und Punkt von .mirror-row, der Rest der Strecke liegt dünn dahinter */
+.mirror-row.first-line {
+  padding: 0;
+  display: block;
+  min-height: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.mirror-row.first-line i {
+  display: block;
+  width: calc(100% * var(--share));
+  transition: width 0.6s ease-out;
+}
+
+.mirror-row.first-line i::after {
+  right: -7px;
+}
+
+.first-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 20px;
+}
+
+.first-cols > .card {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.first-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.first-list:empty {
+  flex: none;
+}
+
+.first-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  max-height: 150px;
+  padding: 18px 8px 18px 0;
+}
+
+.first-row + .first-row {
+  border-top: 1px solid var(--line);
+}
+
+.first-row .practice-sq {
+  width: 62px;
+  height: 62px;
+}
+
+.first-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-bottom: 14px;
+}
+
+.first-row-head b {
+  font: 600 19px/1.2 var(--font-head);
+}
+
+.first-row:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.first-row-head span {
+  font-size: 15px;
+}
+
+.first-puzzle .btn {
+  margin-top: auto;
+}
+
+.first-waiting {
+  opacity: 0.4;
+}
+
+.first-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 12px;
+}
+
+@media (max-width: 1000px) {
+  .first-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .first-puzzle {
+    width: 100%;
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 760px) {
+  .welcome h1 {
+    font-size: 30px;
+  }
+
+  .welcome-form {
+    flex-wrap: wrap;
+  }
+
+  .welcome-form input {
+    flex: 1 1 100%;
+  }
+
+  .welcome-form .btn {
+    flex: 1;
+  }
+
+  .first-progress {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+
+  .first-progress .first-line {
+    grid-row: 2;
+    grid-column: 1 / 3;
+  }
+}
