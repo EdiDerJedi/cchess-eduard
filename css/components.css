@@ -150,7 +150,7 @@
 /* Auswahl des Looks */
 .looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 320px));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 16px;
 }
 

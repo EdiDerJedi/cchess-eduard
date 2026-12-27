@@ -650,18 +650,18 @@ export function render(page, rerender, param, query) {
     const lastIndex = fens.length - 1 || 1;
     const scaleX = (index) => (index / lastIndex) * width;
     const scaleY = (index) => height - (winPercent(analysis.ev[index], "w") / 100) * height;
-    let areaPath = `M0 ${height}`;
-
-    for (let i = 0; i < fens.length; i++) {
-      areaPath += ` L${scaleX(i).toFixed(1)} ${scaleY(i).toFixed(1)}`;
-    }
-    areaPath += ` L${width} ${height} Z`;
+    const curve = fens.map((_, i) => `L${scaleX(i).toFixed(1)} ${scaleY(i).toFixed(1)}`).join(" ");
 
     const svgElement = svg(
       "svg",
       { viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: "none" },
-      svg("rect", { x: 0, y: 0, width, height, fill: "var(--eval-black)" }),
-      svg("path", { d: areaPath, fill: "var(--eval-white)" }),
+      svg("rect", { class: "eg-fill", x: 0, y: 0, width, height, fill: "var(--eval-black)" }),
+      svg("path", {
+        class: "eg-fill",
+        d: `M0 ${height} ${curve} L${width} ${height} Z`,
+        fill: "var(--eval-white)",
+      }),
+      svg("path", { class: "eg-line", d: "M" + curve.slice(1), "vector-effect": "non-scaling-stroke" }),
       svg("line", {
         x1: 0,
         x2: width,

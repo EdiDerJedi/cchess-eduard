@@ -70,6 +70,15 @@
   cursor: pointer;
 }
 
+/* Manche Looks zeigen statt der Flächen (.eg-fill) nur diese Linie */
+.eg-line {
+  display: none;
+  fill: none;
+  stroke: var(--me);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
 .eg-plot {
   position: relative;
 }
