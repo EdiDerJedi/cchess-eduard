@@ -1,3 +1,6 @@
 # Die große Stockfish-Datei (95 MB) kommt aus dem Netz, siehe FULL_ENGINE_URL in js/engine/stockfish-loader.js.
 # Liegt sie auf deinem Rechner in engine/, benutzt die App diese Kopie.
 engine/stockfish-voll.wasm
+
+# Persönliche Vorgaben für den eigenen Claude
+CLAUDE.local.md
