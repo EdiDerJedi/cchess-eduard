@@ -186,16 +186,20 @@ export const minutesLeft = (games) =>
     ? Math.max(1, Math.round((games * store.an.msPerGame) / Math.max(1, workers.length) / 60000))
     : null;
 
-/** Anzahl der Instanzen, automatisch nach der Zahl der Prozessorkerne. */
-function workerCount() {
-  if (store.settings.engines) {
-    return store.settings.engines;
-  }
-  return Math.max(
-    1,
-    Math.min(engineInfo.kind === "voll" ? 2 : 4, Math.floor((navigator.hardwareConcurrency || 4) / 2)),
-  );
+/**
+ * Anzahl der Instanzen, automatisch höchstens eine je zwei Prozessorkerne und nie mehr als vier.
+ * Die volle Version braucht viel Arbeitsspeicher: Mehr als zwei davon nur, wenn der Browser mindestens 8 GB
+ * meldet. Safari und Firefox melden nichts, dort bleibt es bei zwei. Auch Handys und Tablets bekommen höchstens
+ * zwei: Sie melden oft acht Kerne, werden aber schnell heiß.
+ */
+export function automaticWorkerCount() {
+  const isMobile = matchMedia("(pointer: coarse)").matches;
+  const hasMemory = engineInfo.kind !== "voll" || navigator.deviceMemory >= 8;
+  const most = hasMemory && !isMobile ? 4 : 2;
+  return Math.max(1, Math.min(most, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
 }
+
+const workerCount = () => store.settings.engines || automaticWorkerCount();
 
 /** Offene Arbeit. So starten nicht mehr Instanzen als nötig. */
 function pendingJobs() {

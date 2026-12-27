@@ -10,6 +10,7 @@ import { saveSettings } from "../store/games.js";
 import { backupButton, saveBackupFile } from "../store/backup.js";
 import { refreshNow } from "../store/sync.js";
 import {
+  automaticWorkerCount,
   isRechecking,
   progress,
   recheckProgress,
@@ -203,7 +204,7 @@ export function render(page, rerender) {
           "select",
           { onchange: (event) => saveSettings({ engines: +event.target.value }) },
           [
-            [0, "Automatisch"],
+            [0, `Automatisch (hier ${automaticWorkerCount()})`],
             [1, "1 (schont den Rechner)"],
             [2, "2"],
             [4, isFull ? "4 (schneller, etwa 1,5 GB Speicher)" : "4"],
