@@ -4,7 +4,7 @@
 
 import { el } from "../core/dom.js";
 import { t } from "../core/i18n.js";
-import { capitalize, DAY, fmtDate, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
+import { capitalize, DAY, fmtDate, fmtNumber, fmtPercent, timeClassName } from "../core/util.js";
 import { figurine, PIECE_NAME, winPercent } from "../analysis/notation.js";
 import { MISTAKE_CATEGORIES, PHASE_LABELS, SEVERITY_LABELS } from "../analysis/mistakes.js";
 import { store } from "../store/state.js";
@@ -424,7 +424,7 @@ export function render(page, rerender) {
                 game.opp,
                 game.oppRating ? el("span", { class: "muted" }, ` (${game.oppRating})`) : null,
               ),
-              el("td", { class: "muted" }, TIME_CLASSES[game.tc]),
+              el("td", { class: "muted" }, timeClassName(game)),
               el(
                 "td",
                 null,

@@ -4,13 +4,14 @@
 
 import { el } from "../core/dom.js";
 import { LOCALE, t } from "../core/i18n.js";
+import { siteOf } from "../core/sites.js";
 import { fmtClock } from "../core/util.js";
 import { store } from "../store/state.js";
 import { addText } from "../store/games.js";
 import { isWaitingForFeed } from "../store/sync.js";
-import { gameTable, timeClassChips } from "../components/game-table.js";
+import { gameTable, siteChips, timeClassChips } from "../components/game-table.js";
 
-const view = { tc: "all", res: "all", limit: 60, add: false, busy: false, err: "", focus: false };
+const view = { site: "all", tc: "all", res: "all", limit: 60, add: false, busy: false, err: "", focus: false };
 
 let rerenderPage = () => {};
 const isOpen = () => /^#\/?partien\b/.test(location.hash);
@@ -102,7 +103,11 @@ function addForm() {
       { class: "muted" },
       isWaitingForFeed()
         ? t`Geladen sind alle Partien bis ${fmtClock(store.feed.stand + 10000)}. Neuere gibt chess.com erst ab ${fmtClock(store.feed.at)} heraus, dann lädt die App sie von selbst. Du willst nicht warten? Mit dem Namen deines Gegners holt die App eure Partie sofort.`
-        : t(
+        : !store.settings.username
+          ? t(
+              "Neue Partien von Lichess lädt die App von selbst. Hier kannst du das PGN einer einzelnen Partie einfügen, Stockfish analysiert sie gleich.",
+            )
+          : t(
             "Mit dem Namen deines Gegners holt die App eure neueste Partie sofort. Oder füge das PGN der Partie ein, das findest du bei chess.com unter „Teilen“. Stockfish analysiert sie gleich.",
           ),
     ),
@@ -126,6 +131,9 @@ export function render(page, rerender) {
   rerenderPage = rerender;
   let games = store.games;
 
+  if (view.site !== "all") {
+    games = games.filter((game) => siteOf(game) === view.site);
+  }
   if (view.tc !== "all") {
     games = games.filter((game) => game.tc === view.tc);
   }
@@ -169,6 +177,11 @@ export function render(page, rerender) {
             ),
           ),
         ),
+        siteChips(view.site, (site) => {
+          view.site = site;
+          view.limit = 60;
+          rerender();
+        }),
         timeClassChips(view.tc, (timeClass) => {
           view.tc = timeClass;
           view.limit = 60;

@@ -4,6 +4,7 @@
 // Aus den Werten in peer-values.js wird geschätzt, welcher Wertung ein Ergebnis entspricht.
 
 import { t } from "../core/i18n.js";
+import { siteOf } from "../core/sites.js";
 import { DAY } from "../core/util.js";
 import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
 import { COMPARE_VERSION } from "../analysis/peer-stats.js";
@@ -117,12 +118,16 @@ function average(games, who, metric) {
   return { a: sum, b: weight, v: weight ? sum / weight : null };
 }
 
-/** Partien mit fertigen Kennzahlen, passend zu Zeitklasse und Zeitraum. */
-export function comparableGames(timeClass, days = 0) {
+/** Partien mit fertigen Kennzahlen, passend zu Schachseite, Zeitklasse und Zeitraum. */
+export function comparableGames(site, timeClass, days = 0) {
   const oldest = days ? Date.now() / 1000 - days * DAY : 0;
   const entries = [];
 
   for (const game of store.games) {
+    // Klassische Partien haben eine eigene Wertung und würden den Schnitt verschieben
+    if (siteOf(game) !== site || game.speed) {
+      continue;
+    }
     if (game.tc !== timeClass || game.end < oldest || !game.oppRating || !game.myRating) {
       continue;
     }
@@ -274,7 +279,10 @@ export function compare(games, timeClass) {
 }
 
 /** Rapid oder Blitz, je nachdem, was öfter gespielt wurde. */
-export const mainTimeClass = () => {
-  const counts = { rapid: comparableGames("rapid").length, blitz: comparableGames("blitz").length };
+export const mainTimeClass = (site) => {
+  const counts = {
+    rapid: comparableGames(site, "rapid").length,
+    blitz: comparableGames(site, "blitz").length,
+  };
   return counts.blitz > counts.rapid ? "blitz" : "rapid";
 };

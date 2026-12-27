@@ -4,7 +4,8 @@
 
 import { el } from "../core/dom.js";
 import { t } from "../core/i18n.js";
-import { fmtDateTime, fmtNumber, TIME_CLASSES } from "../core/util.js";
+import { SITES, siteOf } from "../core/sites.js";
+import { fmtDateTime, fmtNumber, TIME_CLASSES, timeClassName } from "../core/util.js";
 import { gradeIcon } from "../core/icons.js";
 import { gameAccuracy } from "../analysis/grades.js";
 import { countMoves } from "../analysis/quick-moves.js";
@@ -31,8 +32,32 @@ export function timeClassChips(selected, onSelect, games = store.games) {
   );
 }
 
+/** Kommen die Partien von beiden Schachseiten? Nur dann ist die Unterscheidung nötig. */
+const hasBothSites = () => {
+  const first = store.games.length && siteOf(store.games[0]);
+  return store.games.some((game) => siteOf(game) !== first);
+};
+
+/** Auswahl der Schachseite. null, wenn es nur eine gibt. */
+export function siteChips(selected, onSelect) {
+  return hasBothSites()
+    ? el(
+        "div",
+        { class: "chips" },
+        [["all", t("Beide")], ...Object.entries(SITES)].map(([value, label]) =>
+          el(
+            "button",
+            { class: "chip" + (selected === value ? " on" : ""), onclick: () => onSelect(value) },
+            label,
+          ),
+        ),
+      )
+    : null;
+}
+
 /** Tabelle mit Partien. Ein Klick öffnet die Partie. withCourse = Vergleich mit dem Eröffnungskurs zeigen. */
 export function gameTable(games, { withCourse = false } = {}) {
+  const showSite = hasBothSites();
   return el(
     "table",
     { class: "tbl" },
@@ -58,7 +83,7 @@ export function gameTable(games, { withCourse = false } = {}) {
             game.oppRating ? el("span", { class: "muted" }, ` (${game.oppRating})`) : null,
             brilliantBadge(analysis),
           ),
-          el("td", { class: "muted hide-s" }, TIME_CLASSES[game.tc] || game.tc),
+          el("td", { class: "muted hide-s" }, timeClassName(game) + (showSite ? ` · ${SITES[siteOf(game)]}` : "")),
           el(
             "td",
             { class: "muted hide-s" },

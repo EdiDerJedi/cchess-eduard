@@ -1,6 +1,7 @@
 // sync.js
 //
-// Holt neue Partien von chess.com, ohne unnötig oft anzufragen.
+// Holt neue Partien von chess.com, ohne unnötig oft anzufragen. Lichess hat eigene Regeln, siehe lichess-sync.js.
+// wake, refreshNow und autoRefresh stoßen beide an.
 // store.feed.stand = bis zu diesem Zeitpunkt (ms) sind alle Partien geladen.
 
 import { t } from "../core/i18n.js";
@@ -10,6 +11,7 @@ import { cachedUntil, monthEnd, monthOf, nextSource } from "../chesscom/feed-tim
 import { feedUrls, loadGames, loadMonths, loadStats } from "../chesscom/api.js";
 import { emit, store } from "./state.js";
 import { addGames } from "./games.js";
+import { autoRefreshLichess, syncLichess, wakeLichess } from "./lichess-sync.js";
 
 /** Ändert den Status und meldet ihn an die Anzeige. */
 const setSync = (patch) => {
@@ -43,7 +45,7 @@ export function sync(need = 0) {
     do {
       feed = store.feed;
       await syncFeed(feed);
-    } while (feed !== store.feed);
+    } while (feed !== store.feed && store.settings.username);
 
     syncPromise = null;
   })());
@@ -51,6 +53,7 @@ export function sync(need = 0) {
 
 /** Aufruf, wenn jemand zur App zurückkommt. */
 export function wake(awayMs) {
+  wakeLichess(awayMs);
   if (!store.settings.username) {
     return Promise.resolve();
   }
@@ -64,6 +67,7 @@ export function wake(awayMs) {
 
 /** Knopf „Jetzt prüfen“. */
 export async function refreshNow() {
+  syncLichess();
   if (!syncPromise && store.settings.username) {
     setSync({ state: "loading", msg: t("Suche neue Partien …") });
     await sleep(400);
@@ -73,6 +77,7 @@ export async function refreshNow() {
 
 /** Regelmäßige Prüfung im Hintergrund. */
 export function autoRefresh() {
+  autoRefreshLichess();
   if (
     store.settings.username &&
     store.sync.state === "idle" &&

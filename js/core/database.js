@@ -105,6 +105,18 @@ export const dbDelete = (store, id) =>
     }
   });
 
+/** Löscht viele Datensätze in einem Vorgang. */
+export const dbDeleteMany = (store, ids) =>
+  withStore(store, "readwrite", (table) => {
+    for (const id of ids) {
+      if (table) {
+        table.delete(id);
+      } else {
+        memory[store].delete(id);
+      }
+    }
+  });
+
 /** Leert einen ganzen Speicher. */
 export const dbClear = (store) =>
   withStore(store, "readwrite", (table) => {

@@ -6,7 +6,9 @@ import { el } from "../core/dom.js";
 import { language, LANGUAGES, setLanguage, t } from "../core/i18n.js";
 import { persistent } from "../core/database.js";
 import { chooseEngine, engineInfo, fullEngineAvailable } from "../engine/stockfish-loader.js";
-import { store } from "../store/state.js";
+import { SITES } from "../core/sites.js";
+import { hasAccount, store } from "../store/state.js";
+import { checkAccounts } from "../store/accounts.js";
 import { saveSettings } from "../store/games.js";
 import { backupButton, saveBackupFile } from "../store/backup.js";
 import { refreshNow } from "../store/sync.js";
@@ -21,13 +23,86 @@ import {
 import { autoBackupStatus } from "../components/auto-backup-status.js";
 import { lookPicker } from "../components/look-picker.js";
 
+/** Karte mit den Namen auf beiden Schachseiten. */
+function accountCard() {
+  const settings = store.settings;
+  const input = (key, placeholder) =>
+    el("input", { type: "text", value: settings[key], placeholder, autocapitalize: "off", spellcheck: false });
+  const fields = { username: input("username", "chess.com"), lichess: input("lichess", "Lichess") };
+  const note = el("span", { class: "muted small", role: "status" });
+  const saveButton = el("button", { class: "btn", onclick: save }, t("Speichern"));
+
+  /** Prüft neue Namen, fragt vor dem Löschen und speichert. */
+  async function save() {
+    const names = { username: fields.username.value.trim(), lichess: fields.lichess.value.trim() };
+    if (!names.username && !names.lichess) {
+      note.textContent = t("Mindestens ein Name muss bleiben.");
+      return;
+    }
+
+    saveButton.disabled = true;
+    note.textContent = t("Prüfe …");
+
+    try {
+      const checked = await checkAccounts(names);
+      const isLost = (key) => settings[key] && settings[key].toLowerCase() !== checked[key].toLowerCase();
+      const lostSites = [isLost("username") && SITES.chesscom, isLost("lichess") && SITES.lichess].filter(Boolean);
+
+      if (
+        lostSites.length &&
+        !confirm(
+          t`Die bisherigen Partien von ${lostSites.join(t(" und "))} werden mit ihren Analysen und Puzzles von diesem Gerät gelöscht. Weiter?`,
+        )
+      ) {
+        note.textContent = "";
+        return;
+      }
+      await saveSettings({ ...checked, visited: true });
+      note.textContent = t("Gespeichert.");
+    } catch (error) {
+      note.textContent = error.message;
+    } finally {
+      saveButton.disabled = false;
+    }
+  }
+
+  return el(
+    "div",
+    { class: "card form" },
+    el("h3", null, t("Deine Konten")),
+    el("label", null, t("Dein Name bei chess.com"), fields.username),
+    el("label", null, t("Dein Name bei Lichess"), fields.lichess),
+    el(
+      "div",
+      { class: "row" },
+      saveButton,
+      hasAccount()
+        ? el("button", { class: "btn ghost", onclick: refreshNow }, t("Jetzt neue Partien laden"))
+        : null,
+      note,
+    ),
+    el(
+      "p",
+      { class: "muted small" },
+      t(
+        "Ein Name genügt. Mit beiden laufen Analyse, eigene Fehler und Puzzles für alle Partien zusammen, nur die Wertungen bleiben getrennt.",
+      ),
+    ),
+    el(
+      "p",
+      { class: "muted small" },
+      t(
+        "Neue Partien lädt die App von selbst: beim Öffnen und wenn du vom Spielen zu ihr zurückkommst. Änderst du einen Namen, verschwinden die bisherigen Partien von dieser Seite.",
+      ),
+    ),
+  );
+}
+
 /** Zeichnet die Einstellungen. */
 export function render(page, rerender) {
   const settings = store.settings;
-  const nameField = el("input", { type: "text", value: settings.username, placeholder: t("chess.com-Name") });
   const classKeys = ["rapid", "blitz", "bullet", "daily"];
   const classLabels = { rapid: "Rapid", blitz: "Blitz", bullet: "Bullet", daily: "Daily" };
-  const savedNote = el("span", { class: "muted small" });
   const analysisProgress = progress();
   const recheck = recheckProgress();
   const isFull = engineInfo.kind === "voll";
@@ -64,46 +139,7 @@ export function render(page, rerender) {
         t("Beim Umschalten lädt die App kurz neu. Deine Partien und dein Lernstand bleiben."),
       ),
     ),
-    el(
-      "div",
-      { class: "card form" },
-      el("h3", null, "chess.com"),
-      el(
-        "label",
-        null,
-        t("Dein Benutzername"),
-        el(
-          "div",
-          { class: "row" },
-          nameField,
-          el(
-            "button",
-            {
-              class: "btn",
-              onclick: async () => {
-                const username = nameField.value.trim();
-                if (username) {
-                  await saveSettings({ username, visited: true });
-                  savedNote.textContent = t("Gespeichert.");
-                }
-              },
-            },
-            t("Speichern"),
-          ),
-          settings.username
-            ? el("button", { class: "btn ghost", onclick: refreshNow }, t("Jetzt neue Partien laden"))
-            : null,
-          savedNote,
-        ),
-      ),
-      el(
-        "p",
-        { class: "muted small" },
-        t(
-          "Neue Partien lädt die App von selbst: beim Öffnen und wenn du vom Spielen zu ihr zurückkommst. Ein anderer Name löscht die bisherigen Daten auf diesem Gerät.",
-        ),
-      ),
-    ),
+    accountCard(),
     el(
       "div",
       { class: "card form" },
@@ -293,7 +329,7 @@ export function render(page, rerender) {
         "p",
         { class: "muted small" },
         t(
-          "Schach-Trainer nutzt Stockfish (GPLv3), und chess.js (BSD). Partien kommen über die öffentliche Schnittstelle von chess.com. Die allgemeinen Puzzles stammen aus der freien Puzzle-Sammlung von Lichess (CC0). Die Vergleichswerte sind aus öffentlichen chess.com-Partien vom November 2026 berechnet.",
+          "Schach-Trainer nutzt Stockfish (GPLv3), und chess.js (BSD). Partien kommen über die öffentlichen Schnittstellen von chess.com und Lichess. Die allgemeinen Puzzles stammen aus der freien Puzzle-Sammlung von Lichess (CC0). Die Vergleichswerte sind aus öffentlichen chess.com-Partien vom November 2026 berechnet.",
         ),
       ),
     ),

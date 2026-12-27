@@ -232,7 +232,7 @@ export default {
   Spielen: "Play",
   "Da ist etwas schiefgegangen": "Something went wrong",
   "Jetzt prüfen": "Check now",
-  "Noch kein chess.com-Name": "No chess.com name yet",
+  "Noch kein Name eingetragen": "No name entered yet",
   "Namen eintragen": "Enter name",
   "Nächster Versuch um {0}": "Next attempt at {0}",
   "Neue Partie von {0}": "New game from {0}",
@@ -313,8 +313,8 @@ export default {
     "“{0}” has no game against you this month. Is the name right? If so, paste the PGN of the game.",
   "Bei „{0}“ steht keine neue Partie. Eure letzte vom {1} Uhr ist schon geladen.":
     "“{0}” has no new game. Your last one from {1} is already loaded.",
-  "Trag zuerst in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein.":
-    "First enter your chess.com name in the settings (three lines in the menu).",
+  "Trag zuerst in den Einstellungen (drei Striche im Menü) deinen Namen ein.":
+    "First enter your name in the settings (three lines in the menu).",
   "Suche neue Partien …": "Looking for new games…",
   "Lade Partien …": "Loading games…",
   "Den Spieler „{0}“ gibt es auf chess.com nicht.": "There is no player “{0}” on chess.com.",
@@ -545,8 +545,8 @@ export default {
     "Weekly average, you and your opponents in the same games.",
   "Woche ab": "Week from",
   "So wird verglichen": "How the comparison works",
-  "chess.com lost dir Gegner mit fast gleicher Wertung zu. Darum sind deine eigenen Gegner die Vergleichsgruppe: gleiche Partien, gleiche Bedenkzeit, gleiche Prüfung durch Stockfish. ":
-    "chess.com pairs you with opponents of almost the same rating. That’s why your own opponents are the comparison group: same games, same time control, same check by Stockfish. ",
+  "Du bekommst Gegner mit fast gleicher Wertung zugelost. Darum sind deine eigenen Gegner die Vergleichsgruppe: gleiche Partien, gleiche Bedenkzeit, gleiche Prüfung durch Stockfish. ":
+    "You are paired with opponents of almost the same rating. That’s why your own opponents are the comparison group: same games, same time control, same check by Stockfish. ",
   "Bei der Genauigkeit zählen nur Züge aus offenen Stellungen mit einer Gewinnchance zwischen 10 und 90 %, denn in entschiedenen Stellungen macht jeder Spieler fast alles richtig. ":
     "Accuracy only counts moves from open positions with a winning chance between 10 and 90%, because in decided positions every player gets almost everything right. ",
   "Welcher Wertung ein Wert entspricht und was Spieler mit 200 Punkten mehr erreichen, ist aus 4.160 öffentlichen chess.com-Partien vom November 2026 geschätzt, ebenfalls mit Stockfish geprüft. chess.com rechnet anders, darum weichen die Zahlen von dort ab.":
@@ -627,8 +627,8 @@ export default {
   "Noch einmal versuchen": "Try again",
   "{0}, die restlichen kommen gerade.": "{0}, the rest are on their way.",
   "Deine Partien werden geladen …": "Loading your games…",
-  "Auf chess.com gibt es zu diesem Namen noch keine Partien. Sobald du gespielt hast, geht es hier los.":
-    "There are no games for this name on chess.com yet. Things get going here as soon as you have played.",
+  "Zu diesem Namen gibt es noch keine Partien. Sobald du gespielt hast, geht es hier los.":
+    "There are no games for this name yet. Things get going here as soon as you have played.",
   "{0}. Zum Prüfen ist keine dabei, denn Stockfish prüft nur neuere Partien und kein Bullet.":
     "{0}. None of them can be checked, because Stockfish only checks recent games and no bullet.",
   "Aus deiner neuesten Partie.": "From your latest game.",
@@ -898,8 +898,8 @@ export default {
   "Dein letzter großer Fehler. Rot ist dein Zug, grün der bessere.":
     "Your last big mistake. Red is your move, green the better one.",
   "Das dauert beim ersten Mal einen Moment.": "This takes a moment the first time.",
-  "Trag in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein, dann erscheinen hier deine Zahlen.":
-    "Enter your chess.com name in the settings (three lines in the menu), then your numbers appear here.",
+  "Trag in den Einstellungen (drei Striche im Menü) deinen Namen bei chess.com oder Lichess ein, dann erscheinen hier deine Zahlen.":
+    "Enter your chess.com or Lichess name in the settings (three lines in the menu), then your numbers appear here.",
   "Deine Zahlen": "Your numbers",
   "1 Partie": "1 game",
   " in 30 Tagen · Bestwert {0}": " in 30 days · best {0}",
@@ -950,14 +950,12 @@ export default {
   "Varianten lernen und aus dem Kopf spielen": "Learn lines and play them from memory",
   "Erst am Beispiel, dann gegen Stockfish": "First by example, then against Stockfish",
   "Was möchtest du üben?": "What would you like to practice?",
-  "chess.com-Name": "chess.com name",
   Einstellungen: "Settings",
-  "Dein Benutzername": "Your username",
   "Gespeichert.": "Saved.",
   Speichern: "Save",
   "Jetzt neue Partien laden": "Load new games now",
-  "Neue Partien lädt die App von selbst: beim Öffnen und wenn du vom Spielen zu ihr zurückkommst. Ein anderer Name löscht die bisherigen Daten auf diesem Gerät.":
-    "The app loads new games by itself: when you open it and when you come back to it after playing. A different name deletes the existing data on this device.",
+  "Neue Partien lädt die App von selbst: beim Öffnen und wenn du vom Spielen zu ihr zurückkommst. Änderst du einen Namen, verschwinden die bisherigen Partien von dieser Seite.":
+    "The app loads new games by itself: when you open it and when you come back to it after playing. If you change a name, the existing games from that site disappear.",
   Brett: "Board",
   "Töne beim Ziehen": "Move sounds",
   "Analyse mit Stockfish": "Analysis with Stockfish",
@@ -999,8 +997,8 @@ export default {
   "Sicherung speichern": "Save backup",
   "Sicherung einlesen": "Load backup",
   "Sicherung eingelesen.": "Backup loaded.",
-  "Schach-Trainer nutzt Stockfish (GPLv3), und chess.js (BSD). Partien kommen über die öffentliche Schnittstelle von chess.com. Die allgemeinen Puzzles stammen aus der freien Puzzle-Sammlung von Lichess (CC0). Die Vergleichswerte sind aus öffentlichen chess.com-Partien vom November 2026 berechnet.":
-    "Chess Trainer uses Stockfish (GPLv3) and chess.js (BSD). Games come from chess.com’s public interface. The general puzzles come from Lichess’s free puzzle collection (CC0). The comparison values are calculated from public chess.com games from November 2026.",
+  "Schach-Trainer nutzt Stockfish (GPLv3), und chess.js (BSD). Partien kommen über die öffentlichen Schnittstellen von chess.com und Lichess. Die allgemeinen Puzzles stammen aus der freien Puzzle-Sammlung von Lichess (CC0). Die Vergleichswerte sind aus öffentlichen chess.com-Partien vom November 2026 berechnet.":
+    "Chess Trainer uses Stockfish (GPLv3) and chess.js (BSD). Games come from the public interfaces of chess.com and Lichess. The general puzzles come from Lichess’s free puzzle collection (CC0). The comparison values are calculated from public chess.com games from November 2026.",
   "Gemischt nach deinen Schwächen": "A mix that matches your weaknesses",
   "Puzzle-Wertung": "Puzzle rating",
   " ({0}{1} heute)": " ({0}{1} today)",
@@ -1028,17 +1026,19 @@ export default {
   "Richtig, weiter!": "Correct, go on!",
   "{0} ist nicht die Lösung. Versuch es noch einmal.": "{0} isn’t the solution. Try again.",
   "Dein chess.com-Name": "Your chess.com name",
+  "Dein Lichess-Name": "Your Lichess name",
   "Los geht’s": "Let’s go",
   "Tipp zuerst deinen Namen ein. Oder sieh dich unten ohne Namen um.":
     "Type your name first. Or look around without a name below.",
   "Suche dich …": "Looking for you…",
-  "„{0}“ gibt es auf chess.com nicht. Stimmt die Schreibweise?":
-    "“{0}” doesn’t exist on chess.com. Is the spelling right?",
+  "„{0}“ gibt es auf {1} nicht. Stimmt die Schreibweise?":
+    "“{0}” doesn’t exist on {1}. Is the spelling right?",
   "{0} Versuch es gleich noch einmal.": "{0} Try again in a moment.",
-  "Hallo! Wie heißt du auf chess.com?": "Hello! What’s your name on chess.com?",
+  "Hallo! Wo spielst du Schach?": "Hello! Where do you play chess?",
   "Ich suche deine Fehler heraus und mache Übungen daraus.":
     "I’ll find your mistakes and turn them into exercises.",
-  "Ohne Passwort. Deine Daten bleiben auf diesem Gerät.": "No password. Your data stays on this device.",
+  "Ein Name genügt, ohne Passwort. Deine Daten bleiben auf diesem Gerät.":
+    "One name is enough, no password. Your data stays on this device.",
   "Erst eine Beispielpartie ansehen": "View a sample game first",
   ausgezeichnet: "excellent",
   gut: "good",
@@ -1088,4 +1088,31 @@ export default {
   "Nicht erlaubt": "Not allowed",
   "Diese Sicherung gibt es nicht.": "This backup doesn’t exist.",
   "vom {0}": "from {0}",
+
+  // Lichess
+  "Lichess bittet um eine kurze Pause.": "Lichess is asking for a short break.",
+  "Lichess antwortet mit Fehler {0}.": "Lichess returned error {0}.",
+  "Lichess hat nicht geantwortet.": "Lichess didn’t respond.",
+  "Lichess ist nicht erreichbar.": "Lichess can’t be reached.",
+  "Die Antwort von Lichess war unlesbar.": "The response from Lichess was unreadable.",
+  "Den Spieler „{0}“ gibt es auf Lichess nicht.": "There is no player “{0}” on Lichess.",
+  "Lade Partien … {0} von Lichess": "Loading games… {0} from Lichess",
+  "Partien von Lichess lädt die App von selbst. Eine einzelne kannst du hier als PGN einfügen.":
+    "The app loads games from Lichess by itself. You can paste a single one here as a PGN.",
+  "Neue Partien von Lichess lädt die App von selbst. Hier kannst du das PGN einer einzelnen Partie einfügen, Stockfish analysiert sie gleich.":
+    "The app loads new games from Lichess by itself. Here you can paste the PGN of a single game, Stockfish analyzes it right away.",
+  " Für Lichess sind diese Schätzungen gröber, denn dort liegen die Wertungen meistens höher als bei chess.com. Der Vergleich mit deinen Gegnern stimmt trotzdem.":
+    " For Lichess these estimates are rougher, because ratings there are usually higher than on chess.com. The comparison with your opponents is still right.",
+  Klassisch: "Classical",
+  Beide: "Both",
+  "Auf Lichess öffnen": "Open on Lichess",
+  "Deine Konten": "Your accounts",
+  "Dein Name bei chess.com": "Your name on chess.com",
+  "Dein Name bei Lichess": "Your name on Lichess",
+  "Mindestens ein Name muss bleiben.": "At least one name has to stay.",
+  "Prüfe …": "Checking…",
+  "Ein Name genügt. Mit beiden laufen Analyse, eigene Fehler und Puzzles für alle Partien zusammen, nur die Wertungen bleiben getrennt.":
+    "One name is enough. With both, analysis, your mistakes and puzzles cover all games together, only the ratings stay separate.",
+  "Die bisherigen Partien von {0} werden mit ihren Analysen und Puzzles von diesem Gerät gelöscht. Weiter?":
+    "The existing games from {0} will be deleted from this device with their analyses and puzzles. Continue?",
 };

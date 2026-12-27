@@ -7,7 +7,7 @@
 import { el } from "../core/dom.js";
 import { LOCALE, t } from "../core/i18n.js";
 import { engineInfo } from "../engine/stockfish-loader.js";
-import { on, store } from "../store/state.js";
+import { accountLabel, hasAccount, on, store } from "../store/state.js";
 import { firstBatchProgress, progress, resumeAnalysis } from "../store/analysis-queue.js";
 import { refreshNow } from "../store/sync.js";
 import { Board } from "../components/board.js";
@@ -28,19 +28,22 @@ const count = (number, one, many) => `${number.toLocaleString(LOCALE)} ${number 
 
 /** Wo stehen Laden und Analyse gerade? */
 function currentState() {
-  const { state, msg } = store.sync;
+  const { username, lichess } = store.settings;
+  const failed = [username && store.sync, lichess && store.lichess].filter((item) => item?.state === "error");
   const all = progress();
   const batch = firstBatchProgress() || all;
 
   // stand gibt es erst, wenn alle Monate einmal geladen sind. Spätere Abgleiche zählen hier nicht als Laden
-  const isLoading = !store.feed.stand && state !== "error";
+  const isLoading =
+    (username && !store.feed.stand && store.sync.state !== "error") ||
+    (lichess && !store.lichess.stand && store.lichess.state !== "error");
 
   // Solange noch Partien dazukommen, können es immer noch 100 werden
   const total = isLoading ? RECENT_GAMES : batch.total;
 
   return {
-    isLoading,
-    error: state === "error" ? msg : "",
+    isLoading: !!isLoading,
+    error: failed.map((item) => item.msg).join(" "),
     total,
     done: batch.done,
     older: all.total - batch.total,
@@ -51,7 +54,7 @@ function currentState() {
 /** Zeichnet die Seite. */
 export function render(page) {
   // Ohne Namen gibt es hier nichts zu zeigen, etwa über ein altes Lesezeichen
-  if (!store.settings.username) {
+  if (!hasAccount()) {
     location.replace("#/uebersicht");
     return;
   }
@@ -103,7 +106,7 @@ export function render(page) {
     const hasGames = store.games.length > 0;
     const loaded = t`${count(store.games.length, t("Partie"), t("Partien##Anzahl"))} geladen`;
 
-    title.textContent = isFinished ? t("Deine größten Schwächen") : t`Hallo ${store.settings.username}`;
+    title.textContent = isFinished ? t("Deine größten Schwächen") : t`Hallo ${accountLabel()}`;
     subtitle.replaceChildren(
       ...(error && !hasGames
         ? [
@@ -117,7 +120,7 @@ export function render(page) {
                 : t("Deine Partien werden geladen …")
               : !hasGames
                 ? t(
-                    "Auf chess.com gibt es zu diesem Namen noch keine Partien. Sobald du gespielt hast, geht es hier los.",
+                    "Zu diesem Namen gibt es noch keine Partien. Sobald du gespielt hast, geht es hier los.",
                   )
                 : !total
                   ? t`${loaded}. Zum Prüfen ist keine dabei, denn Stockfish prüft nur neuere Partien und kein Bullet.`

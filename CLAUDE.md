@@ -9,7 +9,7 @@ Lies zuerst die [README](README.md). Dort stehen Start, Ordner, Datenfluss und d
 - Reines JavaScript als ES-Module, dazu HTML und CSS. Kein Framework, kein Build-Schritt, keine npm-Pakete.
 - Start mit `node server.mjs` (ab Node.js 18), dann `http://localhost:8123/`. Per Doppelklick starten `start.cmd` (Windows) und `start.command` (Mac).
 - Haupttabs: Ich, Partien, Eigene Fehler, Üben, Spielen. Sie stehen in `js/main.js` unter `AREAS`, die Adressen darunter unter `ROUTES`.
-- Es gibt keinen eigenen Dienst im Hintergrund. Partien kommen von chess.com, Stockfish rechnet im Browser, und alle Daten bleiben in der IndexedDB des Browsers. Läuft die App über `server.mjs`, legt er davon einmal am Tag eine Sicherung im Benutzerordner ab (`backup-files.mjs`).
+- Es gibt keinen eigenen Dienst im Hintergrund. Partien kommen von chess.com und Lichess, Stockfish rechnet im Browser, und alle Daten bleiben in der IndexedDB des Browsers. Läuft die App über `server.mjs`, legt er davon einmal am Tag eine Sicherung im Benutzerordner ab (`backup-files.mjs`).
 
 ## Vor jeder Änderung
 

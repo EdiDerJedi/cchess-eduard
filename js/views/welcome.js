@@ -1,12 +1,12 @@
 // welcome.js
 //
-// Willkommen beim ersten Besuch: chess.com-Name eingeben, umsehen oder eine Sicherung einlesen.
+// Willkommen beim ersten Besuch: Name bei chess.com oder Lichess eingeben, umsehen oder eine Sicherung einlesen.
 // Nach dem Namen geht es mit js/views/first-look.js weiter.
 
 import { el } from "../core/dom.js";
 import { t } from "../core/i18n.js";
-import { loadMonths } from "../chesscom/api.js";
-import { store } from "../store/state.js";
+import { checkAccounts } from "../store/accounts.js";
+import { hasAccount, store } from "../store/state.js";
 import { addSample, saveSettings } from "../store/games.js";
 import { backupButton } from "../store/backup.js";
 import { restoreOffer } from "../components/restore-offer.js";
@@ -21,20 +21,17 @@ const FORK = {
 };
 
 /** Zeigen, solange es weder einen Namen noch Partien gibt und niemand „umsehen“ gewählt hat. */
-export const needsWelcome = () => !store.settings.username && !store.settings.visited && !store.games.length;
+export const needsWelcome = () => !hasAccount() && !store.settings.visited && !store.games.length;
 
 /** Zeichnet die Seite. */
 export function render(page, rerender) {
   let isBusy = false;
 
-  const nameField = el("input", {
-    type: "text",
-    id: "welcome-name",
-    placeholder: t("Dein chess.com-Name"),
-    autocomplete: "off",
-    autocapitalize: "off",
-    spellcheck: false,
-  });
+  const nameInput = (id, placeholder) =>
+    el("input", { type: "text", id, placeholder, autocomplete: "off", autocapitalize: "off", spellcheck: false });
+
+  const nameField = nameInput("welcome-name", t("Dein chess.com-Name"));
+  const lichessField = nameInput("welcome-lichess", t("Dein Lichess-Name"));
 
   const goButton = el("button", { class: "btn", type: "submit" }, t("Los geht’s"));
   const message = el("p", { class: "msg bad", role: "alert", hidden: true });
@@ -44,15 +41,15 @@ export function render(page, rerender) {
     message.hidden = !text;
   };
 
-  /** Prüft den Namen bei chess.com, damit ein Tippfehler gleich auffällt. */
+  /** Prüft die Namen, damit ein Tippfehler gleich auffällt. */
   async function submit(event) {
     event.preventDefault();
-    const username = nameField.value.trim();
+    const names = { username: nameField.value.trim(), lichess: lichessField.value.trim() };
 
     if (isBusy) {
       return;
     }
-    if (!username) {
+    if (!names.username && !names.lichess) {
       showError(t("Tipp zuerst deinen Namen ein. Oder sieh dich unten ohne Namen um."));
       return nameField.focus();
     }
@@ -62,18 +59,13 @@ export function render(page, rerender) {
     showError("");
 
     try {
-      await loadMonths(username);
-      await saveSettings({ username, visited: true });
+      await saveSettings({ ...(await checkAccounts(names)), visited: true });
       open("#/willkommen");
     } catch (error) {
-      showError(
-        error.notFound
-          ? t`„${username}“ gibt es auf chess.com nicht. Stimmt die Schreibweise?`
-          : t`${error.message} Versuch es gleich noch einmal.`,
-      );
+      showError(error.message);
       isBusy = goButton.disabled = false;
       goButton.textContent = t("Los geht’s");
-      nameField.focus();
+      (error.field === "lichess" ? lichessField : nameField).focus();
     }
   }
 
@@ -93,17 +85,19 @@ export function render(page, rerender) {
       "div",
       { class: "welcome" },
       restoreOffer(() => open("#/uebersicht")),
-      el("h1", null, t("Hallo! Wie heißt du auf chess.com?")),
+      el("h1", null, t("Hallo! Wo spielst du Schach?")),
       el("p", { class: "welcome-lead" }, t("Ich suche deine Fehler heraus und mache Übungen daraus.")),
       el(
         "form",
         { class: "row welcome-form", onsubmit: submit },
         el("label", { class: "sr-only", for: "welcome-name" }, t("Dein chess.com-Name")),
         nameField,
+        el("label", { class: "sr-only", for: "welcome-lichess" }, t("Dein Lichess-Name")),
+        lichessField,
         goButton,
       ),
       message,
-      el("p", { class: "muted small" }, t("Ohne Passwort. Deine Daten bleiben auf diesem Gerät.")),
+      el("p", { class: "muted small" }, t("Ein Name genügt, ohne Passwort. Deine Daten bleiben auf diesem Gerät.")),
       el(
         "div",
         { class: "welcome-alt" },

@@ -1,6 +1,6 @@
 # Schach-Trainer
 
-Holt deine Partien von chess.com, prüft sie mit Stockfish direkt im Browser und baut daraus ein Training aus deinen eigenen Fehlern.
+Holt deine Partien von chess.com und Lichess, prüft sie mit Stockfish direkt im Browser und baut daraus ein Training aus deinen eigenen Fehlern.
 
 ## Starten
 
@@ -57,6 +57,7 @@ cchess/
    ├─ core/            Allgemeine Helfer: HTML erzeugen, Datenbank, Symbole, Töne, Sprache
    ├─ i18n/            Englische Übersetzungen aller Texte
    ├─ chesscom/        Partien von chess.com laden
+   ├─ lichess/         Partien von Lichess laden
    ├─ engine/          Stockfish laden und befragen
    ├─ store/           Zustand der App: Partien, Lernstand, Abgleich, Analyse-Warteschlange
    ├─ analysis/        Partien auswerten: Fehler, Zugbewertung, Endspielarten
@@ -74,7 +75,8 @@ Am Anfang jeder Datei steht, wofür sie da ist.
 ## So hängt alles zusammen
 
 ```text
-chess.com ──► store/sync.js ──► store/games.js ──► Datenbank im Browser (IndexedDB)
+chess.com ──► store/sync.js ──────────┐
+Lichess ────► store/lichess-sync.js ──┴► store/games.js ──► Datenbank im Browser (IndexedDB)
                                       │
                                       ▼
               store/analysis-queue.js ──► engine/engine.js ──► Stockfish (Worker + WASM)
@@ -87,6 +89,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 ```
 
 - `store/state.js` enthält alle Daten der laufenden App (`store`).
+- Partien von Lichess tragen `site: "lichess"`, bei chess.com fehlt das Feld (`js/core/sites.js`). Alles läuft über beide zusammen, nur Wertungen dürfen nie gemischt werden.
 - Ändert sich etwas, ruft der Code `emit("games")` oder ein ähnliches Ereignis auf. Seiten, die es betrifft, zeichnen sich dann neu.
 - Die Adresse bestimmt die Seite: `#/fehler` zeigt `js/views/mistakes.js`. Die Liste steht in `js/main.js` unter `ROUTES`, das Menü mit seinen Reitern darüber unter `AREAS`. Welche Seite beim Öffnen kommt, steht dort unter `START_PAGE`.
 - Beim ersten Besuch zeigt `js/main.js` statt der Seite das Willkommen aus `js/views/welcome.js`, nach der Eingabe des Namens geht es mit `#/willkommen` weiter.
