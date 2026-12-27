@@ -1,6 +1,6 @@
 // main.js
 //
-// Einstieg der App: Menü, Seitenwechsel über die Adresse (#/heute, #/partien …), Statusanzeige und Start.
+// Einstieg der App: Menü, Seitenwechsel über die Adresse (#/uebersicht, #/partien …), Statusanzeige und Start.
 
 import { el } from "./core/dom.js";
 import { debounce, fmtClock, fmtDateTime } from "./core/util.js";
@@ -94,6 +94,9 @@ const ROUTES = {
   einstellungen: { view: settingsView, area: "ich", live: [] },
 };
 
+/** Diese Seite kommt, wenn die Adresse keine andere nennt. */
+const START_PAGE = "uebersicht";
+
 const mainElement = document.getElementById("main");
 const statusButton = document.getElementById("status-button");
 const statusBox = document.getElementById("status");
@@ -102,7 +105,7 @@ let currentRoute = null;
 
 /** Zerlegt die Adresse, z. B. #/partie/123?ply=10. */
 function parseRoute() {
-  const [path, queryText] = (location.hash.replace(/^#\/?/, "") || "heute").split("?");
+  const [path, queryText] = (location.hash.replace(/^#\/?/, "") || START_PAGE).split("?");
   const [name, ...rest] = path.split("/");
   const param = rest.join("/");
   const query = Object.fromEntries(new URLSearchParams(queryText || ""));
@@ -110,7 +113,7 @@ function parseRoute() {
   // Die Trainingsseite selbst gibt es nicht mehr, der Plan steht unter „Heute“
   const isPlan = name === "training" && !param && !query.p && !query.cat;
 
-  return { name: ROUTES[name] && !isPlan ? name : "heute", param, query };
+  return { name: isPlan ? "heute" : ROUTES[name] ? name : START_PAGE, param, query };
 }
 
 /** Zeichnet die aktuelle Seite. */
