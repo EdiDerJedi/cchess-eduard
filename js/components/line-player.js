@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { figurine } from "../analysis/notation.js";
 
 /** Baut die Karte und gibt { el, start, step, current, exit, active } zurück. */
@@ -84,21 +85,21 @@ export function createLinePlayer({ board, onExit, onStep }) {
         "div",
         { class: "ex-head" },
         el("span", { class: "ex-tag" }, title),
-        el("span", { class: "muted small" }, `Zug ${index} von ${positions.length - 1}`),
+        el("span", { class: "muted small" }, t`Zug ${index} von ${positions.length - 1}`),
       ),
       el("div", { class: "lp-moves" }, moveButtons),
       el(
         "div",
         { class: "nav" },
-        el("button", { disabled: index === 0, onclick: () => jumpTo(index - 1), title: "Zurück" }, "◀"),
+        el("button", { disabled: index === 0, onclick: () => jumpTo(index - 1), title: t("Zurück") }, "◀"),
         el(
           "button",
-          { disabled: index >= positions.length - 1, onclick: () => jumpTo(index + 1), title: "Vor" },
+          { disabled: index >= positions.length - 1, onclick: () => jumpTo(index + 1), title: t("Vor") },
           "▶",
         ),
-        el("button", { class: "ghost", onclick: () => player.exit() }, "Zurück zur Stellung"),
+        el("button", { class: "ghost", onclick: () => player.exit() }, t("Zurück zur Stellung")),
       ),
-      el("div", { class: "muted small" }, "Du kannst von hier aus auch selbst weiterziehen."),
+      el("div", { class: "muted small" }, t("Du kannst von hier aus auch selbst weiterziehen.")),
     );
   }
 
@@ -120,7 +121,7 @@ export function createLinePlayer({ board, onExit, onStep }) {
       positions.push({ fen: chess.fen(), uci, san: move.san });
     }
 
-    title = options.title || "Zugfolge";
+    title = options.title || t("Zugfolge");
     color = options.color || "var(--good)";
     startMove = options.last || null;
     index = 0;

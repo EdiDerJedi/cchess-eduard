@@ -4,21 +4,22 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { gradeIcon } from "../core/icons.js";
 import { figurine, formatEval, lineText, winPercent } from "../analysis/notation.js";
 import { explorerEngine } from "../engine/engine.js";
 
 const GRADE_TEXTS = {
-  best: "der beste Zug",
-  excellent: "ausgezeichnet",
-  good: "gut",
-  inaccuracy: "eine Ungenauigkeit",
-  mistake: "ein Fehler",
-  blunder: "ein Patzer",
+  best: t("der beste Zug"),
+  excellent: t("ausgezeichnet"),
+  good: t("gut"),
+  inaccuracy: t("eine Ungenauigkeit"),
+  mistake: t("ein Fehler"),
+  blunder: t("ein Patzer"),
 };
 
 /** Baut die Karte und gibt { el, start, push, back, exit, active } zurück. */
-export function createExplorer({ board, backLabel = "Zurück zur Partie", onChange, onExit }) {
+export function createExplorer({ board, backLabel = t("Zurück zur Partie"), onChange, onExit }) {
   const explorer = {
     active: false,
     nodes: [],
@@ -149,17 +150,17 @@ export function createExplorer({ board, backLabel = "Zurück zur Partie", onChan
       el(
         "div",
         { class: "ex-head" },
-        el("span", { class: "ex-tag" }, "Eigene Variante"),
+        el("span", { class: "ex-tag" }, t("Eigene Variante")),
         el("span", { class: "evchip" }, node.over ? node.over : node.ev ? formatEval(node.ev) : "…"),
         el(
           "span",
           { class: "muted small" },
-          node.over ? "" : node.depth ? `Tiefe ${node.depth}` : "Stockfish rechnet …",
+          node.over ? "" : node.depth ? t`Tiefe ${node.depth}` : t("Stockfish rechnet …"),
         ),
       ),
       ucis.length
         ? el("div", { class: "line" }, lineText(explorer.nodes[0].fen, ucis, 60))
-        : el("p", { class: "muted" }, "Zieh eine Figur auf dem Brett, für beide Seiten."),
+        : el("p", { class: "muted" }, t("Zieh eine Figur auf dem Brett, für beide Seiten.")),
       playedNode && playedNode.grade
         ? el(
             "div",
@@ -168,12 +169,12 @@ export function createExplorer({ board, backLabel = "Zurück zur Partie", onChan
             el(
               "div",
               null,
-              el("b", null, `${figurine(playedNode.san)} ist ${GRADE_TEXTS[playedNode.grade]}`),
+              el("b", null, t`${figurine(playedNode.san)} ist ${GRADE_TEXTS[playedNode.grade]}`),
               playedNode.grade !== "best" && explorer.nodes[explorer.nodes.length - 2].ev?.b
                 ? el(
                     "div",
                     { class: "muted small" },
-                    "Besser war " +
+                    t("Besser war ") +
                       lineText(
                         explorer.nodes[explorer.nodes.length - 2].fen,
                         [explorer.nodes[explorer.nodes.length - 2].ev.b],
@@ -189,14 +190,14 @@ export function createExplorer({ board, backLabel = "Zurück zur Partie", onChan
             "p",
             null,
             node.over === "Matt"
-              ? "Schachmatt. Hier ist die Variante zu Ende."
-              : "Remis. Hier ist die Variante zu Ende.",
+              ? t("Schachmatt. Hier ist die Variante zu Ende.")
+              : t("Remis. Hier ist die Variante zu Ende."),
           )
         : node.pv?.length
           ? el(
               "div",
               { class: "ex-best" },
-              el("span", { class: "muted small" }, "So würde Stockfish weiterspielen (blauer Pfeil)"),
+              el("span", { class: "muted small" }, t("So würde Stockfish weiterspielen (blauer Pfeil)")),
               el("div", null, lineText(node.fen, node.pv, 6)),
               el(
                 "button",
@@ -211,14 +212,14 @@ export function createExplorer({ board, backLabel = "Zurück zur Partie", onChan
                     });
                   },
                 },
-                "Diesen Zug spielen ▸",
+                t("Diesen Zug spielen ▸"),
               ),
             )
           : null,
       el(
         "div",
         { class: "row" },
-        el("button", { class: "btn ghost", onclick: () => explorer.back() }, "◀ Zug zurück"),
+        el("button", { class: "btn ghost", onclick: () => explorer.back() }, t("◀ Zug zurück")),
         el("button", { class: "btn", onclick: () => explorer.exit() }, backLabel),
       ),
     );

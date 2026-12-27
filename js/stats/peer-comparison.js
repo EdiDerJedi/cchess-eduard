@@ -3,6 +3,7 @@
 // Vergleicht die eigenen Kennzahlen mit denen der Gegner aus denselben Partien.
 // Aus den Werten in peer-values.js wird geschätzt, welcher Wertung ein Ergebnis entspricht.
 
+import { t } from "../core/i18n.js";
 import { DAY } from "../core/util.js";
 import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
 import { COMPARE_VERSION } from "../analysis/peer-stats.js";
@@ -43,48 +44,48 @@ const LOWER_IS_BETTER = new Set(["taktik", ...Object.keys(MISTAKE_CATEGORIES)]);
 const AREAS = [
   {
     id: "eroeffnung",
-    name: "Eröffnung",
-    what: "Genauigkeit in den ersten 10 Zügen",
+    name: t("Eröffnung"),
+    what: t("Genauigkeit in den ersten 10 Zügen"),
     href: "#/eroeffnungen",
     min: 60,
   },
   {
     id: "taktik",
-    name: "Taktik",
-    what: "Taktische Fehler je 100 Züge",
+    name: t("Taktik"),
+    what: t("Taktische Fehler je 100 Züge"),
     href: "#/training/puzzles",
     min: 200,
   },
   {
     id: "mittelspiel",
-    name: "Mittelspiel",
-    what: "Genauigkeit im Mittelspiel",
+    name: t("Mittelspiel"),
+    what: t("Genauigkeit im Mittelspiel"),
     href: "#/fehler",
     min: 60,
   },
   {
     id: "endspiel",
-    name: "Endspiel",
-    what: "Genauigkeit im Endspiel",
+    name: t("Endspiel"),
+    what: t("Genauigkeit im Endspiel"),
     href: "#/training/endspiele",
     min: 60,
   },
   {
     id: "verwerten",
-    name: "Vorteil verwerten",
-    what: "Klar bessere Stellungen gewonnen",
+    name: t("Vorteil verwerten"),
+    what: t("Klar bessere Stellungen gewonnen"),
     href: "#/fehler/siege",
     min: 15,
   },
 ];
 
 const DETAIL_STATS = [
-  ["eroeffnung", "Genauigkeit in der Eröffnung"],
-  ["mittelspiel", "Genauigkeit im Mittelspiel"],
-  ["endspiel", "Genauigkeit im Endspiel"],
-  ["bester", "Bester Zug gefunden"],
-  ["chancen", "Fehler des Gegners ausgenutzt"],
-  ["verwerten", "Klar bessere Stellungen gewonnen"],
+  ["eroeffnung", t("Genauigkeit in der Eröffnung")],
+  ["mittelspiel", t("Genauigkeit im Mittelspiel")],
+  ["endspiel", t("Genauigkeit im Endspiel")],
+  ["bester", t("Bester Zug gefunden")],
+  ["chancen", t("Fehler des Gegners ausgenutzt")],
+  ["verwerten", t("Klar bessere Stellungen gewonnen")],
 ];
 
 /** Durchschnittswert bei dieser Wertung, zwischen den Stützstellen interpoliert. */
@@ -226,7 +227,7 @@ export function compare(games, timeClass) {
       equivalent += 5;
     }
 
-    const edge = equivalent <= MIN_RATING ? "unter" : equivalent >= MAX_RATING ? "über" : "";
+    const edge = equivalent <= MIN_RATING ? t("unter") : equivalent >= MAX_RATING ? t("über") : "";
 
     // Ungenauigkeit in Wertungspunkten. Ab 170 wäre die Aussage zu vage
     const err = Math.sqrt(variance) / Math.max(pointsPerRating, 0.000001);

@@ -2,6 +2,8 @@
 //
 // Erkennt, welches Endspiel auf dem Brett steht und welche Lektion dazu passt.
 
+import { t } from "../core/i18n.js";
+
 const emptyCount = () => ({ p: 0, n: 0, b: 0, r: 0, q: 0 });
 
 /** Zählt die Figuren je Farbe, dazu Bauernfelder und Feldfarben der Läufer. */
@@ -73,20 +75,20 @@ export function endgameType(fen, color) {
   // Eine Seite hat nur noch den König
   if (!pieceCount(weak) && !weak.p) {
     if (strong.q) {
-      return describe("matt", "Dame gegen König", "dame");
+      return describe("matt", t("Dame gegen König"), "dame");
     }
     if (strong.r >= 2) {
-      return describe("matt", "Zwei Türme gegen König", "treppe");
+      return describe("matt", t("Zwei Türme gegen König"), "treppe");
     }
     if (strong.r) {
-      return describe("matt", "Turm gegen König", "turm");
+      return describe("matt", t("Turm gegen König"), "turm");
     }
 
     if (!pieceCount(strong) && strong.p) {
       if (pawns[strongColor].every(([file]) => file === 0 || file === 7)) {
-        return describe("bauern", "König und Bauer gegen König", "randbauer");
+        return describe("bauern", t("König und Bauer gegen König"), "randbauer");
       }
-      return describe("bauern", "König und Bauer gegen König", isStronger ? "schluessel" : "halten");
+      return describe("bauern", t("König und Bauer gegen König"), isStronger ? "schluessel" : "halten");
     }
 
     if (
@@ -97,14 +99,14 @@ export function endgameType(fen, color) {
       (pawns[strongColor][0][0] === 0 || pawns[strongColor][0][0] === 7) &&
       bishopColors[strongColor][0] !== (pawns[strongColor][0][0] + (strongColor === "w" ? 7 : 0)) % 2
     ) {
-      return describe("verwerten", "Läufer und Randbauer", "falscherlaeufer");
+      return describe("verwerten", t("Läufer und Randbauer"), "falscherlaeufer");
     }
 
-    return strong.p ? describe("verwerten", "Eine Figur mehr", "figurmehr") : null;
+    return strong.p ? describe("verwerten", t("Eine Figur mehr"), "figurmehr") : null;
   }
 
   if (strong.q === 1 && pieceCount(strong) === 1 && !strong.p && !pieceCount(weak) && weak.p === 1) {
-    return describe("verwerten", "Dame gegen Bauer", "damebauer");
+    return describe("verwerten", t("Dame gegen Bauer"), "damebauer");
   }
 
   // Nur noch Bauern auf dem Brett
@@ -114,28 +116,28 @@ export function endgameType(fen, color) {
       pawns[weakColor].some((item) => isPassedPawn(item, weakColor, pawns[strongColor]));
     return describe(
       "bauern",
-      "Bauernendspiel",
+      t("Bauernendspiel"),
       hasPassedPawn ? "quadrat" : strong.p === weak.p && strong.p >= 3 ? "durchbruch" : "opposition",
     );
   }
 
   if (strong.r === 1 && weak.r === 1 && pieceCount(strong) === 1 && pieceCount(weak) === 1) {
-    return describe("turm", "Turmendspiel", isStronger ? "lucena" : "philidor");
+    return describe("turm", t("Turmendspiel"), isStronger ? "lucena" : "philidor");
   }
   const minorPieces = (material) => material.n + material.b;
 
   if (strong.q === weak.q && strong.r === weak.r && minorPieces(strong) - minorPieces(weak) === 1) {
-    return describe("verwerten", "Eine Figur mehr", "figurmehr");
+    return describe("verwerten", t("Eine Figur mehr"), "figurmehr");
   }
   if (strong.q === weak.q && strong.r - weak.r === 1 && minorPieces(strong) === minorPieces(weak)) {
-    return describe("verwerten", "Ein Turm mehr", "turmmehr");
+    return describe("verwerten", t("Ein Turm mehr"), "turmmehr");
   }
   if (strong.q && weak.q && pieceCount(strong) === 1 && pieceCount(weak) === 1) {
-    return describe("dame", "Damenendspiel", null);
+    return describe("dame", t("Damenendspiel"), null);
   }
   if (!strong.q && !weak.q && !strong.r && !weak.r) {
-    return describe("leicht", "Leichtfigurenendspiel", null);
+    return describe("leicht", t("Leichtfigurenendspiel"), null);
   }
 
-  return describe("gemischt", "Gemischtes Endspiel", null);
+  return describe("gemischt", t("Gemischtes Endspiel"), null);
 }

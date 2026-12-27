@@ -21,7 +21,8 @@ Lies zuerst die [README](README.md). Dort stehen Start, Ordner, Datenfluss und d
 - Ein Thema pro Pull Request, und nur Dateien anfassen, die dazu nötig sind. Nicht nebenbei umformatieren oder umbenennen.
 - Änderungen anderer nicht überschreiben oder zurücknehmen. Bei einem Konflikt beide Seiten erhalten. Geht das nicht, vorher fragen.
 - Nicht direkt auf `main` pushen und dort nie `--force` benutzen.
-- Texte in der App, Kommentare und Commits sind auf Deutsch. Am Anfang jeder Datei steht, wofür sie da ist.
+- Texte im Code, Kommentare und Commits sind auf Deutsch. Am Anfang jeder Datei steht, wofür sie da ist.
+- Die App gibt es auch auf Englisch. Jeder sichtbare Text steht in `t(…)` und bekommt im selben Pull Request seine Übersetzung in `js/i18n/`, siehe [Sprachen](README.md#sprachen). In die Datenbank kommen keine übersetzten Texte.
 - Farben und Schriften gehören als Variablen in `css/looks/`. Jede sichtbare Änderung muss in allen Looks lesbar sein.
 - Ändert sich der Aufbau, README und diese Datei im selben Pull Request anpassen.
 - Kommt fremder Code, eine Schrift oder ein Bild dazu, `LIZENZEN.md` ergänzen.
@@ -44,7 +45,7 @@ Automatische Tests gibt es im Repo nicht. Vor jedem Pull Request:
 2. Mit leeren Daten starten, ohne die eigenen anzufassen: `PORT=8200 node server.mjs`. In der PowerShell: `$env:PORT=8200; node server.mjs`. Der Browser speichert für jeden Port getrennt, und die automatischen Sicherungen landen in einem eigenen Ordner, hier `Schach-Sicherung-8200`.
 3. Im Willkommen „Erst eine Beispielpartie ansehen“ wählen. So geht es ohne chess.com-Namen.
 4. Die geänderte Seite und die fünf Haupttabs öffnen und auf Fehler in der Browser-Konsole achten. Ein 404 für `stockfish-voll.wasm` ist normal, wenn die große Datei nicht in `engine/` liegt.
-5. Bei sichtbaren Änderungen alle Looks ansehen, bei Änderungen am Speicher eine ältere Sicherung einlesen.
+5. Bei sichtbaren Änderungen alle Looks und beide Sprachen ansehen (Einstellungen → Sprache), bei Änderungen am Speicher eine ältere Sicherung einlesen.
 
 Im Pull Request kurz schreiben, was sich ändert und was getestet wurde.
 

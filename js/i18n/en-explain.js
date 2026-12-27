@@ -1,0 +1,360 @@
+// en-explain.js
+//
+// Englisch: Erklärungen zu Zügen und Fehlern, Figurennamen und Merksätze.
+
+/** 1 → 1st, 4 → 4th. */
+const ordinal = (rank) => rank + ({ 1: "st", 2: "nd", 3: "rd" }[rank] || "th");
+
+export default {
+  "{0}-Linie": "{0}-file",
+  "{0}. Reihe": (rank) => `${ordinal(rank)} rank`,
+  Diagonale: "diagonal",
+  "dein Gegner": "your opponent",
+  "Mit {0} {1} {2} {3} auf {4} scheinbar ein.": "With {0}, {2} seemingly {1} {3} on {4}.",
+  "Mit {0} lässt {1} {2} auf {3} hängen.": (san, who, piece, square) =>
+    `With ${san}, ${who} ${who === "you" ? "leave" : "leaves"} ${piece} on ${square} hanging.`,
+  "Nimmt der Gegner mit {0}": "If your opponent takes with {0}",
+  "Nimmst du mit {0}": "If you take with {0}",
+  "setzt du": "you force",
+  "setzt er": "they force",
+  Zug: "move",
+  Zügen: "moves",
+  "{0}, {1} in {2} {3} matt: {4}.": "{0}, {1} mate in {2} {3}: {4}.",
+  "holst du dir": "you win back",
+  "holt er sich": "they win back",
+  "du gegeben hast": "you gave up",
+  "er gegeben hat": "they gave up",
+  "{0}, {1} mit {2} mehr Material zurück, als {3}.": "{0}, {1} more material than {3} with {2}.",
+  Dein: "Your",
+  Sein: "Their",
+  " (Bewertung {0})": " (evaluation {0})",
+  "{0}, folgt {1}. {2} Spiel ist dann mehr wert als {3}{4}.":
+    "{0}, {1} follows. {2} position is then worth more than {3}{4}.",
+  "{0}, geht es mit {1} weiter.": "{0}, play continues with {1}.",
+  "{0}, ist die Partie sofort vorbei.": "{0}, the game is over at once.",
+  "Das Opfer ist aber vergiftet.": "But the sacrifice is poisoned.",
+  "Stockfish würde das Opfer gar nicht annehmen und lieber {0} spielen.":
+    "Stockfish wouldn’t accept the sacrifice at all and would rather play {0}.",
+  "Es war der beste Zug in der Stellung, Bewertung danach {0}.":
+    "It was the best move in the position, evaluation afterwards {0}.",
+  "Es war der beste Zug in der Stellung.": "It was the best move in the position.",
+  "Der Gegner kann": "Your opponent can",
+  "Du kannst": "You can",
+  "{0} holt {1}.": "{0} promotes to {1}.",
+  "{0} auf {1}": "{0} on {1}",
+  "{0} schlägt zurück.": "{0} takes back.",
+  "{0} schlägt {1}.": "{0} takes {1}.",
+  "{0} schlägt {1}. {2} war nicht gedeckt.": "{0} takes {1}. {2} was undefended.",
+  "Zurückschlagen lohnt sich nicht.": "Taking back doesn’t pay off.",
+  "{0} schlägt {1}. {2}": "{0} takes {1}. {2}",
+  "der Gegner zurückschlägt": "your opponent takes back",
+  "du zurückschlägst": "you take back",
+  "{0} schlägt {1}. Auch wenn {2}, ist das ein gutes Geschäft: {3} ist mehr wert als {4}.":
+    "{0} takes {1}. Even if {2}, that is a good deal: {3} is worth more than {4}.",
+  "{0} tauscht die {1}.": "{0} trades the {1}.",
+  "{0} tauscht {1} gegen {2}.": "{0} trades {1} for {2}.",
+  " Auf {0} war {1} ohnehin angegriffen.": " On {0} {1} was under attack anyway.",
+  "{0} schlägt {1} und gibt dafür {2}.{3}": "{0} takes {1} and gives up {2} for it.{3}",
+  "{0} stellt sich dazwischen und wehrt das Schach ab.": "{0} steps in between and blocks the check.",
+  "{0} beseitigt den Verteidiger {1} auf {2}.": "{0} removes the defender of {1} on {2}.",
+  "Der Gegner muss": "Your opponent has to",
+  "Du musst": "You have to",
+  " {0} erst das Schach abwehren, danach fällt {1}.": " {0} deal with the check first, then {1} falls.",
+  "{0} gibt Schach und greift gleichzeitig {1} an.{2}":
+    "{0} gives check and attacks {1} at the same time.{2}",
+  " {0} nur eine Figur retten.": " {0} save only one piece.",
+  "{0} ist eine Gabel: {1} sind gleichzeitig angegriffen.{2}":
+    "{0} is a fork: {1} are under attack at the same time.{2}",
+  "{0} ist ein Abzugsschach: {1} gibt jetzt über {2} Schach.":
+    "{0} is a discovered check: {1} now gives check along {2}.",
+  "{0} macht {1} frei: {2} greift jetzt {3} an.": "{0} opens {1}: {2} now attacks {3}.",
+  "{0} greift {1} an, und {2} hat kein sicheres Feld mehr.":
+    "{0} attacks {1}, and {2} has no safe square left.",
+  ", darum darf {0} nicht wegziehen": ", so {0} must not move away",
+  "{0} fesselt {1}. Dahinter steht {2}{3}.": "{0} pins {1}. Behind it is {2}{3}.",
+  "{0} ist ein Spieß: {1} muss weg, und dahinter steht {2}.":
+    "{0} is a skewer: {1} has to move, and behind it is {2}.",
+  "{0} droht Matt mit {1}.": "{0} threatens mate with {1}.",
+  "{0} gibt Schach.": "{0} gives check.",
+  "{0} verhindert das Matt durch {1}.": "{0} prevents the mate by {1}.",
+  ", auf {0} ist {1} gedeckt": ", on {0} {1} is defended",
+  "{0} bringt {1} in Sicherheit. Auf {2} war {3} angegriffen{4}.":
+    "{0} brings {1} to safety. On {2} {3} was under attack{4}.",
+  "{0} schlägt die Figur, die {1} angegriffen hat.": "{0} takes the piece that was attacking {1}.",
+  "{0} deckt {1}.": "{0} defends {1}.",
+  "{0} stellt sich dazwischen und schützt {1}.": "{0} steps in between and protects {1}.",
+  "{0} greift {1} an.": "{0} attacks {1}.",
+  "der Damen": "of queens",
+  "der Türme": "of rooks",
+  "der Springer": "the knight",
+  "der Läufer": "the bishop",
+  "gegen {0}": "for {0}",
+  "{0} bietet den Abtausch {1} an.": "{0} offers a trade {1}.",
+  "Die {0} Rochade bringt {1} in Sicherheit und den Turm ins Spiel.":
+    "Castling {0} brings {1} to safety and the rook into play.",
+  "Du hast": "You have",
+  "Der Gegner hat": "Your opponent has",
+  "{0} mehr Material. Jeder Abtausch macht den Gewinn leichter.":
+    "{0} more material. Every trade makes winning easier.",
+  "{0} schafft einen Freibauern.": "{0} creates a passed pawn.",
+  "{0} schiebt den Freibauern vor.": "{0} pushes the passed pawn.",
+  "{0} bringt {1} auf die {2} Reihe. Dort greift {3} die Bauern an und engt den König ein.":
+    "{0} brings {1} to the {2} rank. There {3} attacks the pawns and hems in the king.",
+  "{0} stellt den Turm auf die {1} {2}-Linie.": "{0} puts the rook on the {1} {2}-file.",
+  "{0} bringt {1} ins Spiel.": "{0} brings {1} into play.",
+  "kämpft um": "fights for",
+  " und macht den Weg für den Läufer auf {0} frei": " and clears the way for the bishop on {0}",
+  "{0} {1} das Zentrum{2}.": "{0} {1} the center{2}.",
+  "{0} macht den Weg für den Läufer auf {1} frei.": "{0} clears the way for the bishop on {1}.",
+  "{0} gibt {1} ein Fluchtfeld.": "{0} gives {1} an escape square.",
+  "{0} bringt {1} nach vorn. Im Endspiel ist {2} eine starke Figur.":
+    "{0} moves {1} forward. In the endgame {2} is a strong piece.",
+  "Am Ende kann {0}": "In the end {0} can’t",
+  "{0} kann": "{0} can’t",
+  "{0} {1} auf {2} nicht schlagen, weil {3} {4} deckt.": "{0} capture {1} on {2} because {3} defends {4}.",
+  "Am Ende ist es": "In the end it is",
+  "Das ist": "This is",
+  "{0} ein ersticktes Matt: Die eigenen Figuren nehmen {1} alle Fluchtfelder.":
+    "{0} a smothered mate: its own pieces take every escape square away from {1}.",
+  "{0} ein Grundreihenmatt: Die eigenen Bauern versperren {1} den Weg.":
+    "{0} a back-rank mate: its own pawns block the way for {1}.",
+  "{0} wird {1} angegriffen. {2}": "{0} is attacked {1}. {2}",
+  "deinem Zug": "your move",
+  "diesem Zug": "this move",
+  "{0} war schon vor {1} {2} angegriffen. {3} {4} ändert daran nichts.":
+    "{0} was already attacked {2} before {1}. {3} {4} does nothing about it.",
+  "{0} auf {1} hat {2} gedeckt. Nach {3} fehlt diese Deckung.":
+    "{0} on {1} was defending {2}. After {3} that defense is gone.",
+  "{0} öffnet {1}. Jetzt greift {2} {3} an.": "{0} opens {1}. Now {2} attacks {3}.",
+  "{0} stellt sich zwischen {1} und {2}. Damit ist die Deckung weg.":
+    "{0} steps between {1} and {2}. That cuts off the defense.",
+  "Die Gefahr war schon vorher da: {0} drohte bereits, und {1} tut nichts dagegen.":
+    "The danger was already there: {0} was already threatened, and {1} does nothing about it.",
+  "{0} macht {1} frei. Darüber kommt jetzt {2} ins Spiel.":
+    "{0} opens {1}. Now {2} comes into play along it.",
+  "Vorher hat {0} das Feld {1} bewacht. Nach {2} ist es für {3} frei.":
+    "Before, {0} was guarding {1}. After {2} that square is free for {3}.",
+  "Auf {0} steht {1} so, dass {2} zusammen mit {3} angegriffen werden kann.":
+    "On {0}, {1} stands so that {2} can be attacked together with {3}.",
+  "eine Leichtfigur steht": "one minor piece is",
+  "{0} Leichtfiguren stehen": "{0} minor pieces are",
+  "den Gegner": "your opponent",
+  "{0} kostet {1} das Recht zu rochieren. {2} bleibt in der Mitte.":
+    "{0} costs {1} the right to castle. {2} stays in the center.",
+  "Die Dame kommt sehr früh heraus und kann angegriffen werden, {0} noch auf den Startfeldern.":
+    "The queen comes out very early and can be attacked while {0} still undeveloped.",
+  "Der f-Bauer schützt {0}. Nach {1} ist der Weg zu ihm offener.":
+    "The f-pawn protects {0}. After {1} the way to it is more open.",
+  "{0} lockert die Bauern vor {1}.": "{0} loosens the pawns in front of {1}.",
+  "{0} lockert die Bauern, hinter denen {1} nach der Rochade stehen soll.":
+    "{0} loosens the pawns that {1} should hide behind after castling.",
+  "Ein Randbauernzug kostet hier Zeit": "A rook pawn move costs time here",
+  "{0} bringt keine Figur ins Spiel": "{0} doesn’t bring a piece into play",
+  "{0}: {1} noch auf den Startfeldern.": "{0}: {1} still undeveloped.",
+  "Du ziehst": "You move",
+  "Der Gegner zieht": "Your opponent moves",
+  "{0} {1} schon zum {2} Mal, {3} noch auf den Startfeldern.":
+    "{0} {1} for the {2} time already while {3} still undeveloped.",
+  "{0} weniger Material. Jeder Abtausch bringt dann die andere Seite dem Gewinn näher.":
+    "{0} less material. In that case every trade brings the other side closer to winning.",
+  "hat sie": "it has",
+  "hat er": "it has",
+  "{0} zieht {1} ganz zurück. Dort {2} wenig Einfluss.":
+    "{0} moves {1} all the way back. There {2} little influence.",
+  "dein Gegner hat": "your opponent has",
+  "du hast": "you have",
+  "Nach dem Abtausch steht dort {0}, und {1} die {2}-Linie geöffnet.":
+    "After the trade {0} stands there, and {1} opened the {2}-file.",
+  "Danach kommt": "Then comes",
+  "Etwas später kommt": "A little later comes",
+  "{0} der entscheidende Zug: {1}": "{0} the decisive move: {1}",
+  "{0} bereitet den entscheidenden Zug vor: {1}": "{0} prepares the decisive move: {1}",
+  "So rettet sich der Gegner": "How your opponent gets out of it",
+  "So rettest du dich": "How you get out of it",
+  "Stärkste Antwort": "Strongest reply",
+  "Deine beste Antwort": "Your best reply",
+  "der Gegner": "your opponent",
+  "deine Seite": "your side",
+  "Nach {0} hat {1} keinen erlaubten Zug mehr, steht aber nicht im Schach. Das ist Patt, und Patt ist remis.":
+    "After {0}, {1} has no legal move left but isn’t in check. That is stalemate, and stalemate is a draw.",
+  "Du hättest": "You should",
+  "Der Gegner hätte": "Your opponent should",
+  "{0} auf {1} hat gerade geschlagen. {2} zurückschlagen müssen.":
+    "{0} on {1} has just captured. {2} have taken back.",
+  "{0} war zu holen.": "{0} was there for the taking.",
+  "Du hattest": "You had",
+  "Der Gegner hatte": "Your opponent had",
+  "Matt in einem Zug": "mate in one",
+  "ein Matt in {0} Zügen": "a mate in {0}",
+  "{0} {1} auf dem Brett. {2} lässt den König entkommen.": "{0} {1} on the board. {2} lets the king escape.",
+  "eine Chance auf Material": "a chance to win material",
+  "eine starke Fortsetzung": "a strong continuation",
+  "{0} {1}, und {2} lässt sie aus.": "{0} {1}, and {2} misses it.",
+  "Vor {0} war das Bauernendspiel gewonnen, danach ist es remis.":
+    "Before {0} the pawn endgame was won, afterwards it is a draw.",
+  "Vor {0} war das Bauernendspiel remis, danach ist es verloren.":
+    "Before {0} the pawn endgame was a draw, afterwards it is lost.",
+  "Der Gegner setzt": "Your opponent mates",
+  "Du setzt": "You mate",
+  "Unterm Strich": "Overall",
+  "Nach {0}": "After {0}",
+  "für den Gegner": "for your opponent",
+  "für dich": "for you",
+  "Es droht nichts Direktes. Stockfish würde {0} {1} spielen.":
+    "There is no direct threat. Stockfish would play {1} {0}.",
+  "{0} auf {1} ist nicht mehr aufzuhalten und wird zur Dame.":
+    "{0} on {1} can’t be stopped any more and becomes a queen.",
+  "Was jetzt droht": "The threat now",
+  "Deine Chance": "Your chance",
+  "Mit {0}": "With {0}",
+  "{0} auf {1} läuft durch und wird zur Dame.": "{0} on {1} runs through and becomes a queen.",
+  "behält den Vorteil": "keeps the advantage",
+  "hält das Gleichgewicht": "keeps the balance",
+  "leistet mehr Widerstand": "puts up more resistance",
+  "Nach {0} ist {1} nicht mehr ausreichend geschützt.": "After {0}, {1} is no longer sufficiently protected.",
+  "{0} lässt eine Zugfolge zu, die {1} Material kostet.": "{0} allows a sequence that costs {1} material.",
+  "{0} gibt {1} eine starke Zugfolge.": "{0} gives {1} a strong sequence.",
+  "deine Stellung wird": "your position gets",
+  "die Stellung des Gegners wird": "your opponent’s position gets",
+  "Es geht nicht sofort Material verloren, aber {0} deutlich schlechter.":
+    "No material is lost right away, but {0} clearly worse.",
+  "{0} führt in {1} Zügen zum Matt.": "{0} leads to mate in {1} moves.",
+  "Damit ist auch das Schach abgewehrt.": "That also deals with the check.",
+  "{0} schlägt die Figur, die Schach gibt.": "{0} takes the piece giving check.",
+  "{0} bringt {1} aus dem Schach.": "{0} brings {1} out of check.",
+  "Das ist hier der einzige gute Zug.": "That is the only good move here.",
+  "{0} ist hier der einzige gute Zug.": "{0} is the only good move here.",
+  " und ": " and ",
+  "die Diagonale": "the diagonal",
+  "die ": "the ",
+  "die Dame": "the queen",
+  "die Qualität (Turm gegen {0})": "the exchange (rook for {0})",
+  "Unterm Strich verlierst du {0}.": "Overall, you lose {0}.",
+  "Unterm Strich verliert der Gegner {0}.": "Overall, your opponent loses {0}.",
+  " und bekommst dafür nur {0}": " and only get {0} for it",
+  "Unterm Strich verlierst du {0}{1}.": "Overall, you lose {0}{1}.",
+  " und bekommt dafür nur {0}": " and only gets {0} for it",
+  "Unterm Strich verliert der Gegner {0}{1}.": "Overall, your opponent loses {0}{1}.",
+  "Der Gegner bekommt eine neue Dame.": "Your opponent gets a new queen.",
+  "Du bekommst eine neue Dame.": "You get a new queen.",
+  "Unterm Strich gewinnst du {0}.": "Overall, you win {0}.",
+  "Unterm Strich gewinnt der Gegner {0}.": "Overall, your opponent wins {0}.",
+  " für {0}": " for {0}",
+  "Unterm Strich gewinnst du {0}{1}.": "Overall, you win {0}{1}.",
+  "Unterm Strich gewinnt der Gegner {0}{1}.": "Overall, your opponent wins {0}{1}.",
+  "von {0}": "by {0}",
+  "{0} {1} nicht gedeckt.": "{0} {1} undefended.",
+  ", weil {0} das Feld {1}": ", because {0} {1} the square",
+  "Nur {0} {1} {2}, und der {3} nicht zurückschlagen{4}.": "Only {0} {1} {2}, and it {3} take back{4}.",
+  "Die Deckung {0} nicht: {1} {2} gefesselt und {3} nicht zurückschlagen.":
+    "The defense {0}: {1} {2} pinned and {3} take back.",
+  "Dass {0} gedeckt {1}, {2} nicht: {3} ist mehr wert als {4}.":
+    "That {0} {1} defended {2}: {3} is worth more than {4}.",
+  "{0} {1} {2} angegriffen, aber nur {3} gedeckt.": "{0} {1} attacked {2} but defended only {3}.",
+  "hätte mehr gekostet, als es bringt": "would have cost more than it gains",
+  "kostet mehr, als es bringt": "costs more than it gains",
+  "Zurückschlagen {0}.": "Taking back {0}.",
+  "{0} war nicht gedeckt, und {1} konnte {2} schlagen.": "{0} was undefended, and {1} could take {2}.",
+  "{0} konnte {1} schlagen. {2}": "{0} could take {1}. {2}",
+  "Suche vor jedem Zug nach Schachgeboten und nach Feldern, von denen eine Figur zwei Ziele zugleich trifft.":
+    "Before every move, look for checks and for squares from which a piece hits two targets at once.",
+  "Geh vor jedem Zug alle Schlagzüge durch: Welche gegnerische Figur ist gar nicht oder zu wenig gedeckt?":
+    "Before every move, go through all captures: which enemy piece is undefended or not defended enough?",
+  "Prüfe vor jedem Zug erst Schachs, dann Schlagzüge, dann Drohungen, auch wenn sie zuerst seltsam aussehen.":
+    "Before every move, check checks first, then captures, then threats, even if they look strange at first.",
+  "Hat der gegnerische König wenige Felder, dann schau dir zuerst jedes Schachgebot an.":
+    "If the enemy king has few squares, look at every check first.",
+  "Schau vor dem Ziehen auf das Zielfeld: Wer greift es an, und wer deckt es?":
+    "Before you move, look at the target square: who attacks it, and who defends it?",
+  "Frag dich nach jedem Zug des Gegners: Was greift er jetzt an?":
+    "After every move by your opponent, ask yourself: what is being attacked now?",
+  "Bevor du eine Figur bewegst: Was hat sie bisher gedeckt, und welche Linie macht sie auf?":
+    "Before you move a piece: what has it been defending, and which line does it open?",
+  "Stehen zwei deiner Figuren ungedeckt oder auf einer Linie, dann prüfe, ob ein Zug des Gegners beide trifft.":
+    "If two of your pieces are undefended or on one line, check whether a single enemy move hits both.",
+  "Spiel in Gedanken deinen Zug und sieh dir dann alle Schachs und Schlagzüge des Gegners an.":
+    "Play your move in your head, then look at all of your opponent’s checks and captures.",
+  "Prüfe vor jedem Zug, welche Schachs der Gegner danach hat und ob dein König ein Fluchtfeld behält.":
+    "Before every move, check which checks your opponent will have and whether your king keeps an escape square.",
+  "Stehst du klar auf Gewinn, dann prüfe vor jedem Zug, ob der Gegner danach noch ziehen kann. Ein Schachgebot führt nie zu Patt.":
+    "If you are clearly winning, check before every move whether your opponent can still move afterwards. A check never leads to stalemate.",
+  "Bring erst Springer und Läufer ins Spiel, rochiere, und greif danach an.":
+    "First develop your knights and bishops, castle, and only then attack.",
+  "Im Endspiel zählen vor allem ein aktiver König und Freibauern.":
+    "In the endgame, an active king and passed pawns matter most.",
+  "Gibt es keine Taktik, dann verbessere die Figur, die am schlechtesten steht.":
+    "If there are no tactics, improve your worst-placed piece.",
+  "Eine gefesselte Figur deckt nichts mehr. Achte darauf, was hinter deinen Figuren steht.":
+    "A pinned piece no longer defends anything. Watch what stands behind your pieces.",
+  "Stehen König oder Dame mit einer anderen Figur auf einer Linie, ist ein Spieß möglich.":
+    "If the king or queen is on one line with another piece, a skewer is possible.",
+  "Achte auf Linien, die durch einen einzigen Zug aufgehen. Dahinter steht oft ein Läufer, ein Turm oder die Dame.":
+    "Watch for lines that a single move can open. Behind them there is often a bishop, a rook or the queen.",
+  "Zieh eine Figur nur dorthin, wo sie auch wieder wegkommt.":
+    "Only move a piece to where it can also get away again.",
+  "Frag dich, was die Figur deckt, die gleich geschlagen werden kann.":
+    "Ask yourself what the piece that is about to be captured is defending.",
+  "Prüfe nach jedem Zug des Gegners, ob er mit dem nächsten Zug matt setzen könnte.":
+    "After every move by your opponent, check whether the next one could be mate.",
+  "Ein Springer trifft von einem Feld aus nur Figuren auf Feldern derselben Farbe. Achte darauf, wenn König, Dame und Türme so stehen.":
+    "From any square, a knight only hits pieces on squares of the same color. Watch out when king, queen and rooks stand like that.",
+  du: "you",
+  stellst: "hang",
+  stellt: "hangs",
+  kurze: "short",
+  lange: "long",
+  besetzt: "occupies",
+  dich: "you",
+  zweiten: "second",
+  dritten: "third",
+  vierten: "fourth",
+  wiederholten: "umpteenth",
+  dir: "you",
+  einmal: "once",
+  zweimal: "twice",
+  dreimal: "three times",
+  "-mal": " times",
+  war: "was",
+  ist: "is",
+  deckte: "defended",
+  deckt: "defends",
+  durfte: "couldn’t",
+  darf: "can’t",
+  bewachte: "was guarding",
+  bewacht: "guards",
+  half: "didn’t help",
+  hilft: "doesn’t help",
+  konnte: "couldn’t",
+  kann: "can’t",
+  wird: "is",
+  Bauer: "pawn",
+  Springer: "knight",
+  Läufer: "bishop",
+  Turm: "rook",
+  Dame: "queen",
+  König: "king",
+  "der Bauer": "the pawn",
+  "der Turm": "the rook",
+  "der König": "the king",
+  "den Bauern": "the pawn",
+  "den Springer": "the knight",
+  "den Läufer": "the bishop",
+  "den Turm": "the rook",
+  "den König": "the king",
+  "Bauern##Mehrzahl": "pawns",
+  "Springer##Mehrzahl": "knights",
+  "Läufer##Mehrzahl": "bishops",
+  "Türme##Mehrzahl": "rooks",
+  "Damen##Mehrzahl": "queens",
+  kein: "no",
+  ein: "one",
+  zwei: "two",
+  drei: "three",
+  vier: "four",
+  fünf: "five",
+  sechs: "six",
+  offene: "open",
+  halboffene: "half-open",
+  "7.": "7th",
+  "2.": "2nd",
+};

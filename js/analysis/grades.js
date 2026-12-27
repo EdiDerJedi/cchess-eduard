@@ -3,21 +3,22 @@
 // Bewertung einzelner Züge (brillant bis Patzer), Genauigkeit und geschätzte Spielstärke.
 // Das sind eigene Schätzungen, sie weichen von chess.com ab.
 
+import { t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 import { PIECE_VALUE, winPercent } from "./notation.js";
 
 /** Name, Zeichen und Farbe jeder Bewertung. */
 export const GRADES = {
-  brilliant: { label: "Brillant", sym: "!!" },
-  great: { label: "Großartig", sym: "!" },
-  best: { label: "Bester Zug", sym: "★" },
-  excellent: { label: "Ausgezeichnet", sym: "👍" },
-  good: { label: "Gut", sym: "✓" },
-  book: { label: "Theorie", sym: "📖" },
-  inaccuracy: { label: "Ungenauigkeit", sym: "?!" },
-  mistake: { label: "Fehler", sym: "?" },
-  miss: { label: "Verpasste Chance", sym: "✗" },
-  blunder: { label: "Patzer", sym: "??" },
+  brilliant: { label: t("Brillant"), sym: "!!" },
+  great: { label: t("Großartig"), sym: "!" },
+  best: { label: t("Bester Zug"), sym: "★" },
+  excellent: { label: t("Ausgezeichnet"), sym: "👍" },
+  good: { label: t("Gut"), sym: "✓" },
+  book: { label: t("Theorie"), sym: "📖" },
+  inaccuracy: { label: t("Ungenauigkeit"), sym: "?!" },
+  mistake: { label: t("Fehler##Einzahl"), sym: "?" },
+  miss: { label: t("Verpasste Chance"), sym: "✗" },
+  blunder: { label: t("Patzer"), sym: "??" },
 };
 
 export const GRADE_KEYS = Object.keys(GRADES);

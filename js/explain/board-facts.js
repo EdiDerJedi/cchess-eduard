@@ -4,6 +4,7 @@
 // Erkennt hängende Figuren, Gabeln, Fesselungen, Spieße, Abzüge und Mattdrohungen.
 // Einige Helfer nutzen interne Methoden von chess.js (Unterstrich am Anfang), weil sie deutlich schneller sind.
 
+import { t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 import { forkTargets, parseUci, PIECE_VALUE } from "../analysis/notation.js";
 
@@ -225,12 +226,12 @@ function findPinOrSkewer(chess, square) {
 /** „e-Linie“, „4. Reihe“, „Diagonale“ oder null. */
 export function lineName(from, to) {
   if (fileOf(from) === fileOf(to)) {
-    return `${from[0]}-Linie`;
+    return t`${from[0]}-Linie`;
   }
   return rankOf(from) === rankOf(to)
-    ? `${from[1]}. Reihe`
+    ? t`${from[1]}. Reihe`
     : Math.abs(fileOf(from) - fileOf(to)) === Math.abs(rankOf(from) - rankOf(to))
-      ? "Diagonale"
+      ? t("Diagonale")
       : null;
 }
 

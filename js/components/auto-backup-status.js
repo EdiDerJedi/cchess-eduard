@@ -3,6 +3,7 @@
 // Zeile in den Einstellungen: wann zuletzt automatisch gesichert wurde und wo die Dateien liegen.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { fmtClock } from "../core/util.js";
 import { autoBackup, canAutoBackup, loadBackupStatus } from "../store/auto-backup.js";
 import { on } from "../store/state.js";
@@ -13,7 +14,11 @@ export function autoBackupStatus() {
 
   if (!canAutoBackup) {
     box.append(
-      line("Auf dieser Webseite wird nichts automatisch gesichert. Speichere deshalb ab und zu selbst eine Sicherung."),
+      line(
+        t(
+          "Auf dieser Webseite wird nichts automatisch gesichert. Speichere deshalb ab und zu selbst eine Sicherung.",
+        ),
+      ),
     );
     return box;
   }
@@ -24,11 +29,15 @@ export function autoBackupStatus() {
 
     box.replaceChildren(
       ...[
-        error && line(`Die automatische Sicherung klappt gerade nicht. ${error}`, true),
-        savedAt && line(`Zuletzt automatisch gesichert: ${isToday ? "heute, " : ""}${fmtClock(savedAt)}`),
-        !savedAt && !error && line(checked ? "Noch keine automatische Sicherung." : "Automatische Sicherung: prüfe …"),
+        error && line(t`Die automatische Sicherung klappt gerade nicht. ${t(error)}`, true),
+        savedAt && line(t`Zuletzt automatisch gesichert: ${isToday ? t("heute, ") : ""}${fmtClock(savedAt)}`),
+        !savedAt &&
+          !error &&
+          line(checked ? t("Noch keine automatische Sicherung.") : t("Automatische Sicherung: prüfe …")),
         folder &&
-          line(`Die App sichert einmal am Tag von selbst und behält 7 Sicherungen. Sie liegen im Ordner ${folder}`),
+          line(
+            t`Die App sichert einmal am Tag von selbst und behält 7 Sicherungen. Sie liegen im Ordner ${folder}`,
+          ),
       ].filter(Boolean),
     );
   };

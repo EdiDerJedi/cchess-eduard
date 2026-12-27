@@ -4,6 +4,7 @@
 // Ein Partie-Objekt hat u. a.: id, url, pgn, color ("w"/"b" = eigene Farbe), result ("win"/"draw"/"loss"),
 // opp (Gegner), myRating, oppRating, tc (Zeitklasse), opening, family (Eröffnungsfamilie), end (Sekunden).
 
+import { t } from "../core/i18n.js";
 import { monthOf, rememberCopy } from "./feed-timing.js";
 
 const API_URL = "https://api.chess.com/pub/player/";
@@ -37,12 +38,12 @@ async function fetchText(url) {
       throw notFoundError();
     }
     if (!response.ok) {
-      throw new Error(`chess.com antwortet mit Fehler ${response.status}.`);
+      throw new Error(t`chess.com antwortet mit Fehler ${response.status}.`);
     }
     const body = await response.text();
 
     if (body.startsWith("Blocked")) {
-      throw new Error("chess.com lässt gerade keine weiteren Abrufe zu.");
+      throw new Error(t("chess.com lässt gerade keine weiteren Abrufe zu."));
     }
     const expires = parseHeaderDate(response.headers.get("expires"));
 
@@ -57,9 +58,9 @@ async function fetchText(url) {
     };
   } catch (error) {
     throw error.name === "AbortError"
-      ? new Error("chess.com hat nicht geantwortet.")
+      ? new Error(t("chess.com hat nicht geantwortet."))
       : error.name === "TypeError"
-        ? new Error("chess.com ist nicht erreichbar.")
+        ? new Error(t("chess.com ist nicht erreichbar."))
         : error;
   } finally {
     clearTimeout(timer);
@@ -195,19 +196,19 @@ export function gameFromPgn(pgn, username) {
 
   if (!white || !black) {
     throw new Error(
-      "Das ist weder ein Spielername noch ein PGN. Das PGN findest du bei chess.com unter „Teilen“.",
+      t("Das ist weder ein Spielername noch ein PGN. Das PGN findest du bei chess.com unter „Teilen“."),
     );
   }
 
   const color = white.toLowerCase() === name ? "w" : black.toLowerCase() === name ? "b" : null;
 
   if (!color) {
-    throw new Error(`In dieser Partie spielt „${username}“ nicht mit (${white} gegen ${black}).`);
+    throw new Error(t`In dieser Partie spielt „${username}“ nicht mit (${white} gegen ${black}).`);
   }
   const resultTag = header("Result");
 
   if (!["1-0", "0-1", "1/2-1/2"].includes(resultTag)) {
-    throw new Error("Die Partie ist noch nicht beendet.");
+    throw new Error(t("Die Partie ist noch nicht beendet."));
   }
   const result = resultTag === "1/2-1/2" ? "draw" : (resultTag === "1-0") == (color === "w") ? "win" : "loss";
   const termination = header("Termination").toLowerCase();

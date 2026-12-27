@@ -5,7 +5,9 @@
 // demos: Beispiele zum Lernen, steps = [Zug, Erklärung].  starts: Stellungen zum Üben, [FEN, Züge bis Matt, anderes Ziel].
 // runde: Stellungen pro Übungsrunde.  zufall: danach kommen zufällige Stellungen dieser Art.
 
-export const LESSON_GROUPS = [
+import { translated } from "../core/i18n.js";
+
+export const LESSON_GROUPS = translated([
   {
     id: "matt",
     name: "Mattsetzen",
@@ -26,9 +28,9 @@ export const LESSON_GROUPS = [
     name: "Vorteil verwerten",
     text: "Du hast mehr Material. So machst du daraus einen Sieg.",
   },
-];
+]);
 
-export const LESSONS = [
+export const LESSONS = translated([
   {
     id: "treppe",
     group: "matt",
@@ -827,4 +829,4 @@ export const LESSONS = [
     ],
     starts: [["8/8/8/4k3/7P/4KB2/8/8 b - - 0 1"], ["8/8/3k4/8/P3K3/4B3/8/8 b - - 0 1"]],
   },
-];
+]);

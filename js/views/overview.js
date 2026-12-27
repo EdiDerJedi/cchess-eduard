@@ -3,6 +3,7 @@
 // Seite „Übersicht“: Winrate, Wertungsverlauf, Eröffnungen, letzte Partien.
 
 import { el } from "../core/dom.js";
+import { LOCALE, t } from "../core/i18n.js";
 import { fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
 import { store } from "../store/state.js";
 import { isAnalyzed } from "../store/analysis-queue.js";
@@ -27,9 +28,9 @@ export function stage(page) {
     ? {
         puzzle,
         solution: true,
-        text: "Dein letzter großer Fehler. Rot ist dein Zug, grün der bessere.",
+        text: t("Dein letzter großer Fehler. Rot ist dein Zug, grün der bessere."),
         href: `#/partie/${encodeURIComponent(puzzle.gameId)}?ply=${puzzle.ply}`,
-        label: "Partie ansehen",
+        label: t("Partie ansehen"),
         cards: [...page.querySelectorAll(":scope > .card, .cols > .card")],
       }
     : null;
@@ -45,7 +46,7 @@ export function render(page, rerender) {
         el(
           "h2",
           null,
-          store.sync.state === "loading" ? "Deine Partien werden geladen …" : "Noch keine Partien",
+          store.sync.state === "loading" ? t("Deine Partien werden geladen …") : t("Noch keine Partien"),
         ),
         el(
           "p",
@@ -53,8 +54,10 @@ export function render(page, rerender) {
           store.sync.state === "error"
             ? store.sync.msg
             : store.settings.username
-              ? "Das dauert beim ersten Mal einen Moment."
-              : "Trag in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein, dann erscheinen hier deine Zahlen.",
+              ? t("Das dauert beim ersten Mal einen Moment.")
+              : t(
+                  "Trag in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein, dann erscheinen hier deine Zahlen.",
+                ),
         ),
       ),
     );
@@ -70,11 +73,11 @@ export function render(page, rerender) {
       el(
         "div",
         null,
-        el("h1", null, store.settings.username || "Deine Zahlen"),
+        el("h1", null, store.settings.username || t("Deine Zahlen")),
         el(
           "div",
           { class: "muted" },
-          store.games.length === 1 ? "1 Partie" : `${store.games.length.toLocaleString("de-DE")} Partien`,
+          store.games.length === 1 ? t("1 Partie") : t`${store.games.length.toLocaleString(LOCALE)} Partien`,
         ),
       ),
       timeClassChips(view.tc, (selected) => {
@@ -125,7 +128,7 @@ export function render(page, rerender) {
                 { class: change >= 0 ? "up" : "down" },
                 (change >= 0 ? "▲ " : "▼ ") + Math.abs(change),
               ),
-              ` in 30 Tagen · Bestwert ${best}`,
+              t` in 30 Tagen · Bestwert ${best}`,
             ),
           );
         }),
@@ -134,7 +137,7 @@ export function render(page, rerender) {
 
   // Winrate je Zeitraum
   page.append(
-    el("h2", null, "Winrate"),
+    el("h2", null, t("Winrate")),
     el(
       "div",
       { class: "wr-grid" },
@@ -153,7 +156,7 @@ export function render(page, rerender) {
           el(
             "div",
             { class: "small muted" },
-            totals.n ? `${totals.win} S · ${totals.draw} R · ${totals.loss} N` : "keine Partien",
+            totals.n ? t`${totals.win} S · ${totals.draw} R · ${totals.loss} N` : t("keine Partien"),
           ),
         ),
       ),
@@ -174,7 +177,7 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "rc-head" },
-      el("h3", null, "Rating-Verlauf"),
+      el("h3", null, t("Rating-Verlauf")),
       el(
         "div",
         { class: "row" },
@@ -201,9 +204,9 @@ export function render(page, rerender) {
           "div",
           { class: "chips" },
           [
-            [7, "7 Tage"],
-            [30, "30 Tage"],
-            [0, "Alles"],
+            [7, t("7 Tage")],
+            [30, t("30 Tage")],
+            [0, t("Alles")],
           ].map(([rdays, label]) =>
             el(
               "button",
@@ -230,10 +233,10 @@ export function render(page, rerender) {
             return el(
               "span",
               { class: ratingChange >= 0 ? "up" : "down" },
-              `${ratingChange >= 0 ? "▲" : "▼"} ${Math.abs(ratingChange)} ${view.rdays ? "in " + view.rdays + " Tagen" : "seit Beginn"}`,
+              `${ratingChange >= 0 ? "▲" : "▼"} ${Math.abs(ratingChange)} ${view.rdays ? t("in ") + view.rdays + t(" Tagen") : t("seit Beginn")}`,
             );
           })(),
-          el("span", { class: "muted" }, `Bestwert ${Math.max(...points.map((point) => point.y))}`),
+          el("span", { class: "muted" }, t`Bestwert ${Math.max(...points.map((point) => point.y))}`),
         )
       : null,
     ratingChart(points, TIME_CLASS_COLORS[timeClass] || "var(--good)"),
@@ -254,11 +257,11 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "card grow1" },
-        el("h3", null, "Auf einen Blick"),
+        el("h3", null, t("Auf einen Blick")),
         el(
           "div",
           { class: "kv" },
-          el("span", null, "Aktuelle Serie"),
+          el("span", null, t("Aktuelle Serie")),
           el(
             "b",
             { class: streak?.result === "win" ? "up" : streak?.result === "loss" ? "down" : "" },
@@ -268,18 +271,18 @@ export function render(page, rerender) {
         el(
           "div",
           { class: "kv" },
-          el("span", null, "Mit Weiß"),
+          el("span", null, t("Mit Weiß")),
           el("b", null, fmtPercent(asWhite.winrate)),
           wdlBar(asWhite),
         ),
         el(
           "div",
           { class: "kv" },
-          el("span", null, "Mit Schwarz"),
+          el("span", null, t("Mit Schwarz")),
           el("b", null, fmtPercent(asBlack.winrate)),
           wdlBar(asBlack),
         ),
-        el("h4", null, "So verlierst du"),
+        el("h4", null, t("So verlierst du")),
         lossReasons
           .slice(0, 4)
           .map((lossReason) =>
@@ -291,7 +294,7 @@ export function render(page, rerender) {
               el("b", null, fmtPercent(lossReason.share)),
             ),
           ),
-        el("h4", null, "So gewinnst du"),
+        el("h4", null, t("So gewinnst du")),
         winReasons
           .slice(0, 4)
           .map((winReason) =>
@@ -320,7 +323,7 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "card" },
-      el("h3", null, "Deine Eröffnungen"),
+      el("h3", null, t("Deine Eröffnungen")),
       el(
         "table",
         { class: "tbl" },
@@ -330,11 +333,11 @@ export function render(page, rerender) {
           el(
             "tr",
             null,
-            el("th", null, "Eröffnung"),
-            el("th", null, "Farbe"),
-            el("th", { class: "r" }, "Partien"),
-            el("th", null, "Winrate"),
-            el("th", { class: "r" }, "Fehler pro Partie"),
+            el("th", null, t("Eröffnung")),
+            el("th", null, t("Farbe")),
+            el("th", { class: "r" }, t("Partien")),
+            el("th", null, t("Winrate")),
+            el("th", { class: "r" }, t("Fehler pro Partie")),
           ),
         ),
         el(
@@ -353,12 +356,12 @@ export function render(page, rerender) {
                   rerender();
                 },
               },
-              el("td", null, el("span", { class: "caret" }, isOpen ? "▾" : "▸"), game.family),
+              el("td", null, el("span", { class: "caret" }, isOpen ? "▾" : "▸"), t(game.family)),
               el(
                 "td",
                 null,
                 el("span", { class: "colorpip " + game.color }),
-                game.color === "w" ? "Weiß" : "Schwarz",
+                game.color === "w" ? t("Weiß") : t("Schwarz"),
               ),
               el("td", { class: "r" }, game.n),
               el(
@@ -419,7 +422,7 @@ export function render(page, rerender) {
                 rerender();
               },
             },
-            view.allOpenings ? "Weniger zeigen" : `Alle ${openings.length} zeigen`,
+            view.allOpenings ? t("Weniger zeigen") : t`Alle ${openings.length} zeigen`,
           )
         : null,
     ),
@@ -430,9 +433,9 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "card" },
-      el("h3", null, "Letzte Partien"),
+      el("h3", null, t("Letzte Partien")),
       gameTable(games.slice(0, 6)),
-      el("a", { class: "link", href: "#/partien" }, "Alle Partien ansehen"),
+      el("a", { class: "link", href: "#/partien" }, t("Alle Partien ansehen")),
     ),
   );
 }

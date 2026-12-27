@@ -2,6 +2,7 @@
 //
 // Texte zu brillanten Zügen: Was wurde geopfert und warum funktioniert es?
 
+import { t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 import {
   figurine,
@@ -66,16 +67,16 @@ export function brilliantText(
 ) {
   const color = move.color;
   const sentences = [];
-  const subject = isMe ? "du" : "dein Gegner";
+  const subject = isMe ? t("du") : t("dein Gegner");
 
   sentences.push(
     sacrifice.sq === move.to
-      ? `Mit ${figurine(move.san)} ${isMe ? "stellst" : "stellt"} ${subject} ${PIECE_ACC[sacrifice.type]} auf ${sacrifice.sq} scheinbar ein.`
-      : `Mit ${figurine(move.san)} lässt ${subject} ${PIECE_ACC[sacrifice.type]} auf ${sacrifice.sq} hängen.`,
+      ? t`Mit ${figurine(move.san)} ${isMe ? t("stellst") : t("stellt")} ${subject} ${t(PIECE_ACC[sacrifice.type])} auf ${sacrifice.sq} scheinbar ein.`
+      : t`Mit ${figurine(move.san)} lässt ${subject} ${t(PIECE_ACC[sacrifice.type])} auf ${sacrifice.sq} hängen.`,
   );
 
   const san = figurine(firstMoveText(move.after, sacrifice.cap));
-  const ifTaken = isMe ? `Nimmt der Gegner mit ${san}` : `Nimmst du mit ${san}`;
+  const ifTaken = isMe ? t`Nimmt der Gegner mit ${san}` : t`Nimmst du mit ${san}`;
 
   if (sacrifice.line != null) {
     const fen = afterAccepting(move, sacrifice).fen();
@@ -87,36 +88,36 @@ export function brilliantText(
     if (lineMoves.length) {
       if (isMating) {
         sentences.push(
-          `${ifTaken}, ${isMe ? "setzt du" : "setzt er"} in ${Math.abs(sacrifice.evc.m)} ${Math.abs(sacrifice.evc.m) === 1 ? "Zug" : "Zügen"} matt: ${lineAsText}.`,
+          t`${ifTaken}, ${isMe ? t("setzt du") : t("setzt er")} in ${Math.abs(sacrifice.evc.m)} ${Math.abs(sacrifice.evc.m) === 1 ? t("Zug") : t("Zügen")} matt: ${lineAsText}.`,
         );
       } else if (gain >= PIECE_VALUE[sacrifice.type]) {
         sentences.push(
-          `${ifTaken}, ${isMe ? "holst du dir" : "holt er sich"} mit ${lineAsText} mehr Material zurück, als ${isMe ? "du gegeben hast" : "er gegeben hat"}.`,
+          t`${ifTaken}, ${isMe ? t("holst du dir") : t("holt er sich")} mit ${lineAsText} mehr Material zurück, als ${isMe ? t("du gegeben hast") : t("er gegeben hat")}.`,
         );
       } else if (winPercent(sacrifice.evc, color) >= 50) {
         sentences.push(
-          `${ifTaken}, folgt ${lineAsText}. ${isMe ? "Dein" : "Sein"} Spiel ist dann mehr wert als ${PIECE_NOM[sacrifice.type]}${isMe ? ` (Bewertung ${evalFor(sacrifice.evc, color)})` : ""}.`,
+          t`${ifTaken}, folgt ${lineAsText}. ${isMe ? t("Dein") : t("Sein")} Spiel ist dann mehr wert als ${t(PIECE_NOM[sacrifice.type])}${isMe ? t` (Bewertung ${evalFor(sacrifice.evc, color)})` : ""}.`,
         );
       } else {
-        sentences.push(`${ifTaken}, geht es mit ${lineAsText} weiter.`);
+        sentences.push(t`${ifTaken}, geht es mit ${lineAsText} weiter.`);
       }
     } else {
-      sentences.push(`${ifTaken}, ist die Partie sofort vorbei.`);
+      sentences.push(t`${ifTaken}, ist die Partie sofort vorbei.`);
     }
   } else {
-    sentences.push("Das Opfer ist aber vergiftet.");
+    sentences.push(t("Das Opfer ist aber vergiftet."));
   }
 
   if (reply && reply.slice(0, 4) !== sacrifice.cap.slice(0, 4)) {
     sentences.push(
-      `Stockfish würde das Opfer gar nicht annehmen und lieber ${figurine(firstMoveText(move.after, reply))} spielen.`,
+      t`Stockfish würde das Opfer gar nicht annehmen und lieber ${figurine(firstMoveText(move.after, reply))} spielen.`,
     );
   }
 
   sentences.push(
     isMe && evalAfter
-      ? `Es war der beste Zug in der Stellung, Bewertung danach ${evalFor(evalAfter, color)}.`
-      : "Es war der beste Zug in der Stellung.",
+      ? t`Es war der beste Zug in der Stellung, Bewertung danach ${evalFor(evalAfter, color)}.`
+      : t("Es war der beste Zug in der Stellung."),
   );
 
   return sentences.join(" ");

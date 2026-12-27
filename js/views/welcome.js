@@ -4,6 +4,7 @@
 // Nach dem Namen geht es mit js/views/first-look.js weiter.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { loadMonths } from "../chesscom/api.js";
 import { store } from "../store/state.js";
 import { addSample, saveSettings } from "../store/games.js";
@@ -29,13 +30,13 @@ export function render(page, rerender) {
   const nameField = el("input", {
     type: "text",
     id: "welcome-name",
-    placeholder: "Dein chess.com-Name",
+    placeholder: t("Dein chess.com-Name"),
     autocomplete: "off",
     autocapitalize: "off",
     spellcheck: false,
   });
 
-  const goButton = el("button", { class: "btn", type: "submit" }, "Los geht’s");
+  const goButton = el("button", { class: "btn", type: "submit" }, t("Los geht’s"));
   const message = el("p", { class: "msg bad", role: "alert", hidden: true });
 
   const showError = (text) => {
@@ -52,12 +53,12 @@ export function render(page, rerender) {
       return;
     }
     if (!username) {
-      showError("Tipp zuerst deinen Namen ein. Oder sieh dich unten ohne Namen um.");
+      showError(t("Tipp zuerst deinen Namen ein. Oder sieh dich unten ohne Namen um."));
       return nameField.focus();
     }
 
     isBusy = goButton.disabled = true;
-    goButton.textContent = "Suche dich …";
+    goButton.textContent = t("Suche dich …");
     showError("");
 
     try {
@@ -67,11 +68,11 @@ export function render(page, rerender) {
     } catch (error) {
       showError(
         error.notFound
-          ? `„${username}“ gibt es auf chess.com nicht. Stimmt die Schreibweise?`
-          : `${error.message} Versuch es gleich noch einmal.`,
+          ? t`„${username}“ gibt es auf chess.com nicht. Stimmt die Schreibweise?`
+          : t`${error.message} Versuch es gleich noch einmal.`,
       );
       isBusy = goButton.disabled = false;
-      goButton.textContent = "Los geht’s";
+      goButton.textContent = t("Los geht’s");
       nameField.focus();
     }
   }
@@ -92,17 +93,17 @@ export function render(page, rerender) {
       "div",
       { class: "welcome" },
       restoreOffer(() => open("#/uebersicht")),
-      el("h1", null, "Hallo! Wie heißt du auf chess.com?"),
-      el("p", { class: "welcome-lead" }, "Ich suche deine Fehler heraus und mache Übungen daraus."),
+      el("h1", null, t("Hallo! Wie heißt du auf chess.com?")),
+      el("p", { class: "welcome-lead" }, t("Ich suche deine Fehler heraus und mache Übungen daraus.")),
       el(
         "form",
         { class: "row welcome-form", onsubmit: submit },
-        el("label", { class: "sr-only", for: "welcome-name" }, "Dein chess.com-Name"),
+        el("label", { class: "sr-only", for: "welcome-name" }, t("Dein chess.com-Name")),
         nameField,
         goButton,
       ),
       message,
-      el("p", { class: "muted small" }, "Ohne Passwort. Deine Daten bleiben auf diesem Gerät."),
+      el("p", { class: "muted small" }, t("Ohne Passwort. Deine Daten bleiben auf diesem Gerät.")),
       el(
         "div",
         { class: "welcome-alt" },
@@ -115,10 +116,10 @@ export function render(page, rerender) {
               open("#/partie/" + encodeURIComponent((await addSample()).id));
             },
           },
-          "Erst eine Beispielpartie ansehen",
+          t("Erst eine Beispielpartie ansehen"),
         ),
         backupButton(
-          "Sicherung einlesen",
+          t("Sicherung einlesen"),
           (error) => (error ? showError(error) : open("#/uebersicht")),
           "link",
         ),

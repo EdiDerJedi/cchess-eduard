@@ -2,6 +2,7 @@
 //
 // Setzt die Erklärung zu einem Fehler zusammen: Problem, Drohung, Chance, besserer Zug und Merksatz.
 
+import { t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 import { capitalize } from "../core/util.js";
 import { figurine, forkTargets, lineText, parseUci, PIECE_VALUE, winPercent } from "../analysis/notation.js";
@@ -76,8 +77,8 @@ function findKeyMove(fen, ucis, names, from = 2) {
 /** Leitet den entscheidenden Zug einer Zugfolge ein. */
 const keyMoveSentence = (keyMove, moveText, isSequel) =>
   isSequel
-    ? `${keyMove.j === 2 ? "Danach kommt" : "Etwas später kommt"} der entscheidende Zug: ${keyMove.t}`
-    : `${moveText} bereitet den entscheidenden Zug vor: ${keyMove.t}`;
+    ? t`${keyMove.j === 2 ? t("Danach kommt") : t("Etwas später kommt")} der entscheidende Zug: ${keyMove.t}`
+    : t`${moveText} bereitet den entscheidenden Zug vor: ${keyMove.t}`;
 
 /** Vollständige Erklärung eines Fehlers. */
 function explainMistake({
@@ -128,8 +129,8 @@ function explainMistake({
     motif: null,
     titles: {
       threat: isMissed
-        ? forUser("So rettet sich der Gegner", "So rettest du dich")
-        : forUser("Stärkste Antwort", "Deine beste Antwort"),
+        ? forUser(t("So rettet sich der Gegner"), t("So rettest du dich"))
+        : forUser(t("Stärkste Antwort"), t("Deine beste Antwort")),
     },
     chance: [winPercent(evalBefore, userColor), winPercent(evalAfter, userColor)],
     threatLine: null,
@@ -205,25 +206,25 @@ function explainMistake({
 
   if (category === "stalemate") {
     output.problem.push(
-      `Nach ${san} hat ${forUser("der Gegner", "deine Seite")} keinen erlaubten Zug mehr, steht aber nicht im Schach. Das ist Patt, und Patt ist remis.`,
+      t`Nach ${san} hat ${forUser(t("der Gegner"), t("deine Seite"))} keinen erlaubten Zug mehr, steht aber nicht im Schach. Das ist Patt, und Patt ist remis.`,
     );
   } else if (isMissed) {
     if (category === "captureMissed" && bestFacts?.capture) {
       const piece = { type: bestFacts.capture.type, color: opponent, sq: bestFacts.capture.sq };
       output.problem.push(
         bestFacts.capture.back
-          ? `${capitalize(names.p(piece.type, opponent))} auf ${piece.sq} hat gerade geschlagen. ${forUser("Du hättest", "Der Gegner hätte")} zurückschlagen müssen.`
+          ? t`${capitalize(names.p(piece.type, opponent))} auf ${piece.sq} hat gerade geschlagen. ${forUser(t("Du hättest"), t("Der Gegner hätte"))} zurückschlagen müssen.`
           : captureSentence(chess, piece.sq, names, bestUci) ||
-              `${capitalize(names.at(piece))} war zu holen.`,
+              t`${capitalize(names.at(piece))} war zu holen.`,
       );
     } else {
       if (category === "mateMissed") {
         output.problem.push(
-          `${forUser("Du hattest", "Der Gegner hatte")} ${mateForMe === 1 ? "Matt in einem Zug" : `ein Matt in ${mateForMe} Zügen`} auf dem Brett. ${san} lässt den König entkommen.`,
+          t`${forUser(t("Du hattest"), t("Der Gegner hatte"))} ${mateForMe === 1 ? t("Matt in einem Zug") : t`ein Matt in ${mateForMe} Zügen`} auf dem Brett. ${san} lässt den König entkommen.`,
         );
       } else {
         output.problem.push(
-          `${forUser("Du hattest", "Der Gegner hatte")} ${bestResult.net >= 1 ? "eine Chance auf Material" : "eine starke Fortsetzung"}, und ${san} lässt sie aus.`,
+          t`${forUser(t("Du hattest"), t("Der Gegner hatte"))} ${bestResult.net >= 1 ? t("eine Chance auf Material") : t("eine starke Fortsetzung")}, und ${san} lässt sie aus.`,
         );
       }
     }
@@ -294,8 +295,8 @@ function explainMistake({
   if (tableBefore && tableAfter && tableBefore.win !== tableAfter.win) {
     output.problem.unshift(
       tableBefore.strong === color
-        ? `Vor ${san} war das Bauernendspiel gewonnen, danach ist es remis.`
-        : `Vor ${san} war das Bauernendspiel remis, danach ist es verloren.`,
+        ? t`Vor ${san} war das Bauernendspiel gewonnen, danach ist es remis.`
+        : t`Vor ${san} war das Bauernendspiel remis, danach ist es verloren.`,
     );
   }
 
@@ -309,8 +310,8 @@ function explainMistake({
       threatPlies = 2 * mateIn - 1;
       output.threat.push(
         mateIn === 1
-          ? `${replyText} ist matt. ${matePatternText(facts.after, facts.mv, names)}`.trim()
-          : `${forUser("Der Gegner setzt", "Du setzt")} mit ${replyText} in ${mateIn} Zügen matt. ${mateLineText(move.after, replyLine, mateIn, names)}`.trim(),
+          ? t`${replyText} ist matt. ${matePatternText(facts.after, facts.mv, names)}`.trim()
+          : t`${forUser(t("Der Gegner setzt"), t("Du setzt"))} mit ${replyText} in ${mateIn} Zügen matt. ${mateLineText(move.after, replyLine, mateIn, names)}`.trim(),
       );
     } else {
       const motifs = describeMove(facts, names, replyLine, {
@@ -374,7 +375,7 @@ function explainMistake({
           ) {
             const lossText = lossSentence(playedResult, me);
             output.threat.push(
-              output.threat.length ? lossText : lossText.replace("Unterm Strich", `Nach ${replyText}`),
+              output.threat.length ? lossText : lossText.replace(t("Unterm Strich"), t`Nach ${replyText}`),
             );
           }
         }
@@ -382,13 +383,13 @@ function explainMistake({
         if (!output.threat.length) {
           output.threat.push(
             motifs[0]?.t ||
-              `Es droht nichts Direktes. Stockfish würde ${forUser("für den Gegner", "für dich")} ${replyText} spielen.`,
+              t`Es droht nichts Direktes. Stockfish würde ${forUser(t("für den Gegner"), t("für dich"))} ${replyText} spielen.`,
           );
         }
 
         if (promotion) {
           output.threat.push(
-            `${capitalize(names.p("p", opponent))} auf ${promotion.sq} ist nicht mehr aufzuhalten und wird zur Dame.`,
+            t`${capitalize(names.p("p", opponent))} auf ${promotion.sq} ist nicht mehr aufzuhalten und wird zur Dame.`,
           );
           threatPlies = replyLine.length;
         }
@@ -396,7 +397,7 @@ function explainMistake({
     }
 
     if (!isMissed && (mateIn || playedResult.net <= -1 || STRONG_MOTIFS.has(output.motif))) {
-      output.titles.threat = forUser("Was jetzt droht", "Deine Chance");
+      output.titles.threat = forUser(t("Was jetzt droht"), t("Deine Chance"));
     }
     output.threat = [...new Set(output.threat.filter(Boolean))];
 
@@ -418,8 +419,8 @@ function explainMistake({
       betterPlies = 2 * mateForMe - 1;
       output.better.push(
         mateForMe === 1
-          ? `${bestText} ist matt. ${matePatternText(bestFacts.after, bestFacts.mv, names)}`.trim()
-          : `${bestText} setzt in ${mateForMe} Zügen matt. ${mateLineText(before, bestLine, mateForMe, names)}`.trim(),
+          ? t`${bestText} ist matt. ${matePatternText(bestFacts.after, bestFacts.mv, names)}`.trim()
+          : t`${bestText} setzt in ${mateForMe} Zügen matt. ${mateLineText(before, bestLine, mateForMe, names)}`.trim(),
       );
     } else {
       const motifs = describeMove(bestFacts, names, bestLine, {
@@ -454,14 +455,14 @@ function explainMistake({
       ) {
         const gainText = gainSentence(bestResult, me);
         output.better.push(
-          output.better.length ? gainText : gainText.replace("Unterm Strich", `Mit ${bestText}`),
+          output.better.length ? gainText : gainText.replace(t("Unterm Strich"), t`Mit ${bestText}`),
         );
         betterPlies = Math.max(betterPlies, Math.min(bestResult.n, 9));
       }
 
       if (promotion) {
         output.better.push(
-          `${capitalize(names.p("p", color))} auf ${promotion.sq} läuft durch und wird zur Dame.`,
+          t`${capitalize(names.p("p", color))} auf ${promotion.sq} läuft durch und wird zur Dame.`,
         );
         betterPlies = bestLine.length;
       }
@@ -469,7 +470,7 @@ function explainMistake({
       if (!output.better.length) {
         const chance = winPercent(evalBefore, color);
         output.better.push(
-          `${bestText} ${chance >= 60 ? "behält den Vorteil" : chance >= 40 ? "hält das Gleichgewicht" : "leistet mehr Widerstand"}.`,
+          `${bestText} ${chance >= 60 ? t("behält den Vorteil") : chance >= 40 ? t("hält das Gleichgewicht") : t("leistet mehr Widerstand")}.`,
         );
       }
     }
@@ -487,12 +488,12 @@ function explainMistake({
   if (!output.problem.length && !isMissed) {
     output.problem.push(
       category === "mateAllowed"
-        ? `Nach ${san} ist ${names.p("k", color)} nicht mehr ausreichend geschützt.`
+        ? t`Nach ${san} ist ${names.p("k", color)} nicht mehr ausreichend geschützt.`
         : playedResult.net <= -1
-          ? `${san} lässt eine Zugfolge zu, die ${forUser("dich", "den Gegner")} Material kostet.`
+          ? t`${san} lässt eine Zugfolge zu, die ${forUser(t("dich"), t("den Gegner"))} Material kostet.`
           : category === "tacticAllowed"
-            ? `${san} gibt ${forUser("dem Gegner", "dir")} eine starke Zugfolge.`
-            : `Es geht nicht sofort Material verloren, aber ${forUser("deine Stellung wird", "die Stellung des Gegners wird")} deutlich schlechter.`,
+            ? t`${san} gibt ${forUser(t("dem Gegner"), t("dir"))} eine starke Zugfolge.`
+            : t`Es geht nicht sofort Material verloren, aber ${forUser(t("deine Stellung wird"), t("die Stellung des Gegners wird"))} deutlich schlechter.`,
     );
   }
 
@@ -552,7 +553,7 @@ export function explainSolution(fen, ucis, previousMove = null) {
     );
 
     return [
-      `${san} führt in ${mateIn} Zügen zum Matt.`,
+      t`${san} führt in ${mateIn} Zügen zum Matt.`,
       fallback && fallback.k !== "check" ? fallback.t : "",
       mateLineText(fen, ucis, mateIn, names),
     ].filter(Boolean);
@@ -585,12 +586,14 @@ export function explainSolution(fen, ucis, previousMove = null) {
     texts.splice(
       1,
       0,
-      texts.length ? "Damit ist auch das Schach abgewehrt." : `${san} schlägt die Figur, die Schach gibt.`,
+      texts.length
+        ? t("Damit ist auch das Schach abgewehrt.")
+        : t`${san} schlägt die Figur, die Schach gibt.`,
     );
   }
 
   if (facts.evades === "king" && !texts.length) {
-    texts.push(`${san} bringt ${names.p("k", turn, "acc")} aus dem Schach.`);
+    texts.push(t`${san} bringt ${names.p("k", turn, "acc")} aus dem Schach.`);
   }
   if (laterMove) {
     texts.push(keyMoveSentence(laterMove, san, texts.length));
@@ -603,16 +606,20 @@ export function explainSolution(fen, ucis, previousMove = null) {
     result.won[facts.capture.type] === 1 &&
     motifs[0]?.k === "free";
 
-  if (result.net >= 1 && !capture && !/neue Dame/.test(texts.join(" ") + gainSentence(result, true))) {
+  if (
+    result.net >= 1 &&
+    !capture &&
+    !/neue Dame|new queen|promotes to/.test(texts.join(" ") + gainSentence(result, true))
+  ) {
     texts.push(gainSentence(result, true));
   }
 
   if (texts.length) {
     if (texts.length === 1 && facts.evades === "king" && !others.length) {
-      texts.push("Das ist hier der einzige gute Zug.");
+      texts.push(t("Das ist hier der einzige gute Zug."));
     }
   } else {
-    texts.push(`${san} ist hier der einzige gute Zug.`);
+    texts.push(t`${san} ist hier der einzige gute Zug.`);
   }
 
   return [...new Set(texts.filter(Boolean))];

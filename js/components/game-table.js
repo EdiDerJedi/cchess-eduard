@@ -3,6 +3,7 @@
 // Partieliste und kleine Bausteine dazu.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { fmtDateTime, fmtNumber, TIME_CLASSES } from "../core/util.js";
 import { gradeIcon } from "../core/icons.js";
 import { gameAccuracy } from "../analysis/grades.js";
@@ -10,7 +11,7 @@ import { countMoves } from "../analysis/quick-moves.js";
 import { store } from "../store/state.js";
 import { courseSummary } from "./course-notes.js";
 
-export const RESULT_LABELS = { win: "Sieg", draw: "Remis", loss: "Niederlage" };
+export const RESULT_LABELS = { win: t("Sieg"), draw: t("Remis"), loss: t("Niederlage") };
 
 /** Auswahl der Zeitklasse. */
 export function timeClassChips(selected, onSelect, games = store.games) {
@@ -20,7 +21,7 @@ export function timeClassChips(selected, onSelect, games = store.games) {
   return el(
     "div",
     { class: "chips" },
-    [["all", "Alle"], ...available.map((item) => [item, TIME_CLASSES[item]])].map(([value, label]) =>
+    [["all", t("Alle")], ...available.map((item) => [item, TIME_CLASSES[item]])].map(([value, label]) =>
       el(
         "button",
         { class: "chip" + (selected === value ? " on" : ""), onclick: () => onSelect(value) },
@@ -61,15 +62,15 @@ export function gameTable(games, { withCourse = false } = {}) {
           el(
             "td",
             { class: "muted hide-s" },
-            game.opening.length > 46 ? game.opening.slice(0, 45) + "…" : game.opening,
+            game.opening.length > 46 ? game.opening.slice(0, 45) + "…" : t(game.opening),
             withCourse ? courseSummary(game) : null,
           ),
           el("td", { class: "r muted move-count hide-s" }, moveCountText(game)),
           el(
             "td",
-            { class: "r acc hide-s", title: "Genauigkeit (eigene Schätzung)" },
+            { class: "r acc hide-s", title: t("Genauigkeit (eigene Schätzung)") },
             analysis && !analysis.skipped && gameAccuracy(analysis, game.color) != null
-              ? fmtNumber(gameAccuracy(analysis, game.color), 1) + " %"
+              ? fmtNumber(gameAccuracy(analysis, game.color), 1) + t(" %")
               : "",
           ),
           el(
@@ -77,7 +78,7 @@ export function gameTable(games, { withCourse = false } = {}) {
             { class: "r" },
             analysis && !analysis.skipped
               ? mistakeBadges(analysis)
-              : el("span", { class: "muted small" }, analysis ? "–" : "nicht analysiert"),
+              : el("span", { class: "muted small" }, analysis ? "–" : t("nicht analysiert")),
           ),
           el("td", { class: "r muted" }, game.me ? "1858" : fmtDateTime(game.end)),
         );
@@ -89,7 +90,7 @@ export function gameTable(games, { withCourse = false } = {}) {
 /** „34 Züge“, oder nichts, wenn die Züge nicht bekannt sind. */
 function moveCountText(game) {
   const count = countMoves(game.pgn);
-  return count ? (count === 1 ? "1 Zug" : count + " Züge") : "";
+  return count ? (count === 1 ? t("1 Zug") : t`${count} Züge`) : "";
 }
 
 /** Abzeichen, wenn brillante Züge dabei waren. */
@@ -101,10 +102,10 @@ function brilliantBadge(analysis) {
       "span",
       {
         class: "bdg bril",
-        title: count === 1 ? "1 brillanter Zug von dir" : count + " brillante Züge von dir",
+        title: count === 1 ? t("1 brillanter Zug von dir") : count + t(" brillante Züge von dir"),
       },
       gradeIcon("brilliant", 16),
-      count > 1 ? "× " + count : "Brillant",
+      count > 1 ? "× " + count : t("Brillant"),
     );
   }
 
@@ -116,13 +117,13 @@ function mistakeBadges(analysis) {
   const blunderCount = analysis.mistakes.filter((mistake) => mistake.sev === "blunder").length;
   const mistakeCount = analysis.mistakes.filter((mistake) => mistake.sev === "mistake").length;
   if (!blunderCount && !mistakeCount) {
-    return el("span", { class: "up small" }, "fehlerfrei");
+    return el("span", { class: "up small" }, t("fehlerfrei"));
   }
 
   return el(
     "span",
     { class: "badges" },
-    blunderCount ? el("span", { class: "bdg blunder", title: "Patzer" }, blunderCount + " ??") : null,
-    mistakeCount ? el("span", { class: "bdg mistake", title: "Fehler" }, mistakeCount + " ?") : null,
+    blunderCount ? el("span", { class: "bdg blunder", title: t("Patzer") }, blunderCount + " ??") : null,
+    mistakeCount ? el("span", { class: "bdg mistake", title: t("Fehler") }, mistakeCount + " ?") : null,
   );
 }

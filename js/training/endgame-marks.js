@@ -2,6 +2,7 @@
 //
 // Eingefärbte Hilfsfelder im Endspieltraining.
 
+import { t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 
 export const toCoords = (square) => [square.charCodeAt(0) - 97, +square[1] - 1];
@@ -138,7 +139,7 @@ export function helpMarks(lesson, chess, color) {
 }
 
 export const HELP_LABELS = {
-  kasten: "Kasten des Königs",
-  quadrat: "Quadrat des Bauern",
-  schluessel: "Schlüsselfelder",
+  kasten: t("Kasten des Königs"),
+  quadrat: t("Quadrat des Bauern"),
+  schluessel: t("Schlüsselfelder"),
 };

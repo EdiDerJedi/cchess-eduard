@@ -3,7 +3,8 @@
 // Seite „Vergleich“: du gegen ähnlich starke Spieler.
 
 import { el, svg } from "../core/dom.js";
-import { clamp, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
+import { t } from "../core/i18n.js";
+import { clamp, fmtDate, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
 import { progress } from "../store/analysis-queue.js";
 import { compareJob, computeComparisons } from "../store/background-jobs.js";
 import { lineChart } from "../components/charts.js";
@@ -50,8 +51,8 @@ export function render(page, rerender) {
       el(
         "div",
         null,
-        el("h1", null, "Vergleich"),
-        el("div", { class: "muted" }, "Du gegen ähnlich starke Spieler"),
+        el("h1", null, t("Vergleich")),
+        el("div", { class: "muted" }, t("Du gegen ähnlich starke Spieler")),
       ),
       el(
         "div",
@@ -60,9 +61,9 @@ export function render(page, rerender) {
           "div",
           { class: "chips" },
           [
-            [0, "Gesamt"],
-            [30, "30 Tage"],
-            [7, "7 Tage"],
+            [0, t("Gesamt")],
+            [30, t("30 Tage")],
+            [7, t("7 Tage")],
           ].map(([days, label]) =>
             chip(view.days === days, label, () => {
               view.days = days;
@@ -89,7 +90,7 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "msg info cmp-wait" },
-        `Die Züge deiner Gegner werden einmalig ausgewertet: ${compareJob.total - compareJob.left} von ${compareJob.total} Partien sind fertig. Die Werte werden dabei genauer.`,
+        t`Die Züge deiner Gegner werden einmalig ausgewertet: ${compareJob.total - compareJob.left} von ${compareJob.total} Partien sind fertig. Die Werte werden dabei genauer.`,
       ),
     );
   }
@@ -105,12 +106,12 @@ export function render(page, rerender) {
         el(
           "h2",
           null,
-          comparison.n || analysisProgress.done ? "Noch zu wenige Partien" : "Die Analyse läuft noch",
+          comparison.n || analysisProgress.done ? t("Noch zu wenige Partien") : t("Die Analyse läuft noch"),
         ),
         el(
           "p",
           { class: "muted" },
-          `Für einen fairen Vergleich braucht die App mindestens 10 analysierte Partien in diesem Zeitraum. Bisher sind es ${comparison.n}.`,
+          t`Für einen fairen Vergleich braucht die App mindestens 10 analysierte Partien in diesem Zeitraum. Bisher sind es ${comparison.n}.`,
         ),
       ),
     );
@@ -130,25 +131,25 @@ export function render(page, rerender) {
       "div",
       { class: "tiles four cmp-tiles" },
       tile(
-        "Deine Wertung",
+        t("Deine Wertung"),
         Math.round(comparison.rating),
-        `im Schnitt in ${comparison.n} ${TIME_CLASSES[timeClass]}-Partien`,
+        t`im Schnitt in ${comparison.n} ${TIME_CLASSES[timeClass]}-Partien`,
       ),
-      tile("Ähnlich starke Spieler", Math.round(comparison.opp), "deine Gegner in denselben Partien"),
+      tile(t("Ähnlich starke Spieler"), Math.round(comparison.opp), t("deine Gegner in denselben Partien")),
       tile(
-        "Dein stärkster Bereich",
+        t("Dein stärkster Bereich"),
         isClear(strongest) && strongest.diff > 0 ? strongest.name : "–",
         isClear(strongest) && strongest.diff > 0
-          ? `wie ein Spieler mit ${ratingText(strongest)}`
-          : "kein Bereich ragt klar heraus",
+          ? t`wie ein Spieler mit ${ratingText(strongest)}`
+          : t("kein Bereich ragt klar heraus"),
         true,
       ),
       tile(
-        "Deine größte Lücke",
+        t("Deine größte Lücke"),
         isClear(weakest) && weakest.diff < 0 ? weakest.name : "–",
         isClear(weakest) && weakest.diff < 0
-          ? `wie ein Spieler mit ${ratingText(weakest)}`
-          : "kein Bereich fällt klar ab",
+          ? t`wie ein Spieler mit ${ratingText(weakest)}`
+          : t("kein Bereich fällt klar ab"),
         true,
       ),
     ),
@@ -157,23 +158,23 @@ export function render(page, rerender) {
   page.append(
     chartCard(
       "staerke",
-      "Deine Stärke je Bereich",
+      t("Deine Stärke je Bereich"),
       [
-        `Je weiter eine Spitze nach außen reicht, desto stärker spielst du den Bereich. Die gestrichelte Linie sind deine Gegner mit im Schnitt ${Math.round(comparison.opp)} Punkten. Die Zahl sagt, welcher Wertung deine Leistung entspricht. Klick auf einen Bereich, um ihn zu üben.`,
-        `Deine Gegner haben im Schnitt ${Math.round(comparison.opp)} Punkte. Die letzte Spalte sagt, welcher Wertung dein Wert entspricht.`,
+        t`Je weiter eine Spitze nach außen reicht, desto stärker spielst du den Bereich. Die gestrichelte Linie sind deine Gegner mit im Schnitt ${Math.round(comparison.opp)} Punkten. Die Zahl sagt, welcher Wertung deine Leistung entspricht. Klick auf einen Bereich, um ihn zu üben.`,
+        t`Deine Gegner haben im Schnitt ${Math.round(comparison.opp)} Punkte. Die letzte Spalte sagt, welcher Wertung dein Wert entspricht.`,
       ],
       () => strengthChart(comparison),
       () =>
         dataTable(
-          ["Bereich", "Kennzahl", "Du", "Deine Gegner", "Entspricht"],
+          [t("Bereich"), t("Kennzahl"), t("Du"), t("Deine Gegner"), t("Entspricht")],
           comparison.areas.map((area) => [
             area.name,
             area.what,
             formatMetric(area, area.mine),
             formatMetric(area, area.theirs),
             area.ok
-              ? `${ratingText(area)} (${ratingDiffText(area, comparison.opp)}, ungenau um ±${Math.max(10, roundTo10(area.err))})`
-              : "noch zu wenige Daten",
+              ? t`${ratingText(area)} (${ratingDiffText(area, comparison.opp)}, ungenau um ±${Math.max(10, roundTo10(area.err))})`
+              : t("noch zu wenige Daten"),
           ]),
           2,
         ),
@@ -192,12 +193,12 @@ export function render(page, rerender) {
         { class: "grow1" },
         chartCard(
           "werte",
-          "Einzelwerte",
-          ["Weiter rechts ist besser.", "Höhere Werte sind besser."],
+          t("Einzelwerte"),
+          [t("Weiter rechts ist besser."), t("Höhere Werte sind besser.")],
           () => el("div", null, legend(true), dotChart(comparison.stats)),
           () =>
             dataTable(
-              ["Kennzahl", "Du", "Deine Gegner", "200 Punkte mehr"],
+              [t("Kennzahl"), t("Du"), t("Deine Gegner"), t("200 Punkte mehr")],
               comparison.stats.map((stat) => [
                 stat.name,
                 percent(stat.mine),
@@ -213,10 +214,14 @@ export function render(page, rerender) {
         { class: "grow1" },
         chartCard(
           "fehler",
-          "Fehler in 10 Partien",
+          t("Fehler in 10 Partien"),
           [
-            "Kürzere Balken sind besser. Ganz oben steht der Fehler, bei dem du am weitesten über deinen Gegnern liegst.",
-            "Kleinere Zahlen sind besser. Ganz oben steht der Fehler, bei dem du am weitesten über deinen Gegnern liegst.",
+            t(
+              "Kürzere Balken sind besser. Ganz oben steht der Fehler, bei dem du am weitesten über deinen Gegnern liegst.",
+            ),
+            t(
+              "Kleinere Zahlen sind besser. Ganz oben steht der Fehler, bei dem du am weitesten über deinen Gegnern liegst.",
+            ),
           ],
           () =>
             el(
@@ -234,13 +239,13 @@ export function render(page, rerender) {
                         rerender();
                       },
                     },
-                    view.all ? "Weniger zeigen" : "Alle Fehlerarten zeigen",
+                    view.all ? t("Weniger zeigen") : t("Alle Fehlerarten zeigen"),
                   )
                 : null,
             ),
           () =>
             dataTable(
-              ["Fehlerart", "Du", "Deine Gegner", "200 Punkte mehr"],
+              [t("Fehlerart"), t("Du"), t("Deine Gegner"), t("200 Punkte mehr")],
               comparison.mistakes.map((mistake) => [
                 mistake.name,
                 fmtNumber(mistake.mine, 1),
@@ -258,18 +263,18 @@ export function render(page, rerender) {
     page.append(
       chartCard(
         "verlauf",
-        "Verlauf der Genauigkeit",
-        "Durchschnitt je Woche, du und deine Gegner in denselben Partien.",
+        t("Verlauf der Genauigkeit"),
+        t("Durchschnitt je Woche, du und deine Gegner in denselben Partien."),
         () =>
           lineChart(
             [
               {
-                name: "Du",
+                name: t("Du"),
                 color: MY_COLOR,
                 points: comparison.weeks.map((week) => ({ t: week.t, y: week.mine, n: week.n })),
               },
               {
-                name: "Deine Gegner",
+                name: t("Deine Gegner"),
                 color: PEER_COLOR,
                 points: comparison.weeks.map((week) => ({ t: week.t, y: week.theirs, n: week.n })),
               },
@@ -277,23 +282,14 @@ export function render(page, rerender) {
             {
               height: 220,
               yLabel: (value) => fmtPercent(value),
-              tip: (point) => `${percent(point.y)} (${point.n} Partien)`,
+              tip: (point) => t`${percent(point.y)} (${point.n} Partien)`,
             },
           ),
         () =>
           dataTable(
-            ["Woche ab", "Partien", "Du", "Deine Gegner"],
+            [t("Woche ab"), t("Partien"), t("Du"), t("Deine Gegner")],
             comparison.weeks
-              .map((week) => [
-                new Date(week.t * 1000).toLocaleDateString("de-DE", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                }),
-                week.n,
-                percent(week.mine),
-                percent(week.theirs),
-              ])
+              .map((week) => [fmtDate(week.t), week.n, percent(week.mine), percent(week.theirs)])
               .reverse(),
           ),
         rerender,
@@ -305,13 +301,19 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "card" },
-      el("h3", null, "So wird verglichen"),
+      el("h3", null, t("So wird verglichen")),
       el(
         "p",
         { class: "muted small" },
-        "chess.com lost dir Gegner mit fast gleicher Wertung zu. Darum sind deine eigenen Gegner die Vergleichsgruppe: gleiche Partien, gleiche Bedenkzeit, gleiche Prüfung durch Stockfish. ",
-        "Bei der Genauigkeit zählen nur Züge aus offenen Stellungen mit einer Gewinnchance zwischen 10 und 90 %, denn in entschiedenen Stellungen macht jeder Spieler fast alles richtig. ",
-        "Welcher Wertung ein Wert entspricht und was Spieler mit 200 Punkten mehr erreichen, ist aus 4.160 öffentlichen chess.com-Partien vom November 2026 geschätzt, ebenfalls mit Stockfish geprüft. chess.com rechnet anders, darum weichen die Zahlen von dort ab.",
+        t(
+          "chess.com lost dir Gegner mit fast gleicher Wertung zu. Darum sind deine eigenen Gegner die Vergleichsgruppe: gleiche Partien, gleiche Bedenkzeit, gleiche Prüfung durch Stockfish. ",
+        ),
+        t(
+          "Bei der Genauigkeit zählen nur Züge aus offenen Stellungen mit einer Gewinnchance zwischen 10 und 90 %, denn in entschiedenen Stellungen macht jeder Spieler fast alles richtig. ",
+        ),
+        t(
+          "Welcher Wertung ein Wert entspricht und was Spieler mit 200 Punkten mehr erreichen, ist aus 4.160 öffentlichen chess.com-Partien vom November 2026 geschätzt, ebenfalls mit Stockfish geprüft. chess.com rechnet anders, darum weichen die Zahlen von dort ab.",
+        ),
       ),
     ),
   );
@@ -327,7 +329,7 @@ const tile = (label, value, note, isText) =>
     el("div", { class: "muted small" }, note),
   );
 
-const percent = (value) => fmtNumber(value, 1) + " %";
+const percent = (value) => fmtNumber(value, 1) + t(" %");
 const formatMetric = (metric, value) =>
   value == null ? "–" : metric.rate ? fmtNumber(value, 1) : percent(value);
 
@@ -350,7 +352,7 @@ function chartCard(key, title, notes, chart, table, rerender) {
             rerender();
           },
         },
-        asTable ? "Als Grafik" : "Als Tabelle",
+        asTable ? t("Als Grafik") : t("Als Tabelle"),
       ),
     ),
     el("p", { class: "muted small" }, Array.isArray(notes) ? notes[+asTable] : notes),
@@ -390,14 +392,19 @@ const legend = (round) =>
   el(
     "div",
     { class: "legend cmp-legend" },
-    el("span", null, el("i", { class: round ? "key rund" : "key", style: { background: MY_COLOR } }), "Du"),
+    el(
+      "span",
+      null,
+      el("i", { class: round ? "key rund" : "key", style: { background: MY_COLOR } }),
+      t("Du"),
+    ),
     el(
       "span",
       null,
       el("i", { class: round ? "key rund" : "key", style: { background: PEER_COLOR } }),
-      "Ähnlich starke Spieler",
+      t("Ähnlich starke Spieler"),
     ),
-    el("span", null, el("i", { class: "key tick" }), "Spieler mit 200 Punkten mehr"),
+    el("span", null, el("i", { class: "key tick" }), t("Spieler mit 200 Punkten mehr")),
   );
 
 let tooltip = null;
@@ -512,7 +519,7 @@ function webChart({ areas, opp }, size) {
       class: "web " + size.name,
       viewBox: `${-size.width / 2} ${-size.y} ${size.width} ${size.height}`,
       role: "group",
-      "aria-label": `Netzdiagramm: deine Stärke je Bereich, deine Gegner bei ${Math.round(opp)}`,
+      "aria-label": t`Netzdiagramm: deine Stärke je Bereich, deine Gegner bei ${Math.round(opp)}`,
     },
     areas.map((_, index) => svg("path", { class: "web-grid", d: pathOf([[0, 0], at(index, highest)]) })),
     svg("path", { class: "web-peer", d: outline(opp) }),
@@ -526,7 +533,7 @@ function webChart({ areas, opp }, size) {
         {
           class: "web-area",
           href: area.href,
-          "aria-label": `${area.name}: ${area.ok ? `${ratingText(area)} (${ratingDiffText(area, opp)})` : "noch zu wenige Daten"}, üben`,
+          "aria-label": t`${area.name}: ${area.ok ? `${ratingText(area)} (${ratingDiffText(area, opp)})` : t("noch zu wenige Daten")}, üben`,
         },
         // Unsichtbar, macht den Punkt leichter zu treffen
         area.ok ? svg("circle", { class: "web-hit", cx, cy, r: 20 }) : null,
@@ -540,14 +547,14 @@ function webChart({ areas, opp }, size) {
           ? [
               [
                 ratingText(area),
-                `entspricht dieser Wertung, ungenau um ±${Math.max(10, roundTo10(area.err))}`,
+                t`entspricht dieser Wertung, ungenau um ±${Math.max(10, roundTo10(area.err))}`,
                 MY_COLOR,
               ],
-              [formatMetric(area, area.mine), `du (${area.what})`],
-              [formatMetric(area, area.theirs), "deine Gegner"],
-              ...(area.up != null ? [[formatMetric(area, area.up), "Spieler mit 200 Punkten mehr"]] : []),
+              [formatMetric(area, area.mine), t`du (${area.what})`],
+              [formatMetric(area, area.theirs), t("deine Gegner")],
+              ...(area.up != null ? [[formatMetric(area, area.up), t("Spieler mit 200 Punkten mehr")]] : []),
             ]
-          : [["Noch zu wenige Daten", `(${area.what})`]],
+          : [[t("Noch zu wenige Daten"), `(${area.what})`]],
       );
     }),
   );
@@ -563,8 +570,8 @@ const strengthChart = (comparison) =>
     el(
       "div",
       { class: "legend web-legend" },
-      el("span", null, el("i", { class: "key own" }), "Du"),
-      el("span", null, el("i", { class: "key dash" }), `Deine Gegner: ${Math.round(comparison.opp)}`),
+      el("span", null, el("i", { class: "key own" }), t("Du")),
+      el("span", null, el("i", { class: "key dash" }), t`Deine Gegner: ${Math.round(comparison.opp)}`),
     ),
   );
 
@@ -596,7 +603,7 @@ function dotChart(stats) {
               "span",
               { class: "r" },
               el("b", null, percent(stat.mine)),
-              el("span", { class: "muted small" }, ` Gegner ${percent(stat.theirs)}`),
+              el("span", { class: "muted small" }, t` Gegner ${percent(stat.theirs)}`),
             ),
           ),
           el(
@@ -617,15 +624,15 @@ function dotChart(stats) {
         ),
         [
           [percent(stat.mine), "du", MY_COLOR],
-          [percent(stat.theirs), "ähnlich starke Spieler", PEER_COLOR],
-          ...(stat.up != null ? [[percent(stat.up), "Spieler mit 200 Punkten mehr"]] : []),
+          [percent(stat.theirs), t("ähnlich starke Spieler"), PEER_COLOR],
+          ...(stat.up != null ? [[percent(stat.up), t("Spieler mit 200 Punkten mehr")]] : []),
         ],
       ),
     ),
     el(
       "div",
       { class: "dot-axis" },
-      ticks.map((tick) => el("span", { style: { left: scale(tick) + "%" } }, tick + " %")),
+      ticks.map((tick) => el("span", { style: { left: scale(tick) + "%" } }, tick + t(" %"))),
     ),
   );
 }
@@ -652,7 +659,7 @@ function pairChart(mistakes) {
               "span",
               { class: "r" },
               el("b", null, fmtNumber(mistake.mine, 1)),
-              el("span", { class: "muted small" }, ` Gegner ${fmtNumber(mistake.theirs, 1)}`),
+              el("span", { class: "muted small" }, t` Gegner ${fmtNumber(mistake.theirs, 1)}`),
             ),
           ),
           el(
@@ -664,9 +671,9 @@ function pairChart(mistakes) {
           ),
         ),
         [
-          [fmtNumber(mistake.mine, 1), "du in 10 Partien", MY_COLOR],
-          [fmtNumber(mistake.theirs, 1), "ähnlich starke Spieler", PEER_COLOR],
-          ...(mistake.up != null ? [[fmtNumber(mistake.up, 1), "Spieler mit 200 Punkten mehr"]] : []),
+          [fmtNumber(mistake.mine, 1), t("du in 10 Partien"), MY_COLOR],
+          [fmtNumber(mistake.theirs, 1), t("ähnlich starke Spieler"), PEER_COLOR],
+          ...(mistake.up != null ? [[fmtNumber(mistake.up, 1), t("Spieler mit 200 Punkten mehr")]] : []),
         ],
       ),
     ),

@@ -9,6 +9,7 @@
 //   puzzle = Stellung mit eigenem Fehler, solution = besten Zug zeigen, cards = Karten zum Aufklappen (brauchen ein <h3>)
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { currentLook, LOOKS } from "../core/look.js";
 import { Board } from "./board.js";
 
@@ -48,7 +49,7 @@ export function setUpStage(page, view, param, isRefresh) {
     const panel = el(
       "div",
       { class: "stage-panel" },
-      el("button", { type: "button", class: "btn ghost", onclick: () => show(null) }, "Zurück zum Brett"),
+      el("button", { type: "button", class: "btn ghost", onclick: () => show(null) }, t("Zurück zum Brett")),
       card,
     );
 
@@ -79,7 +80,7 @@ export function setUpStage(page, view, param, isRefresh) {
     el(
       "div",
       { class: "stage-note" },
-      el("div", { class: "muted" }, "Auf dem Brett"),
+      el("div", { class: "muted" }, t("Auf dem Brett")),
       el("p", null, content.text),
       el("a", { class: "btn", href: content.href }, content.label),
     ),

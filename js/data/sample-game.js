@@ -5,6 +5,7 @@
 //
 // Die Analyse liegt bei, damit sie sofort zu sehen ist und nicht erst Stockfish geladen werden muss.
 
+import { t } from "../core/i18n.js";
 import { gameFromPgn } from "../chesscom/api.js";
 
 export const SAMPLE_ID = "beispiel";
@@ -13,7 +14,7 @@ const PLAYER = "Paul Morphy";
 
 const PGN = `[Event "Pariser Oper"]
 [White "${PLAYER}"]
-[Black "Herzog und Graf"]
+[Black "${t("Herzog und Graf")}"]
 [Result "1-0"]
 [Termination "${PLAYER} won by checkmate"]
 

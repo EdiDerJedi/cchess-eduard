@@ -8,6 +8,7 @@
 //   0                Wiederholung nicht geschafft, liegt wieder im Stapel wie ungelöst
 //   sonst            ab dann ist die Wiederholung fällig
 
+import { t } from "../core/i18n.js";
 import { DAY, fmtDate, nowSeconds } from "../core/util.js";
 
 const REPEAT_AFTER = 7 * DAY;
@@ -34,7 +35,7 @@ export function nextRepeat(progress, solved, success) {
 /** Satz nach dem Lösen: wann die Stellung noch einmal kommt. */
 export const solvedText = ({ repeatAt }) =>
   repeatAt > 0
-    ? `Gelöst und aus deinem Stapel. Am ${fmtDate(repeatAt)} kommt die Stellung noch einmal dran.`
-    : "Sitzt! Die Stellung ist jetzt ganz aus deinem Stapel.";
+    ? t`Gelöst und aus deinem Stapel. Am ${fmtDate(repeatAt)} kommt die Stellung noch einmal dran.`
+    : t("Sitzt! Die Stellung ist jetzt ganz aus deinem Stapel.");
 
-export const REPEAT_LABEL = "Wiederholung: Das hast du vor einer Weile schon gelöst. Sitzt es noch?";
+export const REPEAT_LABEL = t("Wiederholung: Das hast du vor einer Weile schon gelöst. Sitzt es noch?");

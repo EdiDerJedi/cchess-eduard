@@ -3,8 +3,10 @@
 // Tastatur. H gibt einen Hinweis, Leertaste oder Enter geht weiter: Beide drücken den passenden Knopf auf
 // der Seite. Der Knopf bekommt dafür ...HINT_KEY oder ...NEXT_KEY. Pfeiltasten regelt jede Seite mit onKeys().
 
-export const HINT_KEY = { "data-key": "hint", "aria-keyshortcuts": "H", title: "Taste H" };
-export const NEXT_KEY = { "data-key": "next", "aria-keyshortcuts": "Space", title: "Leertaste" };
+import { t } from "./i18n.js";
+
+export const HINT_KEY = { "data-key": "hint", "aria-keyshortcuts": "H", title: t("Taste H") };
+export const NEXT_KEY = { "data-key": "next", "aria-keyshortcuts": "Space", title: t("Leertaste") };
 
 /** true, wenn die Taste dem Browser oder einem Eingabefeld gehört, z. B. Cmd + Pfeil links für „Zurück“. */
 const isTaken = (event) =>

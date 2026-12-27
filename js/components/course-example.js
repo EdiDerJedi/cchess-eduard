@@ -4,6 +4,7 @@
 // was in den eigenen Partien steht, sobald man eine Variante gelernt hat.
 
 import { el, svg } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { figurine } from "../analysis/notation.js";
 import { courses } from "../training/opening-courses.js";
 import { courseHead, courseLine, courseSplit } from "./course-notes.js";
@@ -57,11 +58,13 @@ function exampleCard() {
     el(
       "div",
       null,
-      el("h3", null, "Üben lohnt sich auch für deine Partien"),
+      el("h3", null, t("Üben lohnt sich auch für deine Partien")),
       el(
         "p",
         null,
-        "Lerne oder übe hier eine Variante. Danach vergleicht die App deine Partien mit diesem Kurs und zeigt dir, ab welchem Zug du oder dein Gegner abgewichen ist.",
+        t(
+          "Lerne oder übe hier eine Variante. Danach vergleicht die App deine Partien mit diesem Kurs und zeigt dir, ab welchem Zug du oder dein Gegner abgewichen ist.",
+        ),
       ),
       el(
         "ul",
@@ -69,29 +72,29 @@ function exampleCard() {
         el(
           "li",
           null,
-          el("b", null, "In der Partie"),
-          " sind die Züge nach Kurs markiert. Ein Kasten zeigt die Abweichung.",
+          el("b", null, t("In der Partie")),
+          t(" sind die Züge nach Kurs markiert. Ein Kasten zeigt die Abweichung."),
         ),
-        el("li", null, el("b", null, "In der Partienliste"), " steht es kurz unter der Eröffnung."),
+        el("li", null, el("b", null, t("In der Partienliste")), t(" steht es kurz unter der Eröffnung.")),
       ),
-      el("p", { class: "muted" }, "Das gilt auch für Partien, die du schon gespielt hast."),
+      el("p", { class: "muted" }, t("Das gilt auch für Partien, die du schon gespielt hast.")),
     ),
     // Nur zum Ansehen: Die Links und Züge im Beispiel führen nirgendwohin
     el(
       "div",
       { inert: true },
-      el("div", { class: "muted small" }, "Beispiel: in der Partie"),
+      el("div", { class: "muted small" }, t("Beispiel: in der Partie")),
       el(
         "div",
         { class: "example-box movescard" },
         courseHead(comparison),
         el("div", { class: "moves" }, rows),
       ),
-      el("div", { class: "muted small" }, "Beispiel: in der Partienliste"),
+      el("div", { class: "muted small" }, t("Beispiel: in der Partienliste")),
       el(
         "div",
         { class: "example-box example-game" },
-        el("span", { class: "res loss" }, "N"),
+        el("span", { class: "res loss" }, t("Niederlage")[0]),
         el("div", null, el("div", { class: "muted" }, "Italian Game"), courseLine(comparison)),
       ),
     ),
@@ -107,8 +110,8 @@ export function courseExample() {
     {
       type: "button",
       class: "info-button",
-      title: "Was bringt mir das für meine Partien?",
-      "aria-label": "Was bringt mir das für meine Partien?",
+      title: t("Was bringt mir das für meine Partien?"),
+      "aria-label": t("Was bringt mir das für meine Partien?"),
       "aria-expanded": "false",
       "aria-controls": card.id,
       onclick: () => {

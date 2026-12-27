@@ -4,6 +4,7 @@
 // dem größten Fehler. #/fehler/alle zeigt die ausführliche Auswertung.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { fmtNumber } from "../core/util.js";
 import { store } from "../store/state.js";
 import { progress } from "../store/analysis-queue.js";
@@ -63,9 +64,9 @@ export function stage(page, param) {
     if (puzzle) {
       return {
         puzzle,
-        text: `Findest du den besseren Zug? Rot ist der, den du gespielt hast. Aus „${area.name}“.`,
+        text: t`Findest du den besseren Zug? Rot ist der, den du gespielt hast. Aus „${area.name}“.`,
         href: `${areaUrl(area.id)}?p=${encodeURIComponent(puzzle.id)}`,
-        label: "Aufgabe lösen",
+        label: t("Aufgabe lösen"),
         cards: [],
       };
     }
@@ -76,7 +77,7 @@ export function stage(page, param) {
 
 const areaTabs = (current) =>
   tabBar(
-    [["#/fehler", "Übersicht"], ...mistakeAreas().list.map((area) => [areaUrl(area.id), area.name])],
+    [["#/fehler", t("Übersicht")], ...mistakeAreas().list.map((area) => [areaUrl(area.id), area.name])],
     current && areaUrl(current),
   );
 
@@ -92,25 +93,29 @@ export function emptyPile(id) {
       "h2",
       null,
       unchecked
-        ? "Puzzles werden vorbereitet …"
+        ? t("Puzzles werden vorbereitet …")
         : done < total
-          ? "Hier ist noch nichts"
+          ? t("Hier ist noch nichts")
           : solved
-            ? "Alles gelöst"
-            : "Hier gibt es gerade nichts zu üben",
+            ? t("Alles gelöst")
+            : t("Hier gibt es gerade nichts zu üben"),
     ),
     el(
       "p",
       { class: "muted" },
       unchecked
-        ? `Stockfish prüft gerade ${unchecked} Stellungen darauf, ob es einen klar besten Zug gibt. Das dauert ein paar Minuten.`
+        ? t`Stockfish prüft gerade ${unchecked} Stellungen darauf, ob es einen klar besten Zug gibt. Das dauert ein paar Minuten.`
         : done < total
-          ? "Stockfish analysiert noch deine Partien. Findet es solche Fehler, kannst du sie hier üben."
+          ? t("Stockfish analysiert noch deine Partien. Findet es solche Fehler, kannst du sie hier üben.")
           : solved
-            ? "Aus deinen letzten Partien ist hier nichts mehr offen. Neue Stellungen kommen mit neuen Partien, und Gelöstes kommt nach einer Woche noch einmal dran."
-            : "In deinen letzten Partien gibt es dazu keine passende Stellung. Neue Stellungen kommen mit neuen Partien.",
+            ? t(
+                "Aus deinen letzten Partien ist hier nichts mehr offen. Neue Stellungen kommen mit neuen Partien, und Gelöstes kommt nach einer Woche noch einmal dran.",
+              )
+            : t(
+                "In deinen letzten Partien gibt es dazu keine passende Stellung. Neue Stellungen kommen mit neuen Partien.",
+              ),
     ),
-    el("a", { class: "btn", href: "#/fehler" }, "Zur Übersicht"),
+    el("a", { class: "btn", href: "#/fehler" }, t("Zur Übersicht")),
   );
 }
 
@@ -123,7 +128,7 @@ function renderOverview(page) {
     el(
       "div",
       { class: "head" },
-      el("h1", null, "Eigene Fehler"),
+      el("h1", null, t("Eigene Fehler")),
       games
         ? el(
             "div",
@@ -141,11 +146,13 @@ function renderOverview(page) {
       el(
         "div",
         { class: "card center" },
-        el("h2", null, isRunning ? "Die Analyse läuft noch" : "Noch keine Partien"),
+        el("h2", null, isRunning ? t("Die Analyse läuft noch") : t("Noch keine Partien")),
         el(
           "p",
           { class: "muted" },
-          "Sobald Stockfish die ersten Partien geprüft hat, siehst du hier, welche Fehler du machst. Den Fortschritt siehst du im Menü.",
+          t(
+            "Sobald Stockfish die ersten Partien geprüft hat, siehst du hier, welche Fehler du machst. Den Fortschritt siehst du im Menü.",
+          ),
         ),
       ),
     );
@@ -171,7 +178,7 @@ function renderOverview(page) {
         ),
       ),
     ),
-    el("a", { class: "link", href: "#/fehler/alle" }, "Alle Fehler ansehen"),
+    el("a", { class: "link", href: "#/fehler/alle" }, t("Alle Fehler ansehen")),
   );
 }
 
@@ -194,19 +201,19 @@ function mirrorChart(games, hasTrend, list) {
   return el(
     "div",
     { class: "card mirror" + (hasTrend ? " has-trend" : "") },
-    el("h3", null, "Welche Fehler du machst"),
+    el("h3", null, t("Welche Fehler du machst")),
     el(
       "p",
       { class: "muted" },
-      `Aus ${games === 1 ? "deiner letzten Partie" : `deinen letzten ${games} Partien`}${hasTrend ? `, verglichen mit den ${games} davor` : ""}. Was dich insgesamt am meisten kostet, steht oben.`,
+      t`Aus ${games === 1 ? t("deiner letzten Partie") : t`deinen letzten ${games} Partien`}${hasTrend ? t`, verglichen mit den ${games} davor` : ""}. Was dich insgesamt am meisten kostet, steht oben.`,
     ),
     el(
       "div",
       { class: "mirror-row mirror-head muted small" },
-      hasTrend ? el("span", { class: "mirror-trend" }, "Trend") : null,
-      el("span", { class: "mirror-count" }, "Wie oft"),
+      hasTrend ? el("span", { class: "mirror-trend" }, t("Trend")) : null,
+      el("span", { class: "mirror-count" }, t("Wie oft")),
       el("span", { class: "mirror-name" }),
-      el("span", { class: "mirror-cost" }, "Gewinnchance, die jedes Mal weg ist"),
+      el("span", { class: "mirror-cost" }, t("Gewinnchance, die jedes Mal weg ist")),
     ),
     list.map((area) =>
       el(
@@ -215,8 +222,8 @@ function mirrorChart(games, hasTrend, list) {
           class: `mirror-row lv-${area.level}`,
           href: areaUrl(area.id),
           title:
-            `${area.name}: zusammen ${fmtNumber(area.perGame, 1)} % Gewinnchance pro Partie` +
-            (hasTrend ? `. In den ${games} Partien davor ${area.before}-mal` : ""),
+            t`${area.name}: zusammen ${fmtNumber(area.perGame, 1)} % Gewinnchance pro Partie` +
+            (hasTrend ? t`. In den ${games} Partien davor ${area.before}-mal` : ""),
         },
         hasTrend ? trendLabel(area.trend) : null,
         el(
@@ -224,14 +231,14 @@ function mirrorChart(games, hasTrend, list) {
           { class: "mirror-count" },
           el("i", { style: share(area.count) }),
           earlier(area),
-          el("b", null, `${area.count}-mal`),
+          el("b", null, t`${area.count}-mal`),
         ),
         el("span", { class: "mirror-name" }, area.name),
         el(
           "span",
           { class: "mirror-cost" },
           el("i", { style: { "--share": area.average / highestAverage } }),
-          el("b", null, area.count ? `−${Math.round(area.average)} %` : "–"),
+          el("b", null, area.count ? t`−${Math.round(area.average)} %` : "–"),
         ),
       ),
     ),
@@ -239,7 +246,7 @@ function mirrorChart(games, hasTrend, list) {
       ? el(
           "p",
           { class: "muted small" },
-          "Der leere Kreis zeigt, wo du vorher warst. Kleine Unterschiede zählen als „gleich“.",
+          t("Der leere Kreis zeigt, wo du vorher warst. Kleine Unterschiede zählen als „gleich“."),
         )
       : null,
   );
@@ -249,5 +256,5 @@ const trendLabel = (trend) =>
   el(
     "span",
     { class: "mirror-trend " + (trend < 0 ? "up" : trend > 0 ? "down" : "muted") },
-    trend < 0 ? `▼ ${-trend} weniger` : trend > 0 ? `▲ ${trend} mehr` : "= gleich",
+    trend < 0 ? t`▼ ${-trend} weniger` : trend > 0 ? t`▲ ${trend} mehr` : t("= gleich"),
   );

@@ -2,7 +2,9 @@
 //
 // Merksätze zu den Fehlerarten.
 
-export const CATEGORY_TIPS = {
+import { t, translated } from "../core/i18n.js";
+
+export const CATEGORY_TIPS = translated({
   forkMissed:
     "Suche vor jedem Zug nach Schachgeboten und nach Feldern, von denen eine Figur zwei Ziele zugleich trifft.",
   captureMissed:
@@ -23,9 +25,9 @@ export const CATEGORY_TIPS = {
   opening: "Bring erst Springer und Läufer ins Spiel, rochiere, und greif danach an.",
   endgame: "Im Endspiel zählen vor allem ein aktiver König und Freibauern.",
   positional: "Gibt es keine Taktik, dann verbessere die Figur, die am schlechtesten steht.",
-};
+});
 
-export const MOTIF_TIPS = {
+export const MOTIF_TIPS = translated({
   pin: "Eine gefesselte Figur deckt nichts mehr. Achte darauf, was hinter deinen Figuren steht.",
   skewer: "Stehen König oder Dame mit einer anderen Figur auf einer Linie, ist ein Spieß möglich.",
   discovered:
@@ -33,7 +35,8 @@ export const MOTIF_TIPS = {
   trapped: "Zieh eine Figur nur dorthin, wo sie auch wieder wegkommt.",
   undermine: "Frag dich, was die Figur deckt, die gleich geschlagen werden kann.",
   mateThreat: "Prüfe nach jedem Zug des Gegners, ob er mit dem nächsten Zug matt setzen könnte.",
-};
+});
 
-export const KNIGHT_TIP =
-  "Ein Springer trifft von einem Feld aus nur Figuren auf Feldern derselben Farbe. Achte darauf, wenn König, Dame und Türme so stehen.";
+export const KNIGHT_TIP = t(
+  "Ein Springer trifft von einem Feld aus nur Figuren auf Feldern derselben Farbe. Achte darauf, wenn König, Dame und Türme so stehen.",
+);

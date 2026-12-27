@@ -6,6 +6,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { HINT_KEY, onKeys } from "../core/shortcuts.js";
 import { sounds } from "../core/sounds.js";
 import { sleep } from "../core/util.js";
@@ -22,9 +23,9 @@ const MIN_REPLY_MS = 600;
 const DEFAULTS = { level: 800, side: "w" };
 
 const SIDES = [
-  ["w", "Weiß", ["wK"]],
-  ["b", "Schwarz", ["bK"]],
-  ["random", "Zufall", ["wK", "bK"]],
+  ["w", t("Weiß"), ["wK"]],
+  ["b", t("Schwarz"), ["bK"]],
+  ["random", t("Zufall"), ["wK", "bK"]],
 ];
 
 /** Zeichnet die Auswahl oder die Partie. */
@@ -50,7 +51,7 @@ function renderSetup(page, rerender) {
     min: 0,
     max: LEVELS.length - 1,
     step: 1,
-    "aria-label": "Stufe",
+    "aria-label": t("Stufe"),
     oninput: () => showLevel(+range.value),
   });
 
@@ -105,7 +106,7 @@ function renderSetup(page, rerender) {
   showLevel(index);
 
   page.append(
-    el("div", { class: "head" }, el("h1", null, "Gegen Stockfish spielen")),
+    el("div", { class: "head" }, el("h1", null, t("Gegen Stockfish spielen"))),
     el(
       "div",
       { class: "card play-level" },
@@ -113,16 +114,16 @@ function renderSetup(page, rerender) {
         "div",
         { class: "play-level-head" },
         number,
-        el("div", null, name, el("div", { class: "muted" }, "Regler ziehen oder Stufe anklicken")),
+        el("div", null, name, el("div", { class: "muted" }, t("Regler ziehen oder Stufe anklicken"))),
       ),
       slider,
     ),
     el(
       "div",
       { class: "card play-options" },
-      el("b", null, "Du spielst"),
+      el("b", null, t("Du spielst")),
       el("div", { class: "play-sides" }, sideButtons),
-      el("button", { class: "btn big-btn", onclick: start }, "Partie starten"),
+      el("button", { class: "btn big-btn", onclick: start }, t("Partie starten")),
     ),
   );
 }
@@ -130,24 +131,32 @@ function renderSetup(page, rerender) {
 /** Ergebnis der Partie als { cls, title, text }, null solange sie läuft. */
 function resultOf(chess, play) {
   if (play.resigned) {
-    return { cls: "bad", title: "Aufgegeben", text: "Stockfish gewinnt." };
+    return { cls: "bad", title: t("Aufgegeben"), text: t("Stockfish gewinnt.") };
   }
   if (chess.isCheckmate()) {
     return chess.turn() === play.color
-      ? { cls: "bad", title: "Schachmatt", text: "Stockfish gewinnt." }
-      : { cls: "ok", title: "Schachmatt!", text: "Du hast gewonnen." };
+      ? { cls: "bad", title: t("Schachmatt"), text: t("Stockfish gewinnt.") }
+      : { cls: "ok", title: t("Schachmatt!"), text: t("Du hast gewonnen.") };
   }
   if (chess.isStalemate()) {
-    return { cls: "", title: "Remis durch Patt", text: "Wer am Zug ist, hat keinen erlaubten Zug mehr." };
+    return {
+      cls: "",
+      title: t("Remis durch Patt"),
+      text: t("Wer am Zug ist, hat keinen erlaubten Zug mehr."),
+    };
   }
   if (chess.isThreefoldRepetition()) {
-    return { cls: "", title: "Remis", text: "Dreimal dieselbe Stellung." };
+    return { cls: "", title: t("Remis"), text: t("Dreimal dieselbe Stellung.") };
   }
   if (chess.isInsufficientMaterial()) {
-    return { cls: "", title: "Remis", text: "Mit diesen Figuren kann keiner mehr mattsetzen." };
+    return { cls: "", title: t("Remis"), text: t("Mit diesen Figuren kann keiner mehr mattsetzen.") };
   }
   if (chess.isDraw()) {
-    return { cls: "", title: "Remis", text: "50 Züge lang wurde nichts geschlagen und kein Bauer gezogen." };
+    return {
+      cls: "",
+      title: t("Remis"),
+      text: t("50 Züge lang wurde nichts geschlagen und kein Bauer gezogen."),
+    };
   }
   return null;
 }
@@ -243,16 +252,16 @@ function renderGame(page, rerender) {
     });
 
     const lead = whiteLead(new Chess(fen)) * (me === "w" ? 1 : -1);
-    drawStrip(opponentStrip, opponent, "Stockfish", "Stufe " + level.elo, shownHistory, -lead);
-    drawStrip(myStrip, me, "Du", "", shownHistory, lead);
+    drawStrip(opponentStrip, opponent, t("Stockfish"), t("Stufe ") + level.elo, shownHistory, -lead);
+    drawStrip(myStrip, me, t("Du"), "", shownHistory, lead);
 
     const title = result
       ? result.title
       : state.error
-        ? "Stockfish antwortet nicht"
+        ? t("Stockfish antwortet nicht")
         : myTurn
-          ? "Du bist am Zug"
-          : "Stockfish überlegt …";
+          ? t("Du bist am Zug")
+          : t("Stockfish überlegt …");
 
     statusCard.className = "card play-status " + (result?.cls ?? "");
     statusCard.replaceChildren(
@@ -260,14 +269,14 @@ function renderGame(page, rerender) {
         el("h2", null, title),
         result ? el("p", null, result.text) : null,
         !result && state.error
-          ? el("button", { class: "link", onclick: reply }, "Noch einmal versuchen")
+          ? el("button", { class: "link", onclick: reply }, t("Noch einmal versuchen"))
           : null,
         isLive
           ? null
           : el(
               "button",
               { class: "link", onclick: () => view(null) },
-              "Du siehst eine frühere Stellung. Zurück zur aktuellen",
+              t("Du siehst eine frühere Stellung. Zurück zur aktuellen"),
             ),
       ].filter(Boolean),
     );
@@ -302,15 +311,15 @@ function renderGame(page, rerender) {
           disabled: !myTurn || !isLive || state.hinting || !!state.hint,
           onclick: giveHint,
         },
-        state.hinting ? "Sucht …" : "Hinweis geben",
+        state.hinting ? t("Sucht …") : t("Hinweis geben"),
       ),
-      el("button", { class: "btn ghost", disabled: !canTakeBack, onclick: takeBack }, "↩ Zug zurück"),
+      el("button", { class: "btn ghost", disabled: !canTakeBack, onclick: takeBack }, t("↩ Zug zurück")),
       result || !history.length
-        ? el("button", { class: "btn ghost", disabled: true }, "Aufgeben")
-        : ask("resign", "Aufgeben", "Wirklich aufgeben?", resign),
+        ? el("button", { class: "btn ghost", disabled: true }, t("Aufgeben"))
+        : ask("resign", t("Aufgeben"), t("Wirklich aufgeben?"), resign),
       result || !history.length
-        ? el("button", { class: "btn" + (result ? "" : " ghost"), onclick: newGame }, "Neue Partie")
-        : ask("new", "Neue Partie", "Diese abbrechen?", newGame),
+        ? el("button", { class: "btn" + (result ? "" : " ghost"), onclick: newGame }, t("Neue Partie"))
+        : ask("new", t("Neue Partie"), t("Diese abbrechen?"), newGame),
     );
   }
 
@@ -339,7 +348,7 @@ function renderGame(page, rerender) {
     }
 
     moveList.replaceChildren(
-      ...(rows.length ? rows : [el("div", { class: "muted play-empty" }, "Noch keine Züge")]),
+      ...(rows.length ? rows : [el("div", { class: "muted play-empty" }, t("Noch keine Züge"))]),
     );
 
     // Nur die Liste rollen, nicht die ganze Seite

@@ -3,12 +3,13 @@
 // Seite einer einzelnen Partie: Brett, Zugliste, Bewertungskurve, Auswertung und Erklärungen.
 
 import { el, svg } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { onKeys } from "../core/shortcuts.js";
 import { fmtDateTime, fmtNumber, TIME_CLASSES } from "../core/util.js";
 import { dbPut } from "../core/database.js";
 import { GRADE_COLORS, gradeIcon } from "../core/icons.js";
 import { figurine, formatEval, lineText, winPercent } from "../analysis/notation.js";
-import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
+import { MISTAKE_CATEGORIES, mistakeText } from "../analysis/mistakes.js";
 import { movesOf, pvList } from "../analysis/game-analysis.js";
 import { gapBetweenTopTwo } from "../analysis/uci.js";
 import {
@@ -45,25 +46,26 @@ import { compareWithCourse } from "../training/course-compare.js";
 import { brilliantText, resolveSacrifice } from "../explain/brilliant-text.js";
 
 const GRADE_TEXTS = {
-  brilliant: "brillant",
-  great: "großartig",
-  best: "der beste Zug",
-  excellent: "ausgezeichnet",
-  good: "gut",
-  book: "Theorie",
-  inaccuracy: "eine Ungenauigkeit",
-  mistake: "ein Fehler",
-  miss: "eine verpasste Chance",
-  blunder: "ein Patzer",
+  brilliant: t("brillant"),
+  great: t("großartig"),
+  best: t("der beste Zug"),
+  excellent: t("ausgezeichnet"),
+  good: t("gut"),
+  book: t("Theorie##im Satz"),
+  inaccuracy: t("eine Ungenauigkeit"),
+  mistake: t("ein Fehler"),
+  miss: t("eine verpasste Chance"),
+  blunder: t("ein Patzer"),
 };
 
 const GRADE_COMMENTS = {
-  great:
+  great: t(
     "Der einzige Zug, der hier wirklich funktioniert. Jeder andere Zug wäre deutlich schlechter gewesen.",
-  best: "Genau diesen Zug hätte auch Stockfish gespielt.",
-  excellent: "Fast so gut wie der beste Zug.",
-  good: "Ein solider Zug. Es gab aber noch etwas Genaueres.",
-  book: "Ein bekannter Zug aus der Eröffnungstheorie.",
+  ),
+  best: t("Genau diesen Zug hätte auch Stockfish gespielt."),
+  excellent: t("Fast so gut wie der beste Zug."),
+  good: t("Ein solider Zug. Es gab aber noch etwas Genaueres."),
+  book: t("Ein bekannter Zug aus der Eröffnungstheorie."),
 };
 
 const BAD_GRADES = ["inaccuracy", "mistake", "miss", "blunder"];
@@ -80,8 +82,8 @@ export function render(page, rerender, param, query) {
       el(
         "div",
         { class: "card center" },
-        el("h2", null, "Partie nicht gefunden"),
-        el("a", { class: "link", href: "#/partien" }, "Zur Partienliste"),
+        el("h2", null, t("Partie nicht gefunden")),
+        el("a", { class: "link", href: "#/partien" }, t("Zur Partienliste")),
       ),
     );
     return;
@@ -204,7 +206,7 @@ export function render(page, rerender, param, query) {
           el("span", { class: "colorpip " + color }),
           el("b", null, name),
           el("span", { class: "muted" }, rating || ""),
-          isMine ? el("span", { class: "you" }, "DU") : null,
+          isMine ? el("span", { class: "you" }, t("DU")) : null,
         ),
         el(
           "div",
@@ -213,9 +215,9 @@ export function render(page, rerender, param, query) {
           el(
             "div",
             { class: "acc-meta" },
-            el("div", { class: "muted small" }, "Genauigkeit"),
+            el("div", { class: "muted small" }, t("Genauigkeit")),
             el("div", { class: "acc-elo" }, el("b", null, estimateRating(accuracy, rating) ?? "–")),
-            el("div", { class: "muted small" }, "Elo, geschätzt"),
+            el("div", { class: "muted small" }, t("Elo, geschätzt")),
           ),
         ),
       );
@@ -251,19 +253,21 @@ export function render(page, rerender, param, query) {
                 drawSummary();
               },
             },
-            showAllGrades ? "Weniger zeigen" : "Alle Zugarten zeigen",
+            showAllGrades ? t("Weniger zeigen") : t("Alle Zugarten zeigen"),
           ),
         ),
-        el("div", { class: "ph-title" }, "Genauigkeit nach Phase"),
-        phaseRow("Eröffnung", 0, bounds.mid),
-        phaseRow("Mittelspiel", bounds.mid, bounds.end),
-        phaseRow("Endspiel", bounds.end, moves.length),
+        el("div", { class: "ph-title" }, t("Genauigkeit nach Phase")),
+        phaseRow(t("Eröffnung"), 0, bounds.mid),
+        phaseRow(t("Mittelspiel"), bounds.mid, bounds.end),
+        phaseRow(t("Endspiel"), bounds.end, moves.length),
         el(
           "div",
           { class: "muted small", style: { marginTop: "16px" } },
           analysis.gp
-            ? "Genauigkeit, Spielstärke und Einstufung der Züge sind eigene Schätzungen mit Stockfish. Sie weichen von chess.com ab."
-            : "Stockfish sucht noch nach großartigen Zügen …",
+            ? t(
+                "Genauigkeit, Spielstärke und Einstufung der Züge sind eigene Schätzungen mit Stockfish. Sie weichen von chess.com ab.",
+              )
+            : t("Stockfish sucht noch nach großartigen Zügen …"),
         ),
         engineNote(accuracy),
       ),
@@ -275,14 +279,14 @@ export function render(page, rerender, param, query) {
     return el(
       "div",
       { class: "muted small enginenote" },
-      `Geprüft mit Stockfish 19, ${ENGINE_LABELS[analysis.sf || "lite"]}, Tiefe ${analysis.depth}. `,
+      t`Geprüft mit Stockfish 19, ${ENGINE_LABELS[analysis.sf || "lite"]}, Tiefe ${analysis.depth}. `,
       analysis.vor?.acc != null && accuracy != null
-        ? `Mit Lite waren es für dich ${fmtNumber(analysis.vor.acc)} % und ${analysis.vor.n} Fehler, jetzt ${fmtNumber(accuracy)} % und ${analysis.mistakes.length} Fehler.`
+        ? t`Mit Lite waren es für dich ${fmtNumber(analysis.vor.acc)} % und ${analysis.vor.n} Fehler, jetzt ${fmtNumber(accuracy)} % und ${analysis.mistakes.length} Fehler.`
         : null,
       engineInfo.kind !== "voll" || analysis.sf === "voll"
         ? null
         : isReanalysisQueued(game.id)
-          ? "Die volle Version prüft gerade …"
+          ? t("Die volle Version prüft gerade …")
           : el(
               "button",
               {
@@ -292,7 +296,7 @@ export function render(page, rerender, param, query) {
                   drawSummary();
                 },
               },
-              "Mit der vollen Version neu prüfen",
+              t("Mit der vollen Version neu prüfen"),
             ),
     );
   }
@@ -369,7 +373,9 @@ export function render(page, rerender, param, query) {
 
     const sacrifice = sacrificeCache.get(index);
     if (!sacrifice) {
-      return "Ein Opfer, das der Gegner nicht ungestraft annehmen kann. Es war der beste Zug in der Stellung.";
+      return t(
+        "Ein Opfer, das der Gegner nicht ungestraft annehmen kann. Es war der beste Zug in der Stellung.",
+      );
     }
 
     try {
@@ -379,7 +385,7 @@ export function render(page, rerender, param, query) {
         evAfter: analysis.ev[index + 1],
       });
     } catch {
-      return "Ein Opfer, das der Gegner nicht ungestraft annehmen kann.";
+      return t("Ein Opfer, das der Gegner nicht ungestraft annehmen kann.");
     }
   }
 
@@ -419,7 +425,7 @@ export function render(page, rerender, param, query) {
     pstrip.setAcc = () => {
       const accuracy = analysis ? gameAccuracy(analysis, color) : null;
       accpill.style.display = accuracy == null ? "none" : "";
-      accpill.textContent = accuracy == null ? "" : fmtNumber(accuracy, 1) + " %";
+      accpill.textContent = accuracy == null ? "" : fmtNumber(accuracy, 1) + t(" %");
       accpill.classList.toggle("mine", !!isMine);
     };
 
@@ -527,13 +533,13 @@ export function render(page, rerender, param, query) {
   const nav = el(
     "div",
     { class: "nav navbar" },
-    el("button", { onclick: () => goTo(0), title: "Anfang" }, "⏮"),
+    el("button", { onclick: () => goTo(0), title: t("Anfang") }, "⏮"),
     el(
       "button",
       {
         onclick: () =>
           explorer.active ? explorer.back() : linePlayer.active ? linePlayer.step(-1) : goTo(ply - 1),
-        title: "Zurück (Pfeil links)",
+        title: t("Zurück (Pfeil links)"),
       },
       "◀",
     ),
@@ -541,11 +547,11 @@ export function render(page, rerender, param, query) {
       "button",
       {
         onclick: () => (linePlayer.active ? linePlayer.step(1) : goTo(ply + 1)),
-        title: "Vor (Pfeil rechts)",
+        title: t("Vor (Pfeil rechts)"),
       },
       "▶",
     ),
-    el("button", { onclick: () => goTo(moves.length), title: "Ende" }, "⏭"),
+    el("button", { onclick: () => goTo(moves.length), title: t("Ende") }, "⏭"),
     el(
       "button",
       {
@@ -557,7 +563,7 @@ export function render(page, rerender, param, query) {
           }
         },
       },
-      "Nächster Fehler ▸",
+      t("Nächster Fehler ▸"),
     ),
   );
 
@@ -569,12 +575,12 @@ export function render(page, rerender, param, query) {
       el(
         "div",
         null,
-        el("h1", null, `Partie gegen ${game.opp}`),
+        el("h1", null, t`Partie gegen ${game.opp}`),
         el(
           "div",
           { class: "muted" },
           el("span", { class: "res " + game.result }, RESULT_LABELS[game.result][0]),
-          ` ${RESULT_LABELS[game.result]} · ${game.me ? "Paris 1858" : `${TIME_CLASSES[game.tc] || game.tc} · ${fmtDateTime(game.end)}`} · ${game.opening}`,
+          ` ${RESULT_LABELS[game.result]} · ${game.me ? "Paris 1858" : `${TIME_CLASSES[game.tc] || game.tc} · ${fmtDateTime(game.end)}`} · ${t(game.opening)}`,
         ),
       ),
       el(
@@ -584,10 +590,10 @@ export function render(page, rerender, param, query) {
           ? el(
               "a",
               { class: "btn ghost", href: game.url, target: "_blank", rel: "noopener" },
-              "Auf chess.com öffnen",
+              t("Auf chess.com öffnen"),
             )
           : null,
-        el("a", { class: "btn ghost", href: "#/partien" }, "Zurück"),
+        el("a", { class: "btn ghost", href: "#/partien" }, t("Zurück")),
       ),
     ),
     el(
@@ -615,14 +621,16 @@ export function render(page, rerender, param, query) {
           el(
             "span",
             null,
-            el("b", null, "Beste Züge zeigen"),
-            el("span", { class: "muted small" }, " Grüner Pfeil bei jedem Zug, der nicht der beste war"),
+            el("b", null, t("Beste Züge zeigen")),
+            el("span", { class: "muted small" }, t(" Grüner Pfeil bei jedem Zug, der nicht der beste war")),
           ),
         ),
         el(
           "div",
           { class: "muted small tryhint" },
-          "Tipp: Du kannst jeden legalen Zug ausprobieren. Zieh für die Seite am Zug weiter, oder nimm eine Figur der Seite, die gerade gezogen hat, um statt des gespielten Zugs einen anderen zu spielen.",
+          t(
+            "Tipp: Du kannst jeden legalen Zug ausprobieren. Zieh für die Seite am Zug weiter, oder nimm eine Figur der Seite, die gerade gezogen hat, um statt des gespielten Zugs einen anderen zu spielen.",
+          ),
         ),
       ),
       el(
@@ -677,8 +685,8 @@ export function render(page, rerender, param, query) {
     const overlays = [];
 
     for (const [label, start] of [
-      ["Mittelspiel", bounds.mid],
-      ["Endspiel", bounds.end],
+      [t("Mittelspiel"), bounds.mid],
+      [t("Endspiel"), bounds.end],
     ]) {
       if (start > 0 && start < lastIndex) {
         svgElement.append(
@@ -801,8 +809,8 @@ export function render(page, rerender, param, query) {
     tabs.replaceChildren(
       ...(hasAnalysis
         ? [
-            ["sum", "Auswertung"],
-            ["moves", "Züge"],
+            ["sum", t("Auswertung")],
+            ["moves", t("Züge")],
           ].map(([value, label]) =>
             el(
               "button",
@@ -916,12 +924,12 @@ export function render(page, rerender, param, query) {
               el(
                 "div",
                 null,
-                el("b", null, `${figurine(move.san)} ist ${GRADE_TEXTS[badGrade]}`),
+                el("b", null, t`${figurine(move.san)} ist ${GRADE_TEXTS[badGrade]}`),
                 el("div", { class: "coach-tag" }, category.label),
               ),
               evalChip(`${formatEval(analysis.ev[ply - 1])} → ${formatEval(analysis.ev[ply])}`),
             ),
-            explanation ? whyBox(explanation, { play }) : el("p", null, mistake.text),
+            explanation ? whyBox(explanation, { play }) : el("p", null, mistakeText(mistake)),
             el(
               "div",
               { class: "row" },
@@ -931,7 +939,7 @@ export function render(page, rerender, param, query) {
                   class: "btn",
                   href: "#/fehler/gemischt?p=" + encodeURIComponent(game.id + ":" + mistake.ply),
                 },
-                "Als Puzzle üben",
+                t("Als Puzzle üben"),
               ),
             ),
           ),
@@ -955,14 +963,14 @@ export function render(page, rerender, param, query) {
                   "b",
                   null,
                   ply === 0
-                    ? "Analyse der Partie"
-                    : `${figurine(move.san)} ist ${grade ? GRADE_TEXTS[grade] : "gespielt"}`,
+                    ? t("Analyse der Partie")
+                    : t`${figurine(move.san)} ist ${grade ? GRADE_TEXTS[grade] : t("gespielt")}`,
                 ),
                 move
                   ? el(
                       "div",
                       { class: "coach-tag" },
-                      (move.color === game.color ? "Dein Zug" : "Zug des Gegners") +
+                      (move.color === game.color ? t("Dein Zug") : t("Zug des Gegners")) +
                         (isBadMove && explanation?.mist && explanation.mist.sev !== "inaccuracy"
                           ? " · " + MISTAKE_CATEGORIES[explanation.mist.cat].label
                           : ""),
@@ -976,8 +984,8 @@ export function render(page, rerender, param, query) {
                   "p",
                   null,
                   mistakeCount
-                    ? `Stockfish hat ${blunders} Patzer und ${mistakeCount - blunders} weitere Fehler von dir gefunden. Mit „Nächster Fehler“ springst du direkt hin.`
-                    : "Stockfish hat keine klaren Fehler von dir gefunden. Stark gespielt!",
+                    ? t`Stockfish hat ${blunders} Patzer und ${mistakeCount - blunders} weitere Fehler von dir gefunden. Mit „Nächster Fehler“ springst du direkt hin.`
+                    : t("Stockfish hat keine klaren Fehler von dir gefunden. Stark gespielt!"),
                 )
               : grade === "brilliant"
                 ? el("p", null, brilliantNote(ply - 1))
@@ -987,7 +995,7 @@ export function render(page, rerender, param, query) {
                     ? el(
                         "div",
                         { class: "line" },
-                        el("span", { class: "muted small" }, "Besser war (grüner Pfeil) "),
+                        el("span", { class: "muted small" }, t("Besser war (grüner Pfeil) ")),
                         el("div", null, lineText(fens[ply - 1], pvList(analysis.ev[ply - 1]), 5)),
                       )
                     : GRADE_COMMENTS[grade]
@@ -997,7 +1005,7 @@ export function render(page, rerender, param, query) {
               ? el(
                   "div",
                   { class: "line" },
-                  el("span", { class: "muted small" }, "Bester Zug jetzt "),
+                  el("span", { class: "muted small" }, t("Bester Zug jetzt ")),
                   showBest
                     ? el("div", null, lineText(fens[ply], pvList(analysis.ev[ply]), 5))
                     : el(
@@ -1022,7 +1030,7 @@ export function render(page, rerender, param, query) {
               ? el(
                   "div",
                   { class: "line" },
-                  el("span", { class: "muted small" }, "Am besten war (grüner Pfeil) "),
+                  el("span", { class: "muted small" }, t("Am besten war (grüner Pfeil) ")),
                   el("div", null, lineText(fens[ply - 1], [analysis.ev[ply - 1].b], 1)),
                 )
               : null,
@@ -1035,22 +1043,22 @@ export function render(page, rerender, param, query) {
         el(
           "div",
           { class: "card coach" },
-          el("h3", null, "Noch nicht analysiert"),
+          el("h3", null, t("Noch nicht analysiert")),
           canAnalyze(game)
-            ? el("p", { class: "muted" }, "Stockfish hat diese Partie noch nicht geprüft.")
-            : el("p", { class: "muted" }, "Diese Partie kann nicht analysiert werden."),
+            ? el("p", { class: "muted" }, t("Stockfish hat diese Partie noch nicht geprüft."))
+            : el("p", { class: "muted" }, t("Diese Partie kann nicht analysiert werden.")),
           canAnalyze(game)
             ? el(
                 "button",
                 {
                   class: "btn",
                   onclick: (event) => {
-                    event.target.textContent = "Analyse läuft …";
+                    event.target.textContent = t("Analyse läuft …");
                     event.target.disabled = true;
                     analyzeFirst(game.id);
                   },
                 },
-                running ? "Als Nächstes analysieren" : "Jetzt analysieren",
+                running ? t("Als Nächstes analysieren") : t("Jetzt analysieren"),
               )
             : null,
         ),

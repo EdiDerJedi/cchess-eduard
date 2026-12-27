@@ -3,6 +3,7 @@
 // Holt neue Partien von chess.com, ohne unnötig oft anzufragen.
 // store.feed.stand = bis zu diesem Zeitpunkt (ms) sind alle Partien geladen.
 
+import { t } from "../core/i18n.js";
 import { sleep } from "../core/util.js";
 import { dbGet, dbGetAll, dbPut } from "../core/database.js";
 import { cachedUntil, monthEnd, monthOf, nextSource } from "../chesscom/feed-timing.js";
@@ -64,7 +65,7 @@ export function wake(awayMs) {
 /** Knopf „Jetzt prüfen“. */
 export async function refreshNow() {
   if (!syncPromise && store.settings.username) {
-    setSync({ state: "loading", msg: "Suche neue Partien …" });
+    setSync({ state: "loading", msg: t("Suche neue Partien …") });
     await sleep(400);
     return sync(Date.now() - 3000);
   }
@@ -106,7 +107,7 @@ async function syncFeed(feed) {
 
     // Erster Start: alles laden
     if (!feed.stand) {
-      report("Lade Partien …");
+      report(t("Lade Partien …"));
       added = await firstLoad(username, feed, report);
       didFetch = true;
     }
@@ -135,7 +136,7 @@ async function syncFeed(feed) {
         break;
       }
 
-      report("Suche neue Partien …");
+      report(t("Suche neue Partien …"));
 
       if (source.at) {
         await sleep(source.at - now);
@@ -185,9 +186,9 @@ async function syncFeed(feed) {
     setSync({
       state: "error",
       msg: error.notFound
-        ? `Den Spieler „${username}“ gibt es auf chess.com nicht.`
+        ? t`Den Spieler „${username}“ gibt es auf chess.com nicht.`
         : error instanceof SyntaxError
-          ? "Die Antwort von chess.com war unlesbar."
+          ? t("Die Antwort von chess.com war unlesbar.")
           : error.message,
     });
   }
@@ -227,7 +228,7 @@ async function firstLoad(username, feed, report) {
 
   for (const [index, month] of months.entries()) {
     if (months.length > 1) {
-      report(`Lade Partien … Monat ${index + 1} von ${months.length}`);
+      report(t`Lade Partien … Monat ${index + 1} von ${months.length}`);
     }
     const { games, stand: monthStand } = await withRetry(() =>
       loadGames(feedUrls(username, month).list, username),
