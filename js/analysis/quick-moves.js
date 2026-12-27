@@ -420,3 +420,28 @@ export function quickMoves(pgn, maxPlies = Infinity) {
 
   return moves;
 }
+
+const SAN_START = /^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8]|[O0]-[O0])/;
+
+/**
+ * Anzahl der Züge wie in der Zugliste: Weiß und Schwarz zusammen zählen als einer. Ohne Züge 0.
+ * Zählt nur den Text, ohne die Züge zu prüfen. Das reicht für die Partienliste und kostet kaum Zeit.
+ */
+export function countMoves(pgn) {
+  let text = (pgn || "")
+    .replace(/^\s*\[.*\]\s*$/gm, " ")
+    .replace(/\{[^}]*\}/g, " ")
+    .replace(/;.*$/gm, " ");
+
+  // Varianten können weitere Varianten enthalten, deshalb von innen nach außen entfernen
+  while (/\([^()]*\)/.test(text)) {
+    text = text.replace(/\([^()]*\)/g, " ");
+  }
+
+  const sans = text
+    .replace(/\d+\.+/g, " ")
+    .split(/\s+/)
+    .filter((part) => SAN_START.test(part));
+
+  return Math.ceil(sans.length / 2);
+}

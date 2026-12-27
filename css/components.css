@@ -508,6 +508,18 @@ td.acc {
   white-space: nowrap;
 }
 
+td.move-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* In schmalen Fenstern fehlt der Platz für diese Spalte */
+@media (max-width: 899px) {
+  td.move-count {
+    display: none;
+  }
+}
+
 .caret {
   display: inline-block;
   width: 18px;
