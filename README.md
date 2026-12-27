@@ -92,6 +92,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 | eine neue Seite | Datei in `js/views/` anlegen und in `js/main.js` bei `ROUTES` eintragen, für einen Reiter auch bei `AREAS` |
 | Eröffnungen ergänzen | `js/data/opening-courses.js` |
 | Endspiel-Lektionen ergänzen | `js/data/endgame-lessons.js` |
+| Spielstärken unter „Spielen“ | `js/training/play-levels.js` |
 | Merksätze zu Fehlern ändern | `js/data/mistake-tips.js` |
 | Grenzen für Fehler und Patzer | `js/analysis/mistakes.js` |
 | Grenzen für brillante und großartige Züge | `js/analysis/grades.js` |

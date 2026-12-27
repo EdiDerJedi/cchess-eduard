@@ -219,6 +219,32 @@
     border-top: 3px solid var(--lv);
   }
 
+  /* Regler für die Stufe unter „Spielen“, im selben Neongrün */
+  & .play-level {
+    background: linear-gradient(180deg, #141512, #0d0e0c);
+  }
+
+  & .play-slider {
+    --slider-on: #a6f56b;
+    --slider-off: #3d4136;
+    --slider-thumb: #f2ffe8;
+    --slider-glow: 0 0 16px 3px rgb(141 255 74 / 0.6);
+  }
+
+  & .play-sides button {
+    border-width: 1px;
+  }
+
+  & .play-sides button[aria-pressed="true"] {
+    background: #33402a;
+    box-shadow: 0 0 16px rgb(129 182 76 / 0.35);
+  }
+
+  /* Schwarze Figuren neben dem Brett brauchen einen hellen Rand */
+  & .play-captured .pc[class*=" b"] {
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+  }
+
   /* Weiße Schrift braucht dunklere Flächen als die Textfarben */
   & .res.win {
     background: #4f7d28;

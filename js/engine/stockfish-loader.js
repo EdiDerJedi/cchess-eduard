@@ -250,10 +250,10 @@ let liteModule = null;
 /**
  * Liefert das übersetzte Modul, jede Version wird nur einmal geladen.
  * waitForFull = true wartet auf die volle Version (Analyse der Partien). Sonst springt Lite ein, solange
- * sie noch lädt (Training und eigene Varianten).
+ * sie noch lädt (Training und eigene Varianten). onlyLite = true nimmt immer Lite.
  */
-export async function getModule(waitForFull) {
-  if (engineInfo.kind === "voll" && (waitForFull || isFullReady())) {
+export async function getModule(waitForFull, onlyLite = false) {
+  if (!onlyLite && engineInfo.kind === "voll" && (waitForFull || isFullReady())) {
     try {
       return { kind: "voll", module: await fullModule };
     } catch {

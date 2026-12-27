@@ -19,6 +19,7 @@ export const store = {
   trainerErr: {},
   endgames: {},
   tactics: {},
+  play: null, // Partie gegen Stockfish, siehe js/views/play.js
   games: [],
   byId: new Map(),
   analysis: new Map(),

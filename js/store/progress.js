@@ -40,6 +40,12 @@ export async function saveTactics(progress) {
   emit("puzzles");
 }
 
+/** Partie gegen Stockfish: Stufe, Farbe und bisherige Züge. */
+export const savePlay = (play) => {
+  store.play = play;
+  return dbPut("meta", { id: "play", value: play });
+};
+
 export async function saveTrainerErrors() {
   await dbPut("meta", { id: "trainerErr", value: store.trainerErr });
 }
