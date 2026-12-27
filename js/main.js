@@ -11,6 +11,7 @@ import { emit, on, store } from "./store/state.js";
 import { loadAll } from "./store/games.js";
 import { autoRefresh, isWaitingForFeed, pendingGameTime, refreshNow, wake } from "./store/sync.js";
 import {
+  firstBatchProgress,
   isRechecking,
   minutesLeft,
   openPuzzleCount,
@@ -310,7 +311,9 @@ function renderStatus() {
 
   // Die Nachprüfung erst zeigen, wenn jede Partie einmal analysiert ist
   const showRecheck = isRechecking() && openRechecks > 0 && analysisProgress.done >= analysisProgress.total;
-  const shown = showRecheck ? recheck : analysisProgress;
+  const firstBatch = firstBatchProgress();
+  const isFirstBatch = firstBatch && firstBatch.done < firstBatch.total;
+  const shown = showRecheck ? recheck : isFirstBatch ? firstBatch : analysisProgress;
   const hasWork = analysisProgress.done < analysisProgress.total || openPuzzleCount() > 0 || showRecheck;
   const percent = shown.total ? Math.round((100 * shown.done) / shown.total) : 0;
   const minutes = showRecheck && store.an.running ? minutesLeft(openRechecks) : null;
@@ -368,8 +371,19 @@ function renderStatus() {
               { class: "muted small" },
               showRecheck
                 ? `${recheck.done} von ${recheck.total} Partien mit der vollen Version neu geprüft${minutes ? `, noch etwa ${minutes} Min.` : ""}`
-                : `${analysisProgress.done} von ${analysisProgress.total} Partien`,
+                : isFirstBatch
+                  ? `${firstBatch.done} von deinen neuesten ${firstBatch.total} Partien`
+                  : `${analysisProgress.done} von ${analysisProgress.total} Partien`,
             ),
+            firstBatch && hasWork && !showRecheck
+              ? el(
+                  "div",
+                  { class: "muted small" },
+                  isFirstBatch
+                    ? "Danach folgen die älteren im Hintergrund."
+                    : `Deine neuesten ${firstBatch.total} sind fertig, du kannst loslegen.`,
+                )
+              : null,
             openRechecks && !isRechecking()
               ? el(
                   "div",
