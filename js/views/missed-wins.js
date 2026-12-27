@@ -11,6 +11,7 @@ import { REASON_LABELS } from "../stats/summary.js";
 import { createEngineTrainer, formatEvalFor } from "../components/engine-trainer.js";
 import { saveWinProgress, winningPosition, winProgress } from "../training/missed-wins.js";
 import { nextInPile } from "../training/mistake-areas.js";
+import { isRepeat, nextRepeat, REPEAT_LABEL, solvedText } from "../training/repeat.js";
 import { turnHead } from "../components/mascot.js";
 
 /** Eine Gewinnstellung gegen Stockfish zu Ende spielen. */
@@ -32,6 +33,7 @@ export function renderTrainer(page, rerender, id) {
   }
 
   const color = game.color;
+  const repeat = isRepeat(winProgress(game.id), winProgress(game.id).won > 0);
 
   /** Knopf zur nächsten offenen Stellung. */
   const nextButton = () => {
@@ -64,12 +66,14 @@ export function renderTrainer(page, rerender, id) {
         `Du stehst auf Gewinn (${formatEvalFor(state.ev, color)}). Bring die Partie nach Hause.`,
         state.busy ? "denkt" : "froh",
       ),
-    note: () =>
+    note: () => [
+      repeat ? el("div", { class: "note" }, REPEAT_LABEL) : null,
       el(
         "div",
         { class: "note dim" },
         `In der Partie hast du hier ${game.result === "loss" ? "noch verloren" : "nur remis gespielt"} (${REASON_LABELS[game.reason] || game.reason}).`,
       ),
+    ],
     terminal(chess) {
       if (chess.isCheckmate()) {
         if (chess.turn() === color) {
@@ -132,7 +136,7 @@ export function renderTrainer(page, rerender, id) {
         return el(
           "p",
           { class: "muted small" },
-          `${state.helped ? "Mit Hilfe" : "Ohne Hilfe"} gewonnen. Die Stellung ist jetzt aus deinem Stapel.`,
+          `${state.helped ? "Mit Hilfe" : "Ohne Hilfe"} gewonnen. ${solvedText(winProgress(game.id))}`,
         );
       }
       return null;
@@ -151,13 +155,18 @@ export function renderTrainer(page, rerender, id) {
       ),
     ],
     async onEnd(outcome, state) {
-      if (state.counted) {
+      // Nach einer Niederlage kann man den Zug zurücknehmen und doch noch gewinnen. Das zählt auch
+      if (state.won || (state.counted && !outcome.win)) {
         return;
       }
-      state.counted = true;
       const progress = { ...winProgress(game.id) };
 
-      progress.tries++;
+      if (!state.counted) {
+        progress.tries++;
+      }
+      state.counted = true;
+      state.won = outcome.win;
+      progress.repeatAt = nextRepeat(progress, progress.won > 0, outcome.win);
 
       if (outcome.win) {
         progress.won++;

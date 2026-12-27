@@ -109,6 +109,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 | Grenzen für brillante und großartige Züge | `js/analysis/grades.js` |
 | Rechentiefe von Stockfish | in der App unter Einstellungen, Startwert in `js/store/state.js` |
 | Unterpunkte, Farben und Stapelgröße bei „Eigene Fehler“ | `js/training/mistake-areas.js` |
+| Wann gelöste eigene Fehler noch einmal kommen | `js/training/repeat.js` |
 | Ordner oder Anzahl der automatischen Sicherungen | `backup-files.mjs`, wann gesichert wird steht in `js/store/auto-backup.js` |
 | Stockfish-Version tauschen | siehe [Die große Stockfish-Datei](#die-große-stockfish-datei) |
 

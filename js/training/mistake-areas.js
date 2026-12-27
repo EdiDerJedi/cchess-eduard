@@ -1,14 +1,16 @@
 // mistake-areas.js
 //
 // Die sechs Unterpunkte von „Fehler“: Was kostet am meisten, und welche Stellungen sind dort dran?
-// Gezählt werden nur die letzten 100 Partien. Einmal selbst gelöst, ist eine Stellung aus dem Stapel weg.
+// Gezählt werden nur die letzten 100 Partien. Selbst Gelöstes verschwindet aus dem Stapel und kommt nach einer
+// Woche noch einmal dran (repeat.js), auch wenn die Partie dann schon älter ist.
 
 import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
 import { MIN_GAP } from "../analysis/uci.js";
 import { winPercent } from "../analysis/notation.js";
 import { store } from "../store/state.js";
 import { recentMistakes } from "./tactics.js";
-import { isFixed, openingMistakes } from "./opening-mistakes.js";
+import { isOpen, isRepeat } from "./repeat.js";
+import { fixProgress, isFixed, openingMistakes } from "./opening-mistakes.js";
 import { isMissedWin, winningPosition, winProgress } from "./missed-wins.js";
 
 /** So viele der neuesten analysierten Partien zählen. */
@@ -55,7 +57,7 @@ export const pileName = (id) =>
 export const isClearPuzzle = (puzzle) => puzzle.gap >= MIN_GAP;
 
 /** Selbst gelöst, auch mit Hinweis oder im zweiten Versuch. Mit „Lösen“ aufgedeckt zählt nicht. */
-const isSolved = (puzzle) => puzzle.solved > 0 || puzzle.last === "clean" || puzzle.last === "helped";
+export const isSolved = (puzzle) => puzzle.solved > 0 || puzzle.last === "clean" || puzzle.last === "helped";
 
 const byDrop = (a, b) => b.drop - a.drop || b.end - a.end;
 
@@ -78,6 +80,34 @@ function openingGroups(recentIds) {
         .map(({ g: game, m: mistake }) => ({ id: `${game.id}:${mistake.ply}`, drop: mistake.drop })),
     }))
     .filter((group) => group.items.length);
+}
+
+/** Offene Eröffnungsstellungen. Wiederholungen ohne neuen Fehler zählen mit ihrem größten Fehler. */
+function openOpenings(recentIds) {
+  const recent = new Map(openingGroups(recentIds).map((group) => [group.id, sumDrops(group.items)]));
+
+  return openingMistakes()
+    .filter((entry) => {
+      const progress = fixProgress(entry.id);
+      return isOpen(progress, isFixed(entry)) && (recent.has(entry.id) || progress.repeatAt != null);
+    })
+    .map((entry) => ({
+      id: entry.id,
+      drop: recent.get(entry.id) ?? Math.max(...entry.samples.map((sample) => sample.m.drop)),
+      end: entry.occ.at(-1).end,
+      repeat: isRepeat(fixProgress(entry.id), isFixed(entry)),
+    }));
+}
+
+/** Offene Partien aus „Verpasste Siege“. */
+function openWins(recentIds) {
+  const planned = Object.keys(store.wins || {}).filter(
+    (id) => winProgress(id).repeatAt != null && store.byId.has(id),
+  );
+
+  return recentWins(new Set([...recentIds, ...planned]))
+    .filter((win) => isOpen(winProgress(win.id), winProgress(win.id).won > 0))
+    .map((win) => ({ ...win, repeat: isRepeat(winProgress(win.id), winProgress(win.id).won > 0) }));
 }
 
 /** Verpasste Siege der letzten Partien. drop = Gewinnchance, die der Fehler gekostet hat, der den Sieg verspielt hat. */
@@ -173,7 +203,7 @@ export function mistakeAreas() {
 /**
  * Der Übungsstapel eines Unterpunkts, größter Fehler zuerst. Jeder Eintrag hat eine id: Puzzle, Partie
  * (Verpasste Siege) oder Eröffnungsstellung. unchecked = Stellungen, die Stockfish noch prüft,
- * solved = wie viele schon gelöst sind.
+ * solved = wie viele gelöst sind, repeats = fällige Wiederholungen im Stapel.
  */
 export function pile(id) {
   const recentIds = new Set(recentMistakes(RECENT_GAMES).ids);
@@ -182,40 +212,43 @@ export function pile(id) {
   let solved = 0;
 
   if (id === "siege") {
-    const wins = recentWins(recentIds);
-    entries = wins.filter((win) => !winProgress(win.id).won);
-    solved = wins.length - entries.length;
+    entries = openWins(recentIds);
+    solved = recentWins(recentIds).filter(
+      (win) => !isOpen(winProgress(win.id), winProgress(win.id).won > 0),
+    ).length;
+  } else if (id === "eroeffnung") {
+    entries = openOpenings(recentIds);
+    solved = openingGroups(recentIds).filter(
+      ({ id, entry }) => !isOpen(fixProgress(id), isFixed(entry)),
+    ).length;
   } else {
-    const groups = openingGroups(recentIds);
+    const area = AREAS.find((area) => area.id === id);
+    const inOpening = new Set(
+      area ? openingGroups(recentIds).flatMap((group) => group.items.map((item) => item.id)) : [],
+    );
 
-    if (id === "eroeffnung") {
-      entries = groups
-        .filter((group) => !isFixed(group.entry))
-        .map((group) => ({ id: group.id, drop: sumDrops(group.items), end: group.entry.occ.at(-1).end }));
-      solved = groups.length - entries.length;
-    } else {
-      const area = AREAS.find((area) => area.id === id);
-      const inOpening = new Set(area ? groups.flatMap((group) => group.items.map((item) => item.id)) : []);
+    const matches = (puzzle) =>
+      area
+        ? area.cats.includes(puzzle.cat) && !inOpening.has(puzzle.id)
+        : id === MIXED_PILE
+          ? !NON_TACTICAL.has(puzzle.cat)
+          : puzzle.cat === id;
 
-      const matches = (puzzle) =>
-        area
-          ? area.cats.includes(puzzle.cat) && !inOpening.has(puzzle.id)
-          : id === MIXED_PILE
-            ? !NON_TACTICAL.has(puzzle.cat)
-            : puzzle.cat === id;
+    const all = [...store.puzzles.values()].filter(
+      (puzzle) => (recentIds.has(puzzle.gameId) || puzzle.repeatAt != null) && matches(puzzle),
+    );
+    const open = all.filter((puzzle) => isOpen(puzzle, isSolved(puzzle)));
 
-      const all = [...store.puzzles.values()].filter(
-        (puzzle) => recentIds.has(puzzle.gameId) && matches(puzzle),
-      );
-      const open = all.filter((puzzle) => !isSolved(puzzle));
-
-      entries = open.filter(isClearPuzzle);
-      unchecked = open.filter((puzzle) => puzzle.gap == null).length;
-      solved = all.length - open.length;
-    }
+    entries = open
+      .filter(isClearPuzzle)
+      .map((puzzle) => ({ ...puzzle, repeat: isRepeat(puzzle, isSolved(puzzle)) }));
+    unchecked = open.filter((puzzle) => puzzle.gap == null).length;
+    solved = all.length - open.length;
   }
 
-  return { list: entries.sort(byDrop).slice(0, PILE_SIZE), unchecked, solved };
+  const list = entries.sort(byDrop).slice(0, PILE_SIZE);
+
+  return { list, unchecked, solved, repeats: list.filter((entry) => entry.repeat).length };
 }
 
 // Was in dieser Sitzung schon dran war, kommt erst wieder, wenn der Rest des Stapels durch ist
