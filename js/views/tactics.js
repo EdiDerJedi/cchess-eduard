@@ -24,7 +24,7 @@ import {
   THEMES,
   weightedThemes,
 } from "../training/tactics.js";
-import { turnHead } from "../components/mascot.js";
+import { turnHead } from "../components/turn-head.js";
 import { more } from "../components/more.js";
 import { factLine } from "../components/facts.js";
 
@@ -287,7 +287,6 @@ function renderPuzzle(container, current, { onDone, next }) {
             color,
             t`${color === "w" ? t("Weiß") : t("Schwarz")} am Zug`,
             state.idx > 1 ? t("Und wie geht es weiter?") : t("Finde den besten Zug."),
-            state.msg?.cls === "bad" ? "oh" : isWaiting ? "denkt" : "froh",
           ),
           view.theme
             ? el("div", { class: "msg info" }, `${themeById(view.theme).name}: ${themeById(view.theme).desc}`)

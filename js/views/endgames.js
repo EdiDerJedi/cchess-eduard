@@ -24,7 +24,7 @@ import {
 } from "../training/endgame-progress.js";
 import { HELP_LABELS, helpMarks } from "../training/endgame-marks.js";
 import { buildRound, GOAL_TEXTS, lessonRules } from "../training/endgame-rules.js";
-import { turnHead } from "../components/mascot.js";
+import { turnHead } from "../components/turn-head.js";
 import { factLine } from "../components/facts.js";
 
 const view = { round: null, help: true };
@@ -432,7 +432,6 @@ function renderDemo(page, lesson) {
                 color(),
                 t`Spiele ${figurine(step.san)}`,
                 t("Zieh die Figur entlang des Pfeils."),
-                message ? "oh" : "froh",
               )
             : el("div", { class: "muted" }, t("Der Gegner zieht …")),
         !isFinished && step.mine && step.note ? el("div", { class: "note" }, step.note) : null,
@@ -522,7 +521,6 @@ function renderPractice(page, lesson, rerender) {
           position.me,
           state.busy ? t("Der Gegner überlegt …") : t("Du bist am Zug"),
           t("Ziel: ") + GOAL_TEXTS[position.goal][0],
-          state.busy ? "denkt" : "froh",
         ),
       ),
     note: (state) => {

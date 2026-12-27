@@ -97,12 +97,6 @@
   --dock-on-ink: #c9f2ff;
   --dock-hover: rgb(255 255 255 / 0.07);
   --dock-glow: #6fdcff;
-
-  /* Der Springer */
-  --m-fill: #0d151f;
-  --m-line: #6fdcff;
-  --m-mane: #6fdcff;
-  --m-stroke: 4;
 }
 
 [data-look="edel"] {
@@ -262,7 +256,7 @@
     color: var(--accent);
   }
 
-  & :is(#status, .bubble, .look) {
+  & :is(#status, .look) {
     border: 1px solid var(--line);
   }
 

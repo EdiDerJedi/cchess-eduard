@@ -46,11 +46,6 @@
   --font: "Fredoka", ui-rounded, "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
   --font-head: "Fredoka", ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
 
-  /* Der Springer */
-  --m-fill: #ff9f6b;
-  --m-line: #3d1a4f;
-  --m-mane: #7be0c3;
-
   /* Ein Feld als Bauklotz mit runden Ecken. Der Rand gehört zum Bild, das Raster bleibt exakt. */
   --tile-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='13' fill='%23fff3c4'/%3E%3C/svg%3E");
   --tile-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='13' fill='%23ff9f6b'/%3E%3C/svg%3E");
@@ -106,18 +101,6 @@
   & .btn.ghost:hover:not(:disabled),
   & .nav button:hover:not(:disabled) {
     background: var(--accent);
-  }
-
-  /* Sprechblase: die Spitze zeigt zum Springer */
-  & .bubble::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: -17px;
-    border: 14px solid transparent;
-    border-left-width: 0;
-    border-right: 19px solid var(--paper);
-    translate: 0 -50%;
   }
 
   /* Brett */
@@ -196,15 +179,6 @@
     & nav a.on {
       background: #ff9f6b;
       border-radius: 16px;
-    }
-
-    & .bubble::before {
-      top: -17px;
-      left: 38px;
-      border: 14px solid transparent;
-      border-top-width: 0;
-      border-bottom: 19px solid var(--paper);
-      translate: none;
     }
   }
 }
