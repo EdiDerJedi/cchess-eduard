@@ -1,0 +1,552 @@
+/*
+ * glas.css
+ *
+ * Look „Glas und Licht“: durchscheinende Karten vor einem Nachthimmel, Mint als Hauptfarbe, Menü schwebt unten.
+ * Bedeutung der Variablen: siehe css/base.css. Gemeinsames dunkler Looks: dunkel.css.
+ */
+
+@font-face {
+  font-family: "Figtree";
+  src: url("../../assets/fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+[data-look="glas"] {
+  --page: #061520;
+  --paper: #14303c;
+  --soft: rgb(210 245 250 / 0.08);
+  --ink: #f1fafa;
+  --muted: #a5c0c9;
+  --line: rgb(220 250 255 / 0.15);
+  --link: #a9f5dc;
+  --field-line: rgb(220 250 255 / 0.28);
+
+  --btn: #86f2cf;
+  --on-btn: #06251d;
+  --btn2: rgb(220 250 255 / 0.12);
+  --on-btn2: #f1fafa;
+  --accent: #86f2cf;
+  --on-accent: #06251d;
+  --accent-line: #86f2cf;
+
+  --good: #86f2cf;
+  --bad: #ff8b8b;
+  --warn: #ffd07a;
+  --info: #9cc4ff;
+
+  --track: rgb(220 250 255 / 0.15);
+  --me: #86f2cf;
+  --peer: #7f9fab;
+  --eval-white: #f1fafa;
+  --eval-black: #1f4452;
+  --draw: #5d7f8b;
+  --tip: #0c2632;
+  --fill-good: #1b7a63;
+  --glow: rgb(134 242 207 / 0.5);
+
+  --glass: linear-gradient(160deg, rgb(220 250 255 / 0.13), rgb(200 240 250 / 0.055));
+  --glass-line: rgb(220 250 255 / 0.17);
+  --glass-shadow: 0 18px 40px rgb(0 10 18 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.12);
+
+  --radius: 26px;
+  --radius-s: 14px;
+  --radius-btn: 99px;
+  --font: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-head: var(--font);
+
+  /* Der Springer */
+  --m-fill: rgb(134 242 207 / 0.14);
+  --m-line: #a9f5dc;
+  --m-mane: #86f2cf;
+  --m-stroke: 4;
+}
+
+[data-look="glas"] {
+  & body {
+    background:
+      radial-gradient(56% 50% at 12% -4%, rgb(40 190 160 / 0.45), transparent 72%),
+      radial-gradient(60% 46% at 76% -8%, rgb(60 120 215 / 0.45), transparent 74%),
+      radial-gradient(66% 50% at 60% 112%, rgb(28 110 130 / 0.5), transparent 72%), var(--page);
+  }
+
+  & h1 {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  & h2,
+  & h3 {
+    font-weight: 500;
+  }
+
+  & h3 {
+    font-size: 18px;
+  }
+
+  /* Alles, was auf dem Himmel liegt, ist Glas */
+  & :is(.card, .tile, .practice, .bubble, .board-row) {
+    border: 1px solid var(--glass-line);
+    background: var(--glass);
+    box-shadow: var(--glass-shadow);
+  }
+
+  & a.card:hover,
+  & .card.click:hover,
+  & .tile:not(.static):hover,
+  & .practice:hover {
+    border-color: rgb(134 242 207 / 0.55);
+    background: var(--glass);
+  }
+
+  & .tile.on {
+    border-color: var(--accent);
+  }
+
+  & .look {
+    border: 1px solid transparent;
+  }
+
+  & .look.on {
+    border-color: var(--accent);
+  }
+
+  & :is(#status, #menu-list::before) {
+    border: 1px solid var(--glass-line);
+    box-shadow: 0 14px 34px rgb(0 8 14 / 0.5);
+  }
+
+  & .big {
+    font-weight: 300;
+    letter-spacing: -0.03em;
+  }
+
+  & .big.text {
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  /* Reiter und Knöpfe */
+  & .chip {
+    border-radius: 99px;
+    color: #c9dde2;
+  }
+
+  & .chip:hover,
+  & #status-button:hover {
+    background: rgb(220 250 255 / 0.1);
+  }
+
+  & :is(.chip.on, nav a.on) {
+    background: rgb(134 242 207 / 0.18);
+    color: #c9ffec;
+    box-shadow: inset 0 0 0 1px rgb(134 242 207 / 0.45);
+  }
+
+  & .btn:not(.ghost):hover:not(:disabled) {
+    box-shadow: 0 0 24px var(--glow);
+  }
+
+  & .btn.ghost:hover:not(:disabled),
+  & .nav button:hover:not(:disabled) {
+    background: rgb(220 250 255 / 0.2);
+  }
+
+  & :is(select, input[type="text"], .pgnbox) {
+    border-width: 1px;
+    background-color: #12303d;
+  }
+
+  & nav a {
+    border-radius: 99px;
+    color: #c9dde2;
+    font-weight: 500;
+  }
+
+  & nav a:hover {
+    color: var(--ink);
+  }
+
+  & nav a.on .ico {
+    filter: drop-shadow(0 0 6px var(--glow));
+  }
+
+  & .st-dot.ok {
+    box-shadow: 0 0 8px var(--glow);
+  }
+
+  /* Winrate als Ring, --share kommt aus js/views/overview.js */
+  & .wr-grid {
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0;
+    padding: 20px 8px;
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius);
+    background: var(--glass);
+    box-shadow: var(--glass-shadow);
+  }
+
+  & .wr {
+    --tone: var(--good);
+    justify-items: center;
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+  }
+
+  & .wr.mid {
+    --tone: var(--warn);
+  }
+
+  & .wr.lo {
+    --tone: var(--bad);
+  }
+
+  & .wr .big {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 104px;
+    height: 104px;
+    margin: 4px 0;
+    color: var(--ink);
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  & .wr .big::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--tone) calc(var(--share, 0) * 1%), var(--track) 0);
+    mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  }
+
+  & .wr .wdl {
+    display: none;
+  }
+
+  & :is(.wdl, .bar, .progress, .dots i) {
+    height: 5px;
+  }
+
+  & .bar.big {
+    height: 7px;
+  }
+
+  & .bar i:not(.l),
+  & .progress i {
+    box-shadow: 0 0 10px var(--glow);
+  }
+
+  /* Partie */
+  & .mv.cur {
+    background: rgb(134 242 207 / 0.2);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgb(134 242 207 / 0.6);
+  }
+
+  & .mv:hover:not(.cur) {
+    background: var(--soft);
+  }
+
+  & :is(.mrow, .gs-grade):nth-child(odd) {
+    background: none;
+  }
+
+  & .accbox {
+    background: none;
+  }
+
+  & .accpill {
+    background: rgb(220 250 255 / 0.12);
+  }
+
+  & .why-odds b,
+  & .play-elo {
+    font-weight: 300;
+    letter-spacing: -0.03em;
+  }
+
+  & .gdot {
+    border-color: #17333f;
+  }
+
+  & .evalbar {
+    width: 10px;
+    border: 0;
+    border-radius: 99px;
+  }
+
+  & .evalbar span {
+    display: none;
+  }
+
+  /* Übungen */
+  & .mirror-row s::after,
+  & .web-point {
+    background: #17333f;
+    fill: #17333f;
+  }
+
+  & .mirror-row b {
+    font-weight: 500;
+  }
+
+  & .play-sides button {
+    border-width: 1px;
+    border-radius: 99px;
+  }
+
+  /* Brett in einem Rahmen aus Glas */
+  & .board-row {
+    padding: 11px;
+    border-radius: 24px;
+  }
+
+  & .board {
+    /* Pfeile: kräftiger als die Textfarben, sonst gehen sie auf hellen Feldern unter */
+    --good: #0fa678;
+    --bad: #ee5560;
+    --info: #3f86e0;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+
+  & :is(.sq, .practice-sq).light {
+    background: #a9c7cb;
+  }
+
+  & :is(.sq, .practice-sq).dark {
+    background: #32677a;
+  }
+
+  & .play-king {
+    --light: #a9c7cb;
+    --dark: #32677a;
+  }
+
+  & .sq.light .coord {
+    color: #1d4a58;
+  }
+
+  & .sq.dark .coord {
+    color: #dff3f4;
+  }
+
+  & .board .pc {
+    filter: drop-shadow(0 3px 2px rgb(0 20 30 / 0.35));
+  }
+
+  & .sq.last::before {
+    background: rgb(134 242 207 / 0.45);
+    box-shadow: inset 0 0 0 2px rgb(190 255 232 / 0.7);
+  }
+
+  & .sq:is(.selected, .good)::before {
+    background: rgb(134 242 207 / 0.75);
+    box-shadow: inset 0 0 0 2px #e2fff5;
+  }
+
+  & .promo {
+    background: #a9c7cb;
+  }
+}
+
+/* Menü schwebt unten in der Mitte: Der ganze Kopf zieht dorthin um */
+@media (min-width: 761px) {
+  [data-look="glas"] {
+    & #top {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      gap: 4px;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      margin: 0;
+      padding: 6px;
+      border: 1px solid var(--glass-line);
+      border-radius: 99px;
+      background: rgb(12 38 50 / 0.9);
+      box-shadow: 0 14px 34px rgb(0 8 14 / 0.5);
+      backdrop-filter: blur(14px);
+      translate: -50% 0;
+    }
+
+    & .first-visit #top,
+    & .brand {
+      display: none;
+    }
+
+    & nav {
+      gap: 4px;
+      margin: 0;
+    }
+
+    & nav a {
+      padding: 10px 18px;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+
+    & #status-button {
+      font-weight: 500;
+    }
+
+    & #menu {
+      margin: 0 4px 0 0;
+    }
+
+    & #menu-button {
+      border-radius: 99px;
+    }
+
+    /* Beide Kästen gehen nach oben auf */
+    & #status {
+      top: auto;
+      right: 0;
+      bottom: calc(100% + 10px);
+    }
+
+    & #menu-list {
+      top: auto;
+      bottom: 100%;
+      padding: 0 0 16px;
+    }
+
+    & #menu-list::before {
+      inset: 0 0 16px;
+    }
+
+    & #menu-list > :last-child {
+      margin-bottom: 6px;
+    }
+
+    & .page {
+      max-width: 1400px;
+      padding: 22px 36px 110px;
+    }
+
+    & .board-col {
+      width: min(720px, 100%, max(340px, 100dvh - 330px));
+    }
+  }
+}
+
+/* Seite einer Partie auf breiten Fenstern: Kurve und Züge links, Brett in der Mitte, Erklärung rechts */
+@media (min-width: 1240px) {
+  [data-look="glas"] .rv2 {
+    display: grid;
+    grid-template-columns: 270px min(720px, max(340px, 100dvh - 330px)) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 0 20px;
+
+    & .side-col {
+      display: contents;
+    }
+
+    & .board-col {
+      grid-area: 1 / 2 / -1 / 3;
+    }
+
+    & .side-col > * {
+      grid-area: 1 / 3 / -1 / 4;
+      align-self: start;
+    }
+
+    & .rtabs {
+      grid-area: 1 / 1;
+    }
+
+    & .graphcard {
+      grid-area: 2 / 1;
+      padding: 8px 14px 14px;
+    }
+
+    /* Schmale Kurve: Die Namen der Phasen stehen versetzt, sonst liegen sie übereinander */
+    & .evalgraph {
+      padding-top: 40px;
+    }
+
+    & .phase-lbl:nth-of-type(odd) {
+      top: 21px;
+    }
+
+    & .gsum {
+      padding: 18px;
+    }
+
+    & .accbox {
+      padding: 0;
+    }
+
+    & .movescard {
+      grid-area: 3 / 1;
+    }
+
+    & .mrow {
+      grid-template-columns: 34px 1fr 1fr;
+    }
+
+    & :is(.mv, .mrow .no) {
+      padding-inline: 6px;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  [data-look="glas"] nav a {
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 1080px) {
+  [data-look="glas"] nav a {
+    padding-inline: 12px;
+  }
+}
+
+/* Figuren */
+[data-look="glas"] {
+  & .pc.wK {
+    background-image: url("../../assets/pieces/glas/wK.svg");
+  }
+  & .pc.wQ {
+    background-image: url("../../assets/pieces/glas/wQ.svg");
+  }
+  & .pc.wR {
+    background-image: url("../../assets/pieces/glas/wR.svg");
+  }
+  & .pc.wB {
+    background-image: url("../../assets/pieces/glas/wB.svg");
+  }
+  & .pc.wN {
+    background-image: url("../../assets/pieces/glas/wN.svg");
+  }
+  & .pc.wP {
+    background-image: url("../../assets/pieces/glas/wP.svg");
+  }
+  & .pc.bK {
+    background-image: url("../../assets/pieces/glas/bK.svg");
+  }
+  & .pc.bQ {
+    background-image: url("../../assets/pieces/glas/bQ.svg");
+  }
+  & .pc.bR {
+    background-image: url("../../assets/pieces/glas/bR.svg");
+  }
+  & .pc.bB {
+    background-image: url("../../assets/pieces/glas/bB.svg");
+  }
+  & .pc.bN {
+    background-image: url("../../assets/pieces/glas/bN.svg");
+  }
+  & .pc.bP {
+    background-image: url("../../assets/pieces/glas/bP.svg");
+  }
+}

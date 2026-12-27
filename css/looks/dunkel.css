@@ -5,7 +5,7 @@
  * leuchtenden Linien ohne gefüllte Flächen. Die einzelnen Looks stehen in eigenen Dateien und laden danach.
  */
 
-:is([data-look="edel"]) {
+:is([data-look="edel"], [data-look="glas"]) {
   color-scheme: dark;
 
   /* Weiße Schrift und weiße Symbole brauchen dunklere Flächen als die Textfarben */

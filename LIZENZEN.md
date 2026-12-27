@@ -7,8 +7,10 @@
 | Schrift „Fredoka“ | `assets/fonts/fredoka.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/fredoka-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/fredoka) |
 | Schrift „Patrick Hand“ | `assets/fonts/patrick-hand.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/patrick-hand-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/patrick-hand) |
 | Schriften „Barlow“ und „Barlow Condensed“ | `assets/fonts/barlow-*.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/barlow-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/barlow) |
+| Schrift „Figtree“ | `assets/fonts/figtree.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/figtree-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/figtree) |
 | Taktik-Puzzles | `data/puzzles.txt` | CC0 | [Lichess-Puzzles](https://database.lichess.org/#puzzles) |
 | Figuren „Merida“ in den Looks „Holz“ und „Ruhig und edel“ | `assets/pieces/holz/*.svg`, `assets/pieces/edel/*.svg` | GPLv2 oder neuer, Text in `COPYING.txt` im selben Ordner | Armando Hernandez Marroquin, über [Lichess](https://github.com/lichess-org/lila/tree/master/public/piece/merida). Geändert: Farbverläufe durch einfarbige Flächen ersetzt, Farben je Look angepasst |
+| Figuren im Look „Glas und Licht“ | `assets/pieces/glas/*.svg` | CC BY-SA 3.0, Hinweis in `LICENSE.txt` im selben Ordner | Cburnett und Rfc1394, [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard), über [cm-chessboard](https://github.com/shaack/cm-chessboard). Geändert: Farben angepasst, eine Datei je Figur. Die geänderten Figuren stehen unter derselben Lizenz |
 
 Die Figuren in `assets/pieces/spielzeug/` und `assets/pieces/heft/` und der Springer wurden für dieses Projekt gezeichnet.
 

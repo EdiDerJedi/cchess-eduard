@@ -129,6 +129,7 @@ export function render(page, rerender) {
             class:
               "card wr " +
               (totals.n ? (totals.winrate >= 52 ? "hi" : totals.winrate >= 45 ? "mid" : "lo") : ""),
+            style: { "--share": totals.winrate || 0 }, // für Looks, die daraus einen Ring zeichnen
           },
           el("div", { class: "muted" }, totals.label),
           el("div", { class: "big" + (totals.n ? "" : " dim") }, totals.n ? fmtPercent(totals.winrate) : "–"),
