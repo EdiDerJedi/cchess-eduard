@@ -60,7 +60,7 @@ const areaTabs = (current) =>
 
 /** Karte für einen leeren Stapel. */
 export function emptyPile(id) {
-  const { unchecked } = pile(id);
+  const { unchecked, solved } = pile(id);
   const { done, total } = progress();
 
   return el(
@@ -69,7 +69,13 @@ export function emptyPile(id) {
     el(
       "h2",
       null,
-      unchecked ? "Puzzles werden vorbereitet …" : done < total ? "Hier ist noch nichts" : "Alles gelöst",
+      unchecked
+        ? "Puzzles werden vorbereitet …"
+        : done < total
+          ? "Hier ist noch nichts"
+          : solved
+            ? "Alles gelöst"
+            : "Hier gibt es gerade nichts zu üben",
     ),
     el(
       "p",
@@ -78,7 +84,9 @@ export function emptyPile(id) {
         ? `Stockfish prüft gerade ${unchecked} Stellungen darauf, ob es einen klar besten Zug gibt. Das dauert ein paar Minuten.`
         : done < total
           ? "Stockfish analysiert noch deine Partien. Findet es solche Fehler, kannst du sie hier üben."
-          : "Aus deinen letzten Partien ist hier nichts mehr offen. Neue Stellungen kommen mit neuen Partien.",
+          : solved
+            ? "Aus deinen letzten Partien ist hier nichts mehr offen. Neue Stellungen kommen mit neuen Partien."
+            : "In deinen letzten Partien gibt es dazu keine passende Stellung. Neue Stellungen kommen mit neuen Partien.",
     ),
     el("a", { class: "btn", href: "#/fehler" }, "Zur Übersicht"),
   );

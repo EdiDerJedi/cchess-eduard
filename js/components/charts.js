@@ -5,20 +5,52 @@
 import { el, svg } from "../core/dom.js";
 import { clamp, fmtDate } from "../core/util.js";
 
-/** Liniendiagramm mit Hinweis beim Darüberfahren. */
-export function lineChart(
-  series,
-  { height = 260, yLabel = (value) => Math.round(value), tip: formatTip = null } = {},
-) {
-  const plotHeight = height;
-  const margin = { l: 44, r: 14, t: 12, b: 26 };
-  const allPoints = series.flatMap((line) => line.points);
+/** Liniendiagramm mit Hinweis beim Darüberfahren. Zeichnet sich neu, wenn sich die Breite ändert. */
+export function lineChart(series, options = {}) {
   const chart = el("div", { class: "chart" });
 
-  if (allPoints.length < 2) {
+  if (series.flatMap((line) => line.points).length < 2) {
     chart.append(el("div", { class: "empty" }, "Noch zu wenig Daten für ein Diagramm."));
     return chart;
   }
+
+  const plot = el("div");
+  let drawnWidth = 0;
+
+  // In echter Breite gezeichnet, sonst würde die Schrift in die Breite gezogen
+  new ResizeObserver(([entry]) => {
+    const width = Math.round(entry.contentRect.width);
+    if (width && width !== drawnWidth) {
+      drawnWidth = width;
+      plot.replaceChildren(...drawLines(series, width, options));
+    }
+  }).observe(chart);
+
+  chart.append(plot);
+
+  if (series.length > 1) {
+    chart.append(
+      el(
+        "div",
+        { class: "legend" },
+        series.map((line) =>
+          el("span", null, el("span", { class: "dotc", style: { background: line.color } }), line.name),
+        ),
+      ),
+    );
+  }
+
+  return chart;
+}
+
+/** Zeichnet das Liniendiagramm in der angegebenen Breite. Liefert das SVG und den Hinweis dazu. */
+function drawLines(
+  series,
+  width,
+  { height: plotHeight = 220, yLabel = (value) => Math.round(value), tip: formatTip = null },
+) {
+  const margin = { l: 44, r: 14, t: 12, b: 26 };
+  const allPoints = series.flatMap((line) => line.points);
 
   // Wertebereich, oben und unten mit etwas Luft
   const minTime = Math.min(...allPoints.map((point) => point.t));
@@ -29,21 +61,22 @@ export function lineChart(
   if (maxTime === minTime) {
     maxTime = minTime + 1;
   }
-  const padding = Math.max(5, (maxY - minY) * 0.08);
+  const padding = Math.max(0.5, maxY * 0.05, (maxY - minY) * 0.1);
 
-  minY -= padding;
+  // Keiner der Werte kann unter null liegen
+  minY = Math.max(0, minY - padding);
   maxY += padding;
-  const scaleX = (time) => margin.l + ((time - minTime) / (maxTime - minTime)) * (800 - margin.l - margin.r);
+  const scaleX = (time) => margin.l + ((time - minTime) / (maxTime - minTime)) * (width - margin.l - margin.r);
   const scaleY = (value) =>
     margin.t + (1 - (value - minY) / (maxY - minY)) * (plotHeight - margin.t - margin.b);
-  const svgElement = svg("svg", { viewBox: `0 0 800 ${plotHeight}`, preserveAspectRatio: "none" });
+  const svgElement = svg("svg", { viewBox: `0 0 ${width} ${plotHeight}`, style: `height:${plotHeight}px` });
 
   // Waagerechte Linien mit Beschriftung
-  const step = niceStep((maxY - minY) / 4);
+  const step = niceStep((maxY - minY) / 5);
 
   for (let i = Math.ceil(minY / step) * step; i <= maxY; i += step) {
     svgElement.append(
-      svg("line", { x1: margin.l, x2: 800 - margin.r, y1: scaleY(i), y2: scaleY(i), class: "grid" }),
+      svg("line", { x1: margin.l, x2: width - margin.r, y1: scaleY(i), y2: scaleY(i), class: "grid" }),
       svg("text", { x: margin.l - 8, y: scaleY(i) + 4, "text-anchor": "end", class: "tick" }, yLabel(i)),
     );
   }
@@ -96,7 +129,6 @@ export function lineChart(
         stroke: line.color,
         "stroke-width": 2.2,
         "stroke-linejoin": "round",
-        "vector-effect": "non-scaling-stroke",
       }),
     );
 
@@ -125,8 +157,8 @@ export function lineChart(
 
     const hoverTime =
       minTime +
-      ((clamp(((event.clientX - rect.left) / rect.width) * 800, margin.l, 800 - margin.r) - margin.l) /
-        (800 - margin.l - margin.r)) *
+      ((clamp(((event.clientX - rect.left) / rect.width) * width, margin.l, width - margin.r) - margin.l) /
+        (width - margin.l - margin.r)) *
         (maxTime - minTime);
 
     const nearest = [];
@@ -170,7 +202,7 @@ export function lineChart(
       ),
     );
 
-    const tipX = (scaleX(seconds) / 800) * rect.width;
+    const tipX = (scaleX(seconds) / width) * rect.width;
 
     tip.style.left = clamp(tipX + 12, 0, rect.width - 150) + "px";
   });
@@ -180,21 +212,7 @@ export function lineChart(
     tip.style.display = "none";
   });
 
-  chart.append(svgElement, tip);
-
-  if (series.length > 1) {
-    chart.append(
-      el(
-        "div",
-        { class: "legend" },
-        series.map((line) =>
-          el("span", null, el("span", { class: "dotc", style: { background: line.color } }), line.name),
-        ),
-      ),
-    );
-  }
-
-  return chart;
+  return [svgElement, tip];
 }
 
 /** Runder Abstand für Achsenbeschriftungen. */
