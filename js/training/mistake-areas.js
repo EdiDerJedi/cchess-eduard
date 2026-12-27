@@ -1,8 +1,8 @@
 // mistake-areas.js
 //
 // Die sechs Unterpunkte von „Fehler“: Was kostet am meisten, und welche Stellungen sind dort dran?
-// Gezählt werden nur die letzten 100 Partien. Selbst Gelöstes verschwindet aus dem Stapel und kommt nach einer
-// Woche noch einmal dran (repeat.js), auch wenn die Partie dann schon älter ist.
+// Gezählt werden nur die letzten 100 Partien. Geben sie zu wenig zum Üben her, füllen ältere den Stapel auf.
+// Selbst Gelöstes verschwindet und kommt nach einer Woche noch einmal dran (repeat.js), egal wie alt die Partie ist.
 
 import { t } from "../core/i18n.js";
 import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
@@ -18,7 +18,10 @@ import { isMissedWin, winningPosition, winProgress } from "./missed-wins.js";
 export const RECENT_GAMES = 100;
 
 /** So viele Stellungen liegen höchstens in einem Stapel. Ist eine gelöst, rückt die nächste nach. */
-const PILE_SIZE = 10;
+const PILE_SIZE = 20;
+
+/** So weit zurück wird höchstens gesucht, wenn die letzten Partien den Stapel nicht füllen. */
+const PILE_GAMES = 500;
 
 /** Unter so viel verlorener Gewinnchance pro Partie gilt ein Bereich als „Im Griff“. */
 const OK_BELOW = 1;
@@ -207,7 +210,24 @@ export function mistakeAreas() {
  * solved = wie viele gelöst sind, repeats = fällige Wiederholungen im Stapel.
  */
 export function pile(id) {
-  const recentIds = new Set(recentMistakes(RECENT_GAMES).ids);
+  const { ids } = recentMistakes(PILE_GAMES);
+  let games = RECENT_GAMES;
+  let found = openEntries(id, new Set(ids.slice(0, games)));
+
+  // Reicht das nicht, je 100 ältere Partien dazunehmen
+  while (found.entries.length < PILE_SIZE && games < ids.length) {
+    games += RECENT_GAMES;
+    found = openEntries(id, new Set(ids.slice(0, games)));
+  }
+
+  const { entries, unchecked, solved } = found;
+  const list = entries.sort(byDrop).slice(0, PILE_SIZE);
+
+  return { list, unchecked, solved, repeats: list.filter((entry) => entry.repeat).length };
+}
+
+/** Alles, was in diesen Partien und an fälligen Wiederholungen offen ist, unsortiert und ohne Obergrenze. */
+function openEntries(id, recentIds) {
   let entries;
   let unchecked = 0;
   let solved = 0;
@@ -247,9 +267,7 @@ export function pile(id) {
     solved = all.length - open.length;
   }
 
-  const list = entries.sort(byDrop).slice(0, PILE_SIZE);
-
-  return { list, unchecked, solved, repeats: list.filter((entry) => entry.repeat).length };
+  return { entries, unchecked, solved };
 }
 
 // Was in dieser Sitzung schon dran war, kommt erst wieder, wenn der Rest des Stapels durch ist
