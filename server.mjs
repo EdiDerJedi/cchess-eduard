@@ -3,7 +3,7 @@
 // Kleiner Webserver für den Schach-Trainer. Braucht nur Node.js, keine weiteren Pakete.
 //
 //   node server.mjs          startet den Server
-//   node server.mjs --open   öffnet zusätzlich den Browser (so macht es start.cmd)
+//   node server.mjs --open   öffnet zusätzlich den Browser (so machen es start.cmd und start.command)
 //
 // Warum ein Server? Browser erlauben Module, fetch() und Worker nicht, wenn man eine HTML-Datei
 // direkt per Doppelklick öffnet.
