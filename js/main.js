@@ -1,0 +1,507 @@
+// main.js
+//
+// Einstieg der App: Menü, Seitenwechsel über die Adresse (#/heute, #/partien …), Statusanzeige und Start.
+
+import { el } from "./core/dom.js";
+import { debounce, fmtClock, fmtDateTime } from "./core/util.js";
+import { persistent } from "./core/database.js";
+import { navIcon } from "./core/icons.js";
+import { ENGINE_LABELS, engineInfo } from "./engine/stockfish-loader.js";
+import { emit, on, store } from "./store/state.js";
+import { loadAll } from "./store/games.js";
+import { autoRefresh, isWaitingForFeed, pendingGameTime, refreshNow, wake } from "./store/sync.js";
+import {
+  isRechecking,
+  minutesLeft,
+  openPuzzleCount,
+  progress,
+  recheckProgress,
+  resumeAnalysis,
+  setRechecking,
+  startWorkers,
+  stopAnalysis,
+} from "./store/analysis-queue.js";
+import { loadPuzzles } from "./training/tactics.js";
+import { computeBrilliants, computeComparisons } from "./store/background-jobs.js";
+import { addPastedText, openAddForm } from "./views/games.js";
+import { hideTooltip } from "./views/compare.js";
+import { addPlanStrip, updatePlanStrip } from "./views/plan.js";
+import { needsWelcome } from "./views/welcome.js";
+import * as welcomeView from "./views/welcome.js";
+import * as planView from "./views/plan.js";
+import * as practiceView from "./views/practice.js";
+import * as overviewView from "./views/overview.js";
+import * as gamesView from "./views/games.js";
+import * as gameView from "./views/game.js";
+import * as mistakesView from "./views/mistakes.js";
+import * as compareView from "./views/compare.js";
+import * as openingsView from "./views/openings.js";
+import * as trainingView from "./views/training.js";
+import * as settingsView from "./views/settings.js";
+import * as brilliantView from "./views/brilliant.js";
+
+engineInfo.changed = () => emit("progress");
+
+/** Das Menü. tabs = Unterseiten eines Bereichs, sie stehen als Leiste über der Seite. */
+const AREAS = {
+  heute: { label: "Heute", icon: "today", href: "#/heute" },
+  ueben: {
+    label: "Üben",
+    icon: "target",
+    href: "#/ueben",
+    tabs: [
+      ["#/training/puzzles", "Puzzles"],
+      ["#/training/fehler", "Eigene Fehler"],
+      ["#/eroeffnungen", "Eröffnungen"],
+      ["#/training/endspiele", "Endspiele"],
+      ["#/training/siege", "Verpasste Siege"],
+    ],
+  },
+  partien: {
+    label: "Partien",
+    icon: "games",
+    href: "#/partien",
+    tabs: [
+      ["#/partien", "Alle Partien"],
+      ["#/brillant", "Brillante Züge"],
+    ],
+  },
+  ich: {
+    label: "Ich",
+    icon: "me",
+    href: "#/uebersicht",
+    tabs: [
+      ["#/uebersicht", "Überblick"],
+      ["#/fehler", "Fehler"],
+      ["#/vergleich", "Vergleich"],
+      ["#/einstellungen", "Einstellungen"],
+    ],
+  },
+};
+
+/** view = Modul mit render(), live = Ereignisse, bei denen sich die Seite neu zeichnet. */
+const ROUTES = {
+  heute: { view: planView, area: "heute", live: ["games", "analysis", "sync"] },
+  ueben: { view: practiceView, area: "ueben", live: ["games", "analysis"] },
+  training: { view: trainingView, area: "ueben", live: [] },
+  eroeffnungen: { view: openingsView, area: "ueben", live: [] },
+  partien: { view: gamesView, area: "partien", live: ["games", "analysis", "feed"] },
+  brillant: { view: brilliantView, area: "partien", live: ["brilliant"] },
+  partie: { view: gameView, area: "partien", live: [] },
+  uebersicht: { view: overviewView, area: "ich", live: ["games", "analysis", "sync"] },
+  fehler: { view: mistakesView, area: "ich", live: ["games", "analysis"] },
+  vergleich: { view: compareView, area: "ich", live: ["peers"] },
+  einstellungen: { view: settingsView, area: "ich", live: [] },
+};
+
+const mainElement = document.getElementById("main");
+const statusButton = document.getElementById("status-button");
+const statusBox = document.getElementById("status");
+let cleanup = null;
+let currentRoute = null;
+
+/** Zerlegt die Adresse, z. B. #/partie/123?ply=10. */
+function parseRoute() {
+  const [path, queryText] = (location.hash.replace(/^#\/?/, "") || "heute").split("?");
+  const [name, ...rest] = path.split("/");
+  const param = rest.join("/");
+  const query = Object.fromEntries(new URLSearchParams(queryText || ""));
+
+  // Die Trainingsseite selbst gibt es nicht mehr, der Plan steht unter „Heute“
+  const isPlan = name === "training" && !param && !query.p && !query.cat;
+
+  return { name: ROUTES[name] && !isPlan ? name : "heute", param, query };
+}
+
+/** Zeichnet die aktuelle Seite. */
+function renderRoute(keepScroll) {
+  const route = parseRoute();
+  const scrollTop = keepScroll ? mainElement.scrollTop : 0;
+  const activeElement = document.activeElement;
+
+  cleanup?.();
+  cleanup = null;
+  hideTooltip();
+  currentRoute = route.name;
+  mainElement.replaceChildren();
+  const page = el("div", { class: keepScroll ? "page" : "page enter" });
+
+  // Beim ersten Besuch gibt es nur das Willkommen, ohne Menü
+  const isWelcome = needsWelcome();
+  document.body.classList.toggle("first-visit", isWelcome);
+  const { view } = isWelcome ? { view: welcomeView } : ROUTES[route.name];
+
+  mainElement.append(page);
+
+  try {
+    cleanup = view.render(page, () => renderRoute(true), route.param, route.query) || null;
+  } catch (error) {
+    console.error(error);
+    page.append(
+      el(
+        "div",
+        { class: "card center" },
+        el("h2", null, "Da ist etwas schiefgegangen"),
+        el("p", { class: "muted" }, String(error.message || error)),
+      ),
+    );
+  }
+
+  if (!isWelcome) {
+    addTabs(page, route);
+    addPlanStrip(page);
+  }
+  if (activeElement?.isConnected && activeElement !== document.activeElement) {
+    activeElement.focus({ preventScroll: true });
+  }
+  mainElement.scrollTop = scrollTop;
+  renderNav();
+}
+
+/** Leiste mit den Unterseiten des Bereichs. Mitten in einer Übung oder Partie stört sie nur. */
+function addTabs(page, { name, param }) {
+  const depth = (param || "").split("/").filter(Boolean).length;
+  const tabs = AREAS[ROUTES[name].area].tabs;
+  const isInside = name === "partie" || depth > (name === "training" ? 1 : 0);
+
+  if (!tabs || isInside || name === "ueben") {
+    return;
+  }
+
+  const current = `#/${name}${name === "training" ? "/" + (param || "fehler") : ""}`;
+
+  const bar = el(
+    "div",
+    { class: "chips subnav" },
+    tabs.map(([href, label]) => el("a", { class: "chip" + (href === current ? " on" : ""), href }, label)),
+  );
+
+  page.prepend(bar);
+
+  // Am Handy passt die Leiste nicht ganz hin, der aktive Reiter soll trotzdem zu sehen sein
+  const active = bar.querySelector(".on");
+  if (active) {
+    bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+  }
+}
+
+/** Zeichnet das Menü und hebt den aktuellen Bereich hervor. */
+function renderNav() {
+  const nav = document.querySelector("#top nav");
+
+  // Zahl am Menüpunkt Üben: fällige Wiederholungen
+  const dueCount = [...store.puzzles.values()].filter(
+    (puzzle) => puzzle.gap >= 12 && puzzle.tries > 0 && puzzle.due <= Date.now() / 1000,
+  ).length;
+
+  nav.replaceChildren(
+    ...Object.entries(AREAS).map(([key, { label, icon, href }]) =>
+      el(
+        "a",
+        { href, class: ROUTES[currentRoute].area === key ? "on" : "" },
+        el("span", { class: "ico" }, navIcon(icon)),
+        label,
+        key === "ueben" && dueCount ? el("span", { class: "pill" }, dueCount) : null,
+      ),
+    ),
+  );
+}
+
+/** Zeilen zum Abgleich mit chess.com: Punkt, Text und passender Link. */
+function syncStatus() {
+  const { state, msg, found } = store.sync;
+  const feed = store.feed;
+  const standText = feed.stand ? fmtClock(feed.stand + 10000) : null;
+  const statusRow = (state, label) =>
+    el("div", { class: "st-row" }, el("span", { class: "st-dot " + state }), el("span", null, label));
+
+  const link = el(
+    "button",
+    { class: "link inline small", style: { textAlign: "left" }, onclick: refreshNow },
+    "Jetzt prüfen",
+  );
+
+  if (!store.settings.username) {
+    return [
+      statusRow("wait", "Noch kein chess.com-Name"),
+      el("a", { class: "link inline small", href: "#/einstellungen" }, "Namen eintragen"),
+    ];
+  }
+
+  if (state === "loading") {
+    return [statusRow("busy", msg)];
+  }
+
+  if (state === "error") {
+    return [
+      statusRow("err", msg),
+      feed.at ? el("div", { class: "muted small" }, `Nächster Versuch um ${fmtClock(feed.at)}`) : null,
+      link,
+    ];
+  }
+
+  if (standText) {
+    if (isWaitingForFeed()) {
+      return [
+        statusRow(
+          "wait",
+          pendingGameTime() ? `Neue Partie von ${fmtClock(pendingGameTime())}` : `Stand: ${standText}`,
+        ),
+        el(
+          "div",
+          { class: "stale small" },
+          `chess.com gibt ${pendingGameTime() ? "sie" : "neuere Partien"} erst ab ${fmtClock(feed.at)} heraus. Dann lädt die App von selbst.`,
+        ),
+        el(
+          "button",
+          { class: "link inline small", style: { textAlign: "left" }, onclick: openAddForm },
+          "Sofort laden",
+        ),
+      ];
+    }
+
+    if (feed.stand + 10000 < feed.back) {
+      return [statusRow("ok", `Stand: ${standText}`), link];
+    }
+
+    return [
+      statusRow(
+        "ok",
+        found
+          ? `${found.toLocaleString("de-DE")} neue ${found === 1 ? "Partie" : "Partien"} geladen`
+          : "Alles aktuell",
+      ),
+      el("div", { class: "muted small" }, `Stand: ${standText}`),
+      link,
+    ];
+  }
+
+  return [statusRow("ok", "Bereit")];
+}
+
+/** Kurzfassung auf dem Knopf oben rechts: Farbe des Punkts und Text. */
+function shortStatus(hasWork, percent) {
+  if (store.an.error || store.sync.state === "error") {
+    return ["err", "Problem"];
+  }
+  if (store.sync.state === "loading") {
+    return ["busy", "Lädt …"];
+  }
+  if (store.an.running) {
+    return ["busy", `Prüft ${percent} %`];
+  }
+  if (engineInfo.load != null) {
+    return ["busy", `Lädt ${Math.round(engineInfo.load * 100)} %`];
+  }
+  return hasWork ? ["wait", "Pause"] : ["ok", "Bereit"];
+}
+
+/** Knopf oben rechts und der Kasten dahinter: Stand der Partien und der Analyse. */
+function renderStatus() {
+  const analysisProgress = progress();
+  const recheck = recheckProgress();
+  const openRechecks = engineInfo.kind === "voll" ? recheck.total - recheck.done : 0;
+
+  // Die Nachprüfung erst zeigen, wenn jede Partie einmal analysiert ist
+  const showRecheck = isRechecking() && openRechecks > 0 && analysisProgress.done >= analysisProgress.total;
+  const shown = showRecheck ? recheck : analysisProgress;
+  const hasWork = analysisProgress.done < analysisProgress.total || openPuzzleCount() > 0 || showRecheck;
+  const percent = shown.total ? Math.round((100 * shown.done) / shown.total) : 0;
+  const minutes = showRecheck && store.an.running ? minutesLeft(openRechecks) : null;
+
+  const [dotClass, shortText] = shortStatus(hasWork, percent);
+  statusButton.replaceChildren(
+    el("span", { class: "st-dot " + dotClass }),
+    el("span", { class: "st-text" }, shortText),
+  );
+
+  statusBox.replaceChildren(
+    ...[
+      ...syncStatus(),
+      store.games.length
+        ? el(
+            "div",
+            { class: "muted small" },
+            `Neueste Partie: ${fmtDateTime(store.games[0].end)} gegen ${store.games[0].opp}`,
+          )
+        : null,
+      analysisProgress.total
+        ? el(
+            "div",
+            { class: "st-an" },
+            el(
+              "div",
+              { class: "st-row" },
+              el(
+                "span",
+                null,
+                store.an.error ||
+                  (store.an.running
+                    ? "Stockfish analysiert …"
+                    : hasWork
+                      ? store.an.paused
+                        ? "Analyse pausiert"
+                        : "Analyse wartet"
+                      : "Analyse fertig"),
+              ),
+              hasWork
+                ? el(
+                    "button",
+                    {
+                      class: "link",
+                      onclick: () =>
+                        store.an.paused || !store.an.running ? resumeAnalysis() : stopAnalysis(),
+                    },
+                    store.an.running ? "Pause" : "Weiter",
+                  )
+                : null,
+            ),
+            el("div", { class: "progress" }, el("i", { style: { width: percent + "%" } })),
+            el(
+              "div",
+              { class: "muted small" },
+              showRecheck
+                ? `${recheck.done} von ${recheck.total} Partien mit der vollen Version neu geprüft${minutes ? `, noch etwa ${minutes} Min.` : ""}`
+                : `${analysisProgress.done} von ${analysisProgress.total} Partien`,
+            ),
+            openRechecks && !isRechecking()
+              ? el(
+                  "div",
+                  { class: "small" },
+                  el("span", { class: "muted" }, `${openRechecks} davon noch mit Lite geprüft. `),
+                  el(
+                    "button",
+                    {
+                      class: "link inline",
+                      style: { textAlign: "left" },
+                      onclick: () => setRechecking(true),
+                    },
+                    "Mit der vollen Version neu prüfen",
+                  ),
+                )
+              : null,
+            openPuzzleCount()
+              ? el("div", { class: "muted small" }, `${openPuzzleCount()} Puzzles werden noch geprüft`)
+              : null,
+          )
+        : null,
+      engineInfo.error
+        ? el("div", { class: "down small" }, engineInfo.error + " Es rechnet jetzt die Lite-Version.")
+        : null,
+      el(
+        "div",
+        { class: "muted small" },
+        engineInfo.load != null
+          ? `Stockfish Lite läuft. Die volle Version lädt nebenher: ${Math.round(engineInfo.load * 100)} %`
+          : `Stockfish 19, ${ENGINE_LABELS[engineInfo.kind]}`,
+      ),
+      persistent
+        ? null
+        : el("div", { class: "down small" }, "Speichern ist in diesem Browser nicht möglich."),
+    ].filter(Boolean),
+  );
+}
+
+/** Öffnet und schließt den Statuskasten. Ein Klick daneben oder Esc schließt ihn auch. */
+function toggleStatus(isOpen = statusBox.hidden) {
+  statusBox.hidden = !isOpen;
+  statusButton.setAttribute("aria-expanded", String(isOpen));
+}
+
+statusButton.addEventListener("click", () => toggleStatus());
+
+document.addEventListener("pointerdown", (event) => {
+  if (!event.target.closest("#status, #status-button")) {
+    toggleStatus(false);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !statusBox.hidden) {
+    toggleStatus(false);
+    statusButton.focus();
+  }
+});
+
+const renderSoon = debounce(() => renderRoute(true), 1500);
+
+for (const event of ["games", "analysis", "sync", "feed", "brilliant", "peers"]) {
+  on(event, () => {
+    if (ROUTES[currentRoute]?.live.includes(event)) {
+      (event === "analysis" ? renderSoon : renderRoute)(true);
+    }
+  });
+}
+
+for (const event of ["sync", "progress", "analysis", "games", "status"]) {
+  on(event, renderStatus);
+}
+
+on("puzzles", renderNav);
+
+on("plan", updatePlanStrip);
+
+on("openings", renderNav);
+
+window.addEventListener("hashchange", () => {
+  toggleStatus(false);
+  renderRoute(false);
+});
+
+(async () => {
+  await Promise.all([loadAll(), loadPuzzles()]);
+  renderRoute();
+  renderStatus();
+  startWorkers();
+  computeBrilliants().then(computeComparisons);
+  let awaySince = 0;
+  let isAway = true;
+
+  /** Merkt sich, seit wann die App im Hintergrund ist. */
+  const onLeave = () => {
+    if (!isAway) {
+      isAway = true;
+      awaySince = Date.now();
+    }
+  };
+
+  /** Zurück in der App: nachsehen, ob es neue Partien gibt. */
+  const onReturn = () => {
+    const now = Date.now();
+    const awayMs = now - awaySince;
+    if (isAway || awayMs > 10 * 60000) {
+      wake(awayMs);
+    }
+    isAway = false;
+    awaySince = now;
+  };
+
+  document.addEventListener("visibilitychange", () => (document.hidden ? onLeave() : onReturn()));
+  window.addEventListener("blur", onLeave);
+  for (const item of ["focus", "pointerdown", "keydown", "wheel"]) {
+    window.addEventListener(item, onReturn, { capture: true, passive: true });
+  }
+  window.addEventListener("online", () => wake(0));
+
+  // Strg+V fügt auf diesen Seiten direkt eine Partie ein (PGN oder Name des Gegners)
+  document.addEventListener("paste", (event) => {
+    if (
+      !event.target.closest?.("input, textarea") &&
+      ["heute", "uebersicht", "partien", "partie"].includes(currentRoute) &&
+      !needsWelcome()
+    ) {
+      addPastedText(event.clipboardData.getData("text"));
+    }
+  });
+
+  // Jede Minute prüfen, ob sich eine neue Abfrage lohnt
+  setInterval(() => {
+    if (!document.hidden) {
+      autoRefresh();
+    }
+  }, 60000);
+
+  if (!document.hidden) {
+    onReturn();
+  }
+})();

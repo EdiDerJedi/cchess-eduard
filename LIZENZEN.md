@@ -1,0 +1,21 @@
+# Lizenzen der verwendeten Teile
+
+| Teil | Dateien | Lizenz | Quelle |
+| --- | --- | --- | --- |
+| Stockfish.js 19 | `engine/stockfish-*.js`, `engine/stockfish-*.wasm` | GPLv3 | [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), beruht auf [Stockfish](https://github.com/official-stockfish/Stockfish) |
+| chess.js 1.4.0 | `js/vendor/chess.js` | BSD-2-Clause, Text in `js/vendor/chess.js-LICENSE.txt` | [jhlywa/chess.js](https://github.com/jhlywa/chess.js) |
+| Schrift „Fredoka“ | `assets/fonts/fredoka.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/fredoka-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/fredoka) |
+| Schrift „Patrick Hand“ | `assets/fonts/patrick-hand.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/patrick-hand-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/patrick-hand) |
+| Taktik-Puzzles | `data/puzzles.txt` | CC0 | [Lichess-Puzzles](https://database.lichess.org/#puzzles) |
+
+Die Figuren in `assets/pieces/` und der Springer wurden für dieses Projekt gezeichnet.
+
+## Wenn du das Projekt weitergibst
+
+Für dich allein musst du nichts beachten. Gibst du es weiter oder stellst es ins Netz, verlangt die GPL unter anderem:
+
+- Der vollständige Lizenztext muss dabei sein. Er fehlt hier noch: [GPLv3 herunterladen](https://www.gnu.org/licenses/gpl-3.0.txt) und als `engine/COPYING.txt` speichern. Das gilt auch für das Repo mit der großen Stockfish-Datei.
+- Der Quellcode von Stockfish muss erhältlich sein, zum Beispiel über die Links oben.
+- Die Hinweise am Anfang der Stockfish-Dateien müssen stehen bleiben.
+
+Das ist eine kurze Zusammenfassung und keine Rechtsberatung.

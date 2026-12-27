@@ -1,0 +1,147 @@
+/*
+ * base.css
+ *
+ * Grundregeln, Text und kleine Helfer. Farben und Schriften kommen als Variablen aus css/looks/*.css.
+ *
+ * Jeder Look legt diese Variablen fest:
+ *   --page --paper --soft        Seite, Karten, ruhige Flächen in Karten
+ *   --ink --muted --line         Text, Nebentext, feine Linien
+ *   --btn --on-btn               Hauptknopf
+ *   --btn2 --on-btn2             Nebenknopf
+ *   --accent --on-accent         Hervorhebung (ausgewählte Reiter, Zahlen am Menü)
+ *   --accent-line                Hervorhebung als Linie auf hellem Grund
+ *   --good --bad --warn --info   Bedeutung: gut, schlecht, Achtung, Hinweis (auch als Textfarbe lesbar)
+ *   --track --me --peer          Balken: Hintergrund, eigene Werte, Werte der Gegner
+ *   --eval-white --eval-black    Bewertungsbalken und -kurve
+ *   --radius --radius-s          Ecken von Karten und kleinen Teilen
+ *   --font --font-head           Schrift für Text und für Überschriften, Knöpfe und Menü
+ */
+
+:root {
+  /* Zugbewertungen. Weiße Symbole müssen darauf lesbar sein */
+  --g-brilliant: #159a86;
+  --g-great: #4f7fae;
+  --g-best: #3f9142;
+  --g-excellent: #3f9142;
+  --g-good: #7a9a55;
+  --g-book: #a97c50;
+  --g-inaccuracy: #d99a00;
+  --g-mistake: #e07a1f;
+  --g-miss: #e2604f;
+  --g-blunder: #cf2a2a;
+
+  /* Zeitklassen im Diagramm */
+  --tc-rapid: var(--good);
+  --tc-blitz: #d98a00;
+  --tc-bullet: #d4552f;
+  --tc-daily: var(--info);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-head);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 34px;
+  margin: 0;
+}
+
+h2 {
+  font-size: 23px;
+  margin: 34px 0 14px;
+}
+
+h3 {
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+
+h4 {
+  font-size: 16px;
+  margin: 20px 0 8px;
+}
+
+p {
+  margin: 10px 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--info);
+  outline-offset: 2px;
+}
+
+/* Text */
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 14px;
+}
+
+.r {
+  text-align: right;
+}
+
+.up,
+.good {
+  color: var(--good);
+}
+
+.down {
+  color: var(--bad);
+}
+
+.dim,
+.nil {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.stale {
+  color: var(--warn);
+}
+
+/* Nur für Vorleseprogramme */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hidden-input {
+  display: none;
+}

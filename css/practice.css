@@ -1,0 +1,513 @@
+/*
+ * practice.css
+ *
+ * Heute, Üben und alle Übungen: Plan, Puzzles, Eröffnungen, Endspiele, verpasste Siege.
+ */
+
+/* Heute: der Weg aus Schachfeldern */
+.path {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 190px);
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.step-sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  transition: transform 0.15s ease-out;
+}
+
+.step:hover .step-sq {
+  transform: translateY(-4px);
+}
+
+.step-sq .navico {
+  width: 42%;
+  height: 42%;
+  opacity: 0.75;
+}
+
+.step-check {
+  font: 700 84px/1 var(--font-head);
+  color: var(--good);
+}
+
+/* Der Springer hüpft auf sein Feld */
+.enter .step.next .pc {
+  animation: hop 0.5s 0.15s ease-out both;
+}
+
+@keyframes hop {
+  from {
+    transform: translate(-60%, -30%);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(0, -14%);
+    opacity: 1;
+  }
+}
+
+.step-text {
+  display: grid;
+  gap: 2px;
+  padding: 0 14px 0 6px;
+}
+
+.step-text b {
+  font: 600 17px/1.3 var(--font-head);
+}
+
+.step.ok .step-text b {
+  opacity: 0.65;
+}
+
+.plan-why {
+  max-width: 75ch;
+  margin: 12px 0 24px;
+  padding-left: 20px;
+}
+
+.plan-why li {
+  margin: 5px 0;
+}
+
+.page > .more[open] > .more-body {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+/* Leiste über einer Übung aus dem Plan */
+.plan-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.plan-strip .btn {
+  flex: none;
+  padding: 8px 17px;
+}
+
+.plan-body {
+  flex: 1;
+  display: grid;
+  line-height: 1.35;
+}
+
+.plan-state {
+  display: grid;
+  gap: 5px;
+  width: 150px;
+}
+
+.plan-strip.ok .plan-body b {
+  color: var(--good);
+}
+
+.has-strip > .head,
+.has-strip > .subnav {
+  display: none;
+}
+
+/* Üben: die fünf Übungen */
+.practices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+}
+
+.practice {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+/* Die erste ist doppelt breit, so geht das Raster mit zwei und drei Spalten auf */
+.practice:first-child {
+  grid-column: span 2;
+}
+
+.practice-sq {
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 104px;
+}
+
+.practice-sq .pc {
+  transition: transform 0.18s ease-out;
+}
+
+.practice:hover .pc {
+  transform: translateY(-7px) rotate(-4deg);
+}
+
+.practice-text {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.practice-text b {
+  font: 600 22px/1.2 var(--font-head);
+}
+
+/* Übung */
+.puzzle-btns {
+  margin-top: 18px;
+}
+
+.puzzle-btns .btn {
+  flex: 1 1 auto;
+}
+
+.result h2 {
+  margin: 0 0 8px;
+  font-size: 27px;
+}
+
+.result.ok h2 {
+  color: var(--good);
+}
+
+.result.warn h2 {
+  color: var(--warn);
+}
+
+.result.bad h2 {
+  color: var(--bad);
+}
+
+.res-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.res-head h2 {
+  margin: 0;
+}
+
+.solution {
+  margin-bottom: 14px;
+  font-size: 18px;
+}
+
+.mist-head {
+  display: flex;
+  gap: 8px 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.themetag {
+  padding: 3px 13px;
+  border-radius: 99px;
+  background: var(--soft);
+  font: 600 15px/1.4 var(--font-head);
+}
+
+.tac-themes td:nth-child(3) {
+  width: 190px;
+}
+
+/* Fortschritt in einer Variante oder Lektion */
+.dots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 16px;
+}
+
+.dots i {
+  flex: 1;
+  max-width: 40px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--track);
+}
+
+.dots i.on {
+  background: var(--good);
+}
+
+.note.dim {
+  color: var(--muted);
+}
+
+/* Karten mit kleinem Brett: Kurse, Lektionen, verpasste Siege */
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(370px, 100%), 1fr));
+  gap: 16px;
+}
+
+.course {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 18px;
+}
+
+.course-body {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.course-body h3 {
+  margin: 0;
+}
+
+.course-side {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.course .duechip {
+  margin-left: 8px;
+}
+
+.course .row {
+  margin-top: 6px;
+}
+
+.course .btn {
+  padding: 8px 17px;
+}
+
+.linerow {
+  display: grid;
+  grid-template-columns: 38px 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lineno {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--soft);
+  font: 600 16px/1 var(--font-head);
+}
+
+.linebody {
+  display: grid;
+  gap: 2px;
+}
+
+.lstat {
+  font: 600 15px/1.4 var(--font-head);
+  white-space: nowrap;
+}
+
+.lstat.new {
+  color: var(--muted);
+}
+
+.lstat.due {
+  color: var(--warn);
+}
+
+.lstat.ok {
+  color: var(--good);
+}
+
+/* Eröffnungsfehler und brillante Züge */
+.opfix-teaser {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.opfix-teaser > div {
+  flex: 1 1 260px;
+}
+
+.opfix-teaser h3 {
+  margin: 0 0 4px;
+}
+
+.opfix-list {
+  display: grid;
+  gap: 14px;
+}
+
+.opfix {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin: 0;
+}
+
+.opfix > .btn {
+  flex: none;
+}
+
+.opfix-body {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+
+.opfix-top {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.opfix-top b {
+  font: 600 20px/1.3 var(--font-head);
+}
+
+.opfix-top .lstat {
+  margin-left: auto;
+}
+
+/* Wie oft richtig und falsch gespielt */
+.occ {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.occ i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+
+.occ i.ok {
+  background: var(--good);
+}
+
+.occ i.bad {
+  background: var(--bad);
+}
+
+/* Endspiele */
+.eg-group {
+  margin: 34px 0 14px;
+}
+
+.eg-group h2 {
+  margin: 0 0 2px;
+}
+
+.eg-group p {
+  margin: 0;
+}
+
+.rules ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.rules li::marker {
+  color: var(--accent-line);
+  font-weight: 700;
+}
+
+.side-stack {
+  display: contents;
+}
+
+@media (max-width: 760px) {
+  /* Der Weg läuft hier von oben nach unten */
+  .path {
+    grid-auto-flow: row;
+    grid-auto-columns: 1fr;
+    gap: 10px;
+  }
+
+  .step {
+    grid-template-columns: 74px 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .step-check {
+    font-size: 36px;
+  }
+
+  .practices {
+    grid-template-columns: 1fr;
+  }
+
+  .practice {
+    padding: 12px;
+  }
+
+  .practice:first-child {
+    grid-column: auto;
+  }
+
+  .practice-sq {
+    width: 78px;
+    height: 78px;
+  }
+
+  .plan-strip {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .plan-state {
+    width: 78px;
+  }
+
+  .linerow {
+    grid-template-columns: 38px 1fr;
+  }
+
+  .linerow > .row,
+  .linerow > .lstat {
+    grid-column: 2;
+  }
+
+  .opfix {
+    flex-wrap: wrap;
+  }
+
+  .opfix-body {
+    flex: 1 1 180px;
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de" data-look="spielzeug">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Schach-Trainer</title>
+    <link rel="icon" href="assets/pieces/spielzeug/bN.svg" />
+
+    <!-- Gewählten Look setzen, bevor etwas zu sehen ist. Die Auswahl steckt in js/core/look.js. -->
+    <script>
+      try {
+        const look = localStorage.getItem("schachtrainer-look");
+        if (look) document.documentElement.dataset.look = look;
+      } catch {}
+    </script>
+
+    <!-- Aufbau und Bausteine, für alle Looks gleich -->
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/board.css" />
+    <link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="css/practice.css" />
+    <link rel="stylesheet" href="css/compare.css" />
+
+    <!-- Farben, Schrift, Brett und Figuren je Look. Müssen zuletzt geladen werden. -->
+    <link rel="stylesheet" href="css/looks/spielzeug.css" />
+    <link rel="stylesheet" href="css/looks/heft.css" />
+
+    <!-- Einstieg der App. Alle anderen Skripte lädt main.js über import nach. -->
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <!-- Kopf: Name, Menü und Status. Menü und Status füllt js/main.js. -->
+    <header id="top">
+      <a class="brand" href="#/heute"><i class="pc wN"></i><span>Schach-Trainer</span></a>
+      <nav aria-label="Hauptmenü"></nav>
+      <button
+        id="status-button"
+        aria-expanded="false"
+        aria-controls="status"
+        title="Stand der Partien und der Analyse"
+      ></button>
+      <div id="status" hidden></div>
+    </header>
+
+    <!-- Inhalt der aktuellen Seite, gezeichnet von den Dateien in js/views. -->
+    <main id="main"></main>
+
+    <noscript>Der Schach-Trainer braucht JavaScript.</noscript>
+  </body>
+</html>

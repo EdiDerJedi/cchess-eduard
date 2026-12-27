@@ -1,0 +1,118 @@
+// game-table.js
+//
+// Partieliste und kleine Bausteine dazu.
+
+import { el } from "../core/dom.js";
+import { fmtDateTime, fmtNumber, TIME_CLASSES } from "../core/util.js";
+import { gradeIcon } from "../core/icons.js";
+import { gameAccuracy } from "../analysis/grades.js";
+import { store } from "../store/state.js";
+
+export const RESULT_LABELS = { win: "Sieg", draw: "Remis", loss: "Niederlage" };
+
+/** Auswahl der Zeitklasse. */
+export function timeClassChips(selected, onSelect, games = store.games) {
+  const available = ["rapid", "blitz", "bullet", "daily"].filter((item) =>
+    games.some((game) => game.tc === item),
+  );
+  return el(
+    "div",
+    { class: "chips" },
+    [["all", "Alle"], ...available.map((item) => [item, TIME_CLASSES[item]])].map(([value, label]) =>
+      el(
+        "button",
+        { class: "chip" + (selected === value ? " on" : ""), onclick: () => onSelect(value) },
+        label,
+      ),
+    ),
+  );
+}
+
+/** Tabelle mit Partien. Ein Klick öffnet die Partie. */
+export function gameTable(games) {
+  return el(
+    "table",
+    { class: "tbl" },
+    el(
+      "tbody",
+      null,
+      games.map((game) => {
+        const analysis = store.analysis.get(game.id);
+        return el(
+          "tr",
+          {
+            class: "click",
+            onclick: () => {
+              location.hash = "#/partie/" + encodeURIComponent(game.id);
+            },
+          },
+          el("td", null, el("span", { class: "res " + game.result }, RESULT_LABELS[game.result][0])),
+          el(
+            "td",
+            null,
+            el("span", { class: "colorpip " + game.color }),
+            game.opp,
+            game.oppRating ? el("span", { class: "muted" }, ` (${game.oppRating})`) : null,
+            brilliantBadge(analysis),
+          ),
+          el("td", { class: "muted hide-s" }, TIME_CLASSES[game.tc] || game.tc),
+          el(
+            "td",
+            { class: "muted hide-s" },
+            game.opening.length > 46 ? game.opening.slice(0, 45) + "…" : game.opening,
+          ),
+          el(
+            "td",
+            { class: "r acc hide-s", title: "Genauigkeit (eigene Schätzung)" },
+            analysis && !analysis.skipped && gameAccuracy(analysis, game.color) != null
+              ? fmtNumber(gameAccuracy(analysis, game.color), 1) + " %"
+              : "",
+          ),
+          el(
+            "td",
+            { class: "r" },
+            analysis && !analysis.skipped
+              ? mistakeBadges(analysis)
+              : el("span", { class: "muted small" }, analysis ? "–" : "nicht analysiert"),
+          ),
+          el("td", { class: "r muted" }, game.me ? "1858" : fmtDateTime(game.end)),
+        );
+      }),
+    ),
+  );
+}
+
+/** Abzeichen, wenn brillante Züge dabei waren. */
+function brilliantBadge(analysis) {
+  const count = analysis?.br?.length || 0;
+
+  if (count) {
+    return el(
+      "span",
+      {
+        class: "bdg bril",
+        title: count === 1 ? "1 brillanter Zug von dir" : count + " brillante Züge von dir",
+      },
+      gradeIcon("brilliant", 16),
+      count > 1 ? "× " + count : "Brillant",
+    );
+  }
+
+  return null;
+}
+
+/** Anzahl der Patzer (??) und Fehler (?). */
+function mistakeBadges(analysis) {
+  const blunderCount = analysis.mistakes.filter((mistake) => mistake.sev === "blunder").length;
+  const mistakeCount = analysis.mistakes.filter((mistake) => mistake.sev === "mistake").length;
+  if (!blunderCount && !mistakeCount) {
+    return el("span", { class: "up small" }, "fehlerfrei");
+  }
+
+  return el(
+    "span",
+    { class: "badges" },
+    blunderCount ? el("span", { class: "bdg blunder", title: "Patzer" }, blunderCount + " ??") : null,
+    mistakeCount ? el("span", { class: "bdg mistake", title: "Fehler" }, mistakeCount + " ?") : null,
+  );
+}

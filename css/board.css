@@ -1,0 +1,283 @@
+/*
+ * board.css
+ *
+ * Schachbrett und alles darauf. Wie Felder und Markierungen aussehen, bestimmt der Look.
+ */
+
+/* Aufteilung: Brett links, Text rechts */
+.review {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.board-col {
+  flex: 0 0 auto;
+  width: min(600px, 100%, max(340px, 100dvh - 260px));
+}
+
+.side-col {
+  flex: 1 1 340px;
+  min-width: min(320px, 100%);
+}
+
+.board-row {
+  display: flex;
+  gap: 10px;
+}
+
+.board-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Brett und Felder */
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.sq {
+  position: relative;
+}
+
+/* Markierungen liegen in ::before (Zug, Hinweis) und ::after (Hilfsfelder im Endspiel) */
+.sq.last::before,
+.sq.selected::before,
+.sq.hint::before,
+.sq.hint2::before,
+.sq.bad::before,
+.sq.good::before,
+.sq.incheck::before,
+.sq.zone::after,
+.sq.key::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.coord {
+  position: absolute;
+  z-index: 1;
+  font: 600 11.5px/1 var(--font-head);
+  pointer-events: none;
+}
+
+.coord.rank {
+  top: 5px;
+  left: 6px;
+}
+
+.coord.file {
+  right: 6px;
+  bottom: 5px;
+}
+
+/* Figuren. Die Bilder je Look stehen in css/looks. */
+.pc {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  background-size: 100% 100%;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.pc.drag {
+  z-index: 20;
+  pointer-events: none;
+}
+
+.pc.ghost {
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.18s ease-out;
+}
+
+/* Erlaubte Zielfelder */
+.dot {
+  position: absolute;
+  inset: 34%;
+  z-index: 3;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  pointer-events: none;
+}
+
+.dot.cap {
+  inset: 5%;
+  border: 5px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  background: none;
+}
+
+/* Symbol der Zugbewertung an einem Feld */
+.badge {
+  position: absolute;
+  top: -8%;
+  right: -8%;
+  z-index: 5;
+  width: 42%;
+  height: 42%;
+  pointer-events: none;
+}
+
+.badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sq.edge-r .badge {
+  right: 1%;
+}
+
+.sq.edge-t .badge {
+  top: 1%;
+}
+
+.arrows {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Auswahl bei der Bauernumwandlung */
+.promo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 100%;
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+.promo.up {
+  top: auto;
+  bottom: 0;
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.promo .pc {
+  position: relative;
+  inset: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-s);
+}
+
+.promo .pc:hover {
+  background-color: var(--accent);
+}
+
+/* Kleine Bretter in Listen */
+.mini {
+  flex: none;
+  width: 150px;
+  pointer-events: none;
+}
+
+.mini .coord {
+  display: none;
+}
+
+.mini.bril {
+  width: 210px;
+}
+
+/* Bewertungsbalken neben dem Brett */
+.evalbar {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 20px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.evalbar.bg-black,
+.evalbar i.black {
+  background: var(--eval-black);
+}
+
+.evalbar.bg-white,
+.evalbar i.white {
+  background: var(--eval-white);
+}
+
+.evalbar i {
+  display: block;
+  transition: height 0.25s;
+}
+
+.evalbar span {
+  position: absolute;
+  bottom: 5px;
+  left: -4px;
+  right: -4px;
+  color: #999;
+  font: 700 10px/1 var(--font);
+  text-align: center;
+  mix-blend-mode: difference;
+}
+
+/* Knöpfe zum Blättern */
+.nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.nav button {
+  padding: 9px 17px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: var(--btn2);
+  color: var(--on-btn2);
+  font: 600 16px/1.25 var(--font-head);
+  cursor: pointer;
+}
+
+.nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.nav .ghost {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .review {
+    gap: 16px;
+  }
+
+  .nav {
+    gap: 5px;
+  }
+
+  .nav button {
+    padding: 9px 11px;
+  }
+
+  .mini,
+  .mini.bril {
+    width: 116px;
+  }
+}

@@ -1,0 +1,421 @@
+// overview.js
+//
+// Seite „Übersicht“: Winrate, Wertungsverlauf, Eröffnungen, letzte Partien.
+
+import { el } from "../core/dom.js";
+import { fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
+import { store } from "../store/state.js";
+import { isAnalyzed } from "../store/analysis-queue.js";
+import {
+  currentStreak,
+  openingStats,
+  ratingSeries,
+  reasonStats,
+  summary,
+  summaryByPeriod,
+} from "../stats/summary.js";
+import { ratingChart, TIME_CLASS_COLORS, wdlBar } from "../components/charts.js";
+import { gameTable, RESULT_LABELS, timeClassChips } from "../components/game-table.js";
+
+const view = { tc: "all", allOpenings: false, open: null, rtc: null, rdays: 0 };
+
+/** Zeichnet die Übersicht. */
+export function render(page, rerender) {
+  if (!store.games.length) {
+    page.append(
+      el(
+        "div",
+        { class: "card center" },
+        el(
+          "h2",
+          null,
+          store.sync.state === "loading" ? "Deine Partien werden geladen …" : "Noch keine Partien",
+        ),
+        el(
+          "p",
+          { class: "muted" },
+          store.sync.state === "error"
+            ? store.sync.msg
+            : store.settings.username
+              ? "Das dauert beim ersten Mal einen Moment."
+              : "Trag in den Einstellungen deinen chess.com-Namen ein, dann erscheinen hier deine Zahlen.",
+        ),
+      ),
+    );
+    return;
+  }
+
+  const games = view.tc === "all" ? store.games : store.games.filter((game) => game.tc === view.tc);
+
+  page.append(
+    el(
+      "div",
+      { class: "head" },
+      el(
+        "div",
+        null,
+        el("h1", null, store.settings.username || "Deine Zahlen"),
+        el(
+          "div",
+          { class: "muted" },
+          store.games.length === 1 ? "1 Partie" : `${store.games.length.toLocaleString("de-DE")} Partien`,
+        ),
+      ),
+      timeClassChips(view.tc, (selected) => {
+        view.tc = selected;
+        rerender();
+      }),
+    ),
+  );
+
+  // Wertung je Zeitklasse
+  const series = ratingSeries(store.games);
+  const monthAgo = Date.now() / 1000 - 30 * 86400;
+
+  page.append(
+    el(
+      "div",
+      { class: "tiles" },
+      Object.keys(TIME_CLASSES)
+        .filter((timeClass) => series[timeClass]?.length)
+        .map((timeClass) => {
+          const ratings = series[timeClass];
+          const latestRating = ratings.at(-1).y;
+          const reference = [...ratings].reverse().find((rating) => rating.t < monthAgo) || ratings[0];
+          const change = latestRating - reference.y;
+          const best = Math.max(...ratings.map((rating) => rating.y));
+
+          return el(
+            "div",
+            {
+              class: "tile tc-" + timeClass + (view.tc === timeClass ? " on" : ""),
+              onclick: () => {
+                view.tc = view.tc === timeClass ? "all" : timeClass;
+                rerender();
+              },
+            },
+            el(
+              "div",
+              { class: "tile-label" },
+              el("span", { class: "dotc", style: { background: TIME_CLASS_COLORS[timeClass] } }),
+              TIME_CLASSES[timeClass],
+            ),
+            el("div", { class: "big" }, latestRating),
+            el(
+              "div",
+              { class: "muted small" },
+              el(
+                "span",
+                { class: change >= 0 ? "up" : "down" },
+                (change >= 0 ? "▲ " : "▼ ") + Math.abs(change),
+              ),
+              ` in 30 Tagen · Bestwert ${best}`,
+            ),
+          );
+        }),
+    ),
+  );
+
+  // Winrate je Zeitraum
+  page.append(
+    el("h2", null, "Winrate"),
+    el(
+      "div",
+      { class: "wr-grid" },
+      summaryByPeriod(games).map((totals) =>
+        el(
+          "div",
+          {
+            class:
+              "card wr " +
+              (totals.n ? (totals.winrate >= 52 ? "hi" : totals.winrate >= 45 ? "mid" : "lo") : ""),
+          },
+          el("div", { class: "muted" }, totals.label),
+          el("div", { class: "big" + (totals.n ? "" : " dim") }, totals.n ? fmtPercent(totals.winrate) : "–"),
+          wdlBar(totals),
+          el(
+            "div",
+            { class: "small muted" },
+            totals.n ? `${totals.win} S · ${totals.draw} R · ${totals.loss} N` : "keine Partien",
+          ),
+        ),
+      ),
+    ),
+  );
+
+  // Rating-Verlauf
+  const ratedClasses = Object.keys(TIME_CLASSES).filter((timeClass) => series[timeClass]?.length);
+  const mainClass = [...ratedClasses].sort((a, b) => series[b].length - series[a].length)[0];
+  const timeClass =
+    view.tc !== "all" && series[view.tc] ? view.tc : ratedClasses.includes(view.rtc) ? view.rtc : mainClass;
+  const chartStart = view.rdays ? Date.now() / 1000 - view.rdays * 86400 : 0;
+  const points = (series[timeClass] || []).filter((item) => item.t >= chartStart);
+
+  const ratingBox = el(
+    "div",
+    null,
+    el(
+      "div",
+      { class: "rc-head" },
+      el("h3", null, "Rating-Verlauf"),
+      el(
+        "div",
+        { class: "row" },
+        view.tc === "all" && ratedClasses.length > 1
+          ? el(
+              "div",
+              { class: "chips" },
+              ratedClasses.map((rtc) =>
+                el(
+                  "button",
+                  {
+                    class: "chip" + (timeClass === rtc ? " on" : ""),
+                    onclick: () => {
+                      view.rtc = rtc;
+                      rerender();
+                    },
+                  },
+                  TIME_CLASSES[rtc],
+                ),
+              ),
+            )
+          : null,
+        el(
+          "div",
+          { class: "chips" },
+          [
+            [7, "7 Tage"],
+            [30, "30 Tage"],
+            [0, "Alles"],
+          ].map(([rdays, label]) =>
+            el(
+              "button",
+              {
+                class: "chip" + (view.rdays === rdays ? " on" : ""),
+                onclick: () => {
+                  view.rdays = rdays;
+                  rerender();
+                },
+              },
+              label,
+            ),
+          ),
+        ),
+      ),
+    ),
+    points.length
+      ? el(
+          "div",
+          { class: "rc-now" },
+          el("span", { class: "big" }, points.at(-1).y),
+          (() => {
+            const ratingChange = points.at(-1).y - points[0].y;
+            return el(
+              "span",
+              { class: ratingChange >= 0 ? "up" : "down" },
+              `${ratingChange >= 0 ? "▲" : "▼"} ${Math.abs(ratingChange)} ${view.rdays ? "in " + view.rdays + " Tagen" : "seit Beginn"}`,
+            );
+          })(),
+          el("span", { class: "muted" }, `Bestwert ${Math.max(...points.map((point) => point.y))}`),
+        )
+      : null,
+    ratingChart(points, TIME_CLASS_COLORS[timeClass] || "var(--good)"),
+  );
+
+  // Auf einen Blick: Serie, Farben, Gründe für Siege und Niederlagen
+  const streak = currentStreak(games);
+  const asWhite = summary(games.filter((game) => game.color === "w"));
+  const asBlack = summary(games.filter((game) => game.color === "b"));
+  const lossReasons = reasonStats(games, "loss");
+  const winReasons = reasonStats(games, "win");
+
+  page.append(
+    el(
+      "div",
+      { class: "cols" },
+      el("div", { class: "card grow2" }, ratingBox),
+      el(
+        "div",
+        { class: "card grow1" },
+        el("h3", null, "Auf einen Blick"),
+        el(
+          "div",
+          { class: "kv" },
+          el("span", null, "Aktuelle Serie"),
+          el(
+            "b",
+            { class: streak?.result === "win" ? "up" : streak?.result === "loss" ? "down" : "" },
+            streak ? `${streak.n} × ${RESULT_LABELS[streak.result]}` : "–",
+          ),
+        ),
+        el(
+          "div",
+          { class: "kv" },
+          el("span", null, "Mit Weiß"),
+          el("b", null, fmtPercent(asWhite.winrate)),
+          wdlBar(asWhite),
+        ),
+        el(
+          "div",
+          { class: "kv" },
+          el("span", null, "Mit Schwarz"),
+          el("b", null, fmtPercent(asBlack.winrate)),
+          wdlBar(asBlack),
+        ),
+        el("h4", null, "So verlierst du"),
+        lossReasons
+          .slice(0, 4)
+          .map((lossReason) =>
+            el(
+              "div",
+              { class: "barrow" },
+              el("span", null, lossReason.label),
+              el("div", { class: "bar" }, el("i", { class: "l", style: { width: lossReason.share + "%" } })),
+              el("b", null, fmtPercent(lossReason.share)),
+            ),
+          ),
+        el("h4", null, "So gewinnst du"),
+        winReasons
+          .slice(0, 4)
+          .map((winReason) =>
+            el(
+              "div",
+              { class: "barrow" },
+              el("span", null, winReason.label),
+              el("div", { class: "bar" }, el("i", { class: "w", style: { width: winReason.share + "%" } })),
+              el("b", null, fmtPercent(winReason.share)),
+            ),
+          ),
+      ),
+    ),
+  );
+
+  // Eröffnungen, jede Zeile lässt sich aufklappen
+  const openings = openingStats(games, (game) =>
+    isAnalyzed(game) && !store.analysis.get(game.id).skipped
+      ? store.analysis.get(game.id).mistakes.length
+      : null,
+  );
+
+  const shownOpenings = view.allOpenings ? openings : openings.slice(0, 10);
+
+  page.append(
+    el(
+      "div",
+      { class: "card" },
+      el("h3", null, "Deine Eröffnungen"),
+      el(
+        "table",
+        { class: "tbl" },
+        el(
+          "thead",
+          null,
+          el(
+            "tr",
+            null,
+            el("th", null, "Eröffnung"),
+            el("th", null, "Farbe"),
+            el("th", { class: "r" }, "Partien"),
+            el("th", null, "Winrate"),
+            el("th", { class: "r" }, "Fehler pro Partie"),
+          ),
+        ),
+        el(
+          "tbody",
+          null,
+          shownOpenings.flatMap((game) => {
+            const rowKey = game.family + game.color;
+            const isOpen = view.open === rowKey;
+
+            const mainRow = el(
+              "tr",
+              {
+                class: "click",
+                onclick: () => {
+                  view.open = isOpen ? null : rowKey;
+                  rerender();
+                },
+              },
+              el("td", null, el("span", { class: "caret" }, isOpen ? "▾" : "▸"), game.family),
+              el(
+                "td",
+                null,
+                el("span", { class: "colorpip " + game.color }),
+                game.color === "w" ? "Weiß" : "Schwarz",
+              ),
+              el("td", { class: "r" }, game.n),
+              el(
+                "td",
+                null,
+                el(
+                  "div",
+                  { class: "wrcell" },
+                  el("b", { class: game.winrate >= 50 ? "up" : "down" }, fmtPercent(game.winrate)),
+                  wdlBar(game),
+                ),
+              ),
+              el(
+                "td",
+                { class: "r" },
+                game.an ? fmtNumber(game.mist / game.an) : el("span", { class: "muted" }, "–"),
+              ),
+            );
+
+            if (isOpen) {
+              return [
+                mainRow,
+                ...game.vars
+                  .slice(0, 8)
+                  .map((stats) =>
+                    el(
+                      "tr",
+                      { class: "sub" },
+                      el("td", { colspan: 2 }, stats.name),
+                      el("td", { class: "r" }, stats.n),
+                      el(
+                        "td",
+                        null,
+                        el(
+                          "div",
+                          { class: "wrcell" },
+                          el("b", null, fmtPercent((100 * stats.win) / stats.n)),
+                          wdlBar(stats),
+                        ),
+                      ),
+                      el("td"),
+                    ),
+                  ),
+              ];
+            }
+
+            return [mainRow];
+          }),
+        ),
+      ),
+      openings.length > 10
+        ? el(
+            "button",
+            {
+              class: "link",
+              onclick: () => {
+                view.allOpenings = !view.allOpenings;
+                rerender();
+              },
+            },
+            view.allOpenings ? "Weniger zeigen" : `Alle ${openings.length} zeigen`,
+          )
+        : null,
+    ),
+  );
+
+  // Letzte Partien
+  page.append(
+    el(
+      "div",
+      { class: "card" },
+      el("h3", null, "Letzte Partien"),
+      gameTable(games.slice(0, 6)),
+      el("a", { class: "link", href: "#/partien" }, "Alle Partien ansehen"),
+    ),
+  );
+}

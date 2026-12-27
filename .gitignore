@@ -1,0 +1,3 @@
+# Die große Stockfish-Datei (95 MB) liegt in einem eigenen Repo.
+# Ihre Adresse steht in js/engine/stockfish-loader.js bei FULL_ENGINE_URL.
+engine/stockfish-voll.wasm

@@ -1,0 +1,39 @@
+// look.js
+//
+// Die auswählbaren Looks. Ein Look besteht aus css/looks/<id>.css und den Figuren in assets/pieces/<id>/.
+// Aktiv ist der Look, dessen id im Attribut data-look von <html> steht.
+//
+// Neuen Look hinzufügen: CSS-Datei und Figuren anlegen, die CSS-Datei in index.html eintragen, hier ergänzen.
+
+const STORAGE_KEY = "schachtrainer-look";
+
+/** colors = Farben für die kleine Vorschau in der Auswahl. */
+export const LOOKS = [
+  {
+    id: "spielzeug",
+    name: "Spielzeug",
+    text: "Bunte Bauklötze und ein Springer, der mit dir redet.",
+    colors: { page: "#ffd23f", ink: "#3d1a4f", light: "#fff3c4", dark: "#ff9f6b" },
+  },
+  {
+    id: "heft",
+    name: "Übungsheft",
+    text: "Kariertes Papier, blaue Tinte und Korrekturen in Rot.",
+    colors: {
+      page: "#ffffff",
+      ink: "#1e3f9e",
+      light: "#ffffff",
+      dark: "repeating-linear-gradient(135deg, #fff 0 3px, #a9bee6 3px 4px)",
+    },
+  },
+];
+
+export const currentLook = () => document.documentElement.dataset.look;
+
+/** Wechselt den Look sofort und merkt ihn sich in diesem Browser. */
+export function setLook(id) {
+  document.documentElement.dataset.look = id;
+  try {
+    localStorage.setItem(STORAGE_KEY, id);
+  } catch {} // Speicher gesperrt: Der Look gilt dann nur bis zum Neuladen
+}

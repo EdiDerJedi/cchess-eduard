@@ -1,0 +1,245 @@
+/*
+ * spielzeug.css
+ *
+ * Look „Spielzeug“: sonnengelbe Seite, pflaumenblaue Tinte, Brett und Figuren wie Bauklötze.
+ * Bedeutung der Variablen: siehe css/base.css.
+ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("../../assets/fonts/fredoka.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+[data-look="spielzeug"] {
+  --page: #ffd23f;
+  --paper: #ffffff;
+  --soft: #fff5d1;
+  --ink: #3d1a4f;
+  --muted: #6b4a73;
+  --line: #ece0f0;
+  --link: #3d1a4f;
+
+  --btn: #3d1a4f;
+  --on-btn: #ffffff;
+  --btn2: #ffffff;
+  --on-btn2: #3d1a4f;
+  --accent: #7be0c3;
+  --on-accent: #3d1a4f;
+  --accent-line: #ff8a4c;
+
+  --good: #14805a;
+  --bad: #d12e5f;
+  --warn: #b4520f;
+  --info: #5b5bd6;
+
+  --track: #f0e5f3;
+  --me: #ff8a4c;
+  --peer: #b9a2c4;
+  --eval-white: #ffffff;
+  --eval-black: #5b2a73;
+
+  --radius: 24px;
+  --radius-s: 14px;
+  --radius-btn: 99px;
+  --font: "Fredoka", ui-rounded, "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --font-head: "Fredoka", ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+
+  /* Der Springer */
+  --m-fill: #ff9f6b;
+  --m-line: #3d1a4f;
+  --m-mane: #7be0c3;
+
+  /* Ein Feld als Bauklotz mit runden Ecken. Der Rand gehört zum Bild, das Raster bleibt exakt. */
+  --tile-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='13' fill='%23fff3c4'/%3E%3C/svg%3E");
+  --tile-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='13' fill='%23ff9f6b'/%3E%3C/svg%3E");
+}
+
+[data-look="spielzeug"] {
+  & body {
+    background: var(--page);
+  }
+
+  /* Menü und Reiter */
+  & nav a {
+    border-radius: 99px;
+  }
+
+  & nav a:hover {
+    background: rgb(255 255 255 / 0.45);
+  }
+
+  & nav a.on {
+    background: #ff9f6b;
+  }
+
+  & nav .pill {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  & #status-button:hover,
+  & .chip:hover {
+    background: rgb(255 255 255 / 0.5);
+  }
+
+  & .card .chip:hover {
+    background: var(--soft);
+  }
+
+  & .chip.on {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* Knöpfe */
+  & .btn:hover:not(:disabled) {
+    background: #5b2a73;
+  }
+
+  & .btn.ghost,
+  & .nav button {
+    box-shadow: inset 0 0 0 2.5px var(--ink);
+  }
+
+  & .btn.ghost:hover:not(:disabled),
+  & .nav button:hover:not(:disabled) {
+    background: var(--accent);
+  }
+
+  /* Sprechblase: die Spitze zeigt zum Springer */
+  & .bubble::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -17px;
+    border: 14px solid transparent;
+    border-left-width: 0;
+    border-right: 19px solid var(--paper);
+    translate: 0 -50%;
+  }
+
+  /* Brett */
+  & :is(.sq, .step-sq, .practice-sq).light {
+    background: var(--tile-light) center / 100% 100%;
+  }
+
+  & :is(.sq, .step-sq, .practice-sq).dark {
+    background: var(--tile-dark) center / 100% 100%;
+  }
+
+  /* Auf weißen Karten braucht das helle Feld etwas mehr Farbe */
+  & .practice-sq.light {
+    --tile-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='13' fill='%23ffe58a'/%3E%3C/svg%3E");
+  }
+
+  & .coord {
+    color: #8a4b2a;
+  }
+
+  & .sq::before,
+  & .sq::after {
+    inset: 2.2%;
+    border-radius: 13%;
+  }
+
+  & .sq.last::before {
+    background: #8fe3cb;
+  }
+
+  & .sq.selected::before,
+  & .sq.good::before {
+    background: #52d1ab;
+  }
+
+  & .sq.bad::before,
+  & .sq.incheck::before {
+    background: #ff7d9c;
+  }
+
+  & .sq.hint::before {
+    background: #c9b8ff;
+    box-shadow: inset 0 0 0 4px var(--info);
+  }
+
+  & .sq.hint2::before {
+    background: #e4dbff;
+    box-shadow: inset 0 0 0 4px var(--info);
+  }
+
+  /* Hilfsfelder im Endspiel */
+  & .sq.zone::after {
+    background: rgb(203 191 255 / 0.72);
+  }
+
+  & .sq.key::after {
+    box-shadow: inset 0 0 0 5px var(--info);
+  }
+}
+
+@media (max-width: 760px) {
+  [data-look="spielzeug"] {
+    & nav {
+      border-radius: 22px 22px 0 0;
+    }
+
+    & nav a:hover {
+      background: none;
+    }
+
+    & nav a.on {
+      background: #ff9f6b;
+      border-radius: 16px;
+    }
+
+    & .bubble::before {
+      top: -17px;
+      left: 38px;
+      border: 14px solid transparent;
+      border-top-width: 0;
+      border-bottom: 19px solid var(--paper);
+      translate: none;
+    }
+  }
+}
+
+/* Figuren */
+[data-look="spielzeug"] {
+  & .pc.wK {
+    background-image: url("../../assets/pieces/spielzeug/wK.svg");
+  }
+  & .pc.wQ {
+    background-image: url("../../assets/pieces/spielzeug/wQ.svg");
+  }
+  & .pc.wR {
+    background-image: url("../../assets/pieces/spielzeug/wR.svg");
+  }
+  & .pc.wB {
+    background-image: url("../../assets/pieces/spielzeug/wB.svg");
+  }
+  & .pc.wN {
+    background-image: url("../../assets/pieces/spielzeug/wN.svg");
+  }
+  & .pc.wP {
+    background-image: url("../../assets/pieces/spielzeug/wP.svg");
+  }
+  & .pc.bK {
+    background-image: url("../../assets/pieces/spielzeug/bK.svg");
+  }
+  & .pc.bQ {
+    background-image: url("../../assets/pieces/spielzeug/bQ.svg");
+  }
+  & .pc.bR {
+    background-image: url("../../assets/pieces/spielzeug/bR.svg");
+  }
+  & .pc.bB {
+    background-image: url("../../assets/pieces/spielzeug/bB.svg");
+  }
+  & .pc.bN {
+    background-image: url("../../assets/pieces/spielzeug/bN.svg");
+  }
+  & .pc.bP {
+    background-image: url("../../assets/pieces/spielzeug/bP.svg");
+  }
+}

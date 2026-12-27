@@ -1,0 +1,670 @@
+// compare.js
+//
+// Seite „Vergleich“: du gegen ähnlich starke Spieler.
+
+import { el } from "../core/dom.js";
+import { clamp, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
+import { progress } from "../store/analysis-queue.js";
+import { compareJob, computeComparisons } from "../store/background-jobs.js";
+import { lineChart } from "../components/charts.js";
+import { comparableGames, compare, mainTimeClass } from "../stats/peer-comparison.js";
+
+const MY_COLOR = "var(--me)";
+const PEER_COLOR = "var(--peer)";
+const WORSE_COLOR = "var(--bad)";
+
+const view = { tc: null, days: 0, table: {}, all: false };
+
+const roundTo10 = (value) => Math.round(value / 10) * 10;
+const ratingDiffText = (area, rating) => signed(roundTo10(roundTo10(area.eq) - rating));
+const ratingText = (area) => (area.edge ? `${area.edge} ${roundTo10(area.eq)}` : String(roundTo10(area.eq)));
+const signed = (value, format = (number) => String(number)) =>
+  (value > 0 ? "+" : value < 0 ? "−" : "±") + format(Math.abs(value));
+
+/** Zeichnet die Seite „Vergleich“. */
+export function render(page, rerender) {
+  computeComparisons();
+  const counts = { rapid: comparableGames("rapid").length, blitz: comparableGames("blitz").length };
+  const available = ["rapid", "blitz"].filter((item) => counts[item]);
+  const timeClass = view.tc && counts[view.tc] ? view.tc : mainTimeClass();
+
+  /** Knopf eines Umschalters. */
+  const chip = (isActive, label, onSelect) =>
+    el(
+      "button",
+      {
+        class: "chip" + (isActive ? " on" : ""),
+        onclick: () => {
+          onSelect();
+          rerender();
+        },
+      },
+      label,
+    );
+
+  const comparison = compare(comparableGames(timeClass, view.days), timeClass);
+
+  page.append(
+    el(
+      "div",
+      { class: "head" },
+      el(
+        "div",
+        null,
+        el("h1", null, "Vergleich"),
+        el("div", { class: "muted" }, "Du gegen ähnlich starke Spieler"),
+      ),
+      el(
+        "div",
+        { class: "row" },
+        el(
+          "div",
+          { class: "chips" },
+          [
+            [0, "Gesamt"],
+            [30, "30 Tage"],
+            [7, "7 Tage"],
+          ].map(([days, label]) =>
+            chip(view.days === days, label, () => {
+              view.days = days;
+            }),
+          ),
+        ),
+        available.length > 1
+          ? el(
+              "div",
+              { class: "chips" },
+              available.map((item) =>
+                chip(timeClass === item, TIME_CLASSES[item], () => {
+                  view.tc = item;
+                }),
+              ),
+            )
+          : null,
+      ),
+    ),
+  );
+
+  if (compareJob.left > 0) {
+    page.append(
+      el(
+        "div",
+        { class: "msg info cmp-wait" },
+        `Die Züge deiner Gegner werden einmalig ausgewertet: ${compareJob.total - compareJob.left} von ${compareJob.total} Partien sind fertig. Die Werte werden dabei genauer.`,
+      ),
+    );
+  }
+
+  // Unter 10 Partien wäre das Ergebnis Zufall
+  if (comparison.n < 10) {
+    const analysisProgress = progress();
+
+    page.append(
+      el(
+        "div",
+        { class: "card center" },
+        el(
+          "h2",
+          null,
+          comparison.n || analysisProgress.done ? "Noch zu wenige Partien" : "Die Analyse läuft noch",
+        ),
+        el(
+          "p",
+          { class: "muted" },
+          `Für einen fairen Vergleich braucht die App mindestens 10 analysierte Partien in diesem Zeitraum. Bisher sind es ${comparison.n}.`,
+        ),
+      ),
+    );
+
+    return;
+  }
+
+  const areas = comparison.areas.filter((area) => area.ok);
+  const strongest = [...areas].sort((a, b) => b.diff - a.diff)[0];
+  const weakest = [...areas].sort((a, b) => a.diff - b.diff)[0];
+
+  /** Nur nennen, was größer ist als die Ungenauigkeit. */
+  const isClear = (area) => area && Math.abs(area.diff) >= Math.max(30, area.err);
+
+  page.append(
+    el(
+      "div",
+      { class: "tiles four cmp-tiles" },
+      tile(
+        "Deine Wertung",
+        Math.round(comparison.rating),
+        `im Schnitt in ${comparison.n} ${TIME_CLASSES[timeClass]}-Partien`,
+      ),
+      tile("Ähnlich starke Spieler", Math.round(comparison.opp), "deine Gegner in denselben Partien"),
+      tile(
+        "Dein stärkster Bereich",
+        isClear(strongest) && strongest.diff > 0 ? strongest.name : "–",
+        isClear(strongest) && strongest.diff > 0
+          ? `wie ein Spieler mit ${ratingText(strongest)}`
+          : "kein Bereich ragt klar heraus",
+        true,
+      ),
+      tile(
+        "Deine größte Lücke",
+        isClear(weakest) && weakest.diff < 0 ? weakest.name : "–",
+        isClear(weakest) && weakest.diff < 0
+          ? `wie ein Spieler mit ${ratingText(weakest)}`
+          : "kein Bereich fällt klar ab",
+        true,
+      ),
+    ),
+  );
+
+  page.append(
+    chartCard(
+      "staerke",
+      "Deine Stärke je Bereich",
+      [
+        `Die gestrichelte Linie sind deine Gegner mit im Schnitt ${Math.round(comparison.opp)} Punkten. Reicht ein Balken nach rechts, spielst du diesen Bereich besser als sie, nach links schwächer. Die Zahl sagt, welcher Wertung das entspricht.`,
+        `Deine Gegner haben im Schnitt ${Math.round(comparison.opp)} Punkte. Die letzte Spalte sagt, welcher Wertung dein Wert entspricht.`,
+      ],
+      () => strengthChart(comparison),
+      () =>
+        dataTable(
+          ["Bereich", "Kennzahl", "Du", "Deine Gegner", "Entspricht"],
+          comparison.areas.map((area) => [
+            area.name,
+            area.what,
+            formatMetric(area, area.mine),
+            formatMetric(area, area.theirs),
+            area.ok
+              ? `${ratingText(area)} (${ratingDiffText(area, comparison.opp)}, ungenau um ±${Math.max(10, roundTo10(area.err))})`
+              : "noch zu wenige Daten",
+          ]),
+          2,
+        ),
+      rerender,
+    ),
+  );
+
+  const mistakes = view.all ? comparison.mistakes : comparison.mistakes.slice(0, 7);
+
+  page.append(
+    el(
+      "div",
+      { class: "cols" },
+      el(
+        "div",
+        { class: "grow1" },
+        chartCard(
+          "werte",
+          "Einzelwerte",
+          ["Weiter rechts ist besser.", "Höhere Werte sind besser."],
+          () => el("div", null, legend(true), dotChart(comparison.stats)),
+          () =>
+            dataTable(
+              ["Kennzahl", "Du", "Deine Gegner", "200 Punkte mehr"],
+              comparison.stats.map((stat) => [
+                stat.name,
+                percent(stat.mine),
+                percent(stat.theirs),
+                stat.up == null ? "–" : percent(stat.up),
+              ]),
+            ),
+          rerender,
+        ),
+      ),
+      el(
+        "div",
+        { class: "grow1" },
+        chartCard(
+          "fehler",
+          "Fehler in 10 Partien",
+          [
+            "Kürzere Balken sind besser. Ganz oben steht der Fehler, bei dem du am weitesten über deinen Gegnern liegst.",
+            "Kleinere Zahlen sind besser. Ganz oben steht der Fehler, bei dem du am weitesten über deinen Gegnern liegst.",
+          ],
+          () =>
+            el(
+              "div",
+              null,
+              legend(false),
+              pairChart(mistakes),
+              comparison.mistakes.length > 7
+                ? el(
+                    "button",
+                    {
+                      class: "link",
+                      onclick: () => {
+                        view.all = !view.all;
+                        rerender();
+                      },
+                    },
+                    view.all ? "Weniger zeigen" : "Alle Fehlerarten zeigen",
+                  )
+                : null,
+            ),
+          () =>
+            dataTable(
+              ["Fehlerart", "Du", "Deine Gegner", "200 Punkte mehr"],
+              comparison.mistakes.map((mistake) => [
+                mistake.name,
+                fmtNumber(mistake.mine, 1),
+                fmtNumber(mistake.theirs, 1),
+                mistake.up == null ? "–" : fmtNumber(mistake.up, 1),
+              ]),
+            ),
+          rerender,
+        ),
+      ),
+    ),
+  );
+
+  if (comparison.weeks.length > 1) {
+    page.append(
+      chartCard(
+        "verlauf",
+        "Verlauf der Genauigkeit",
+        "Durchschnitt je Woche, du und deine Gegner in denselben Partien.",
+        () =>
+          lineChart(
+            [
+              {
+                name: "Du",
+                color: MY_COLOR,
+                points: comparison.weeks.map((week) => ({ t: week.t, y: week.mine, n: week.n })),
+              },
+              {
+                name: "Deine Gegner",
+                color: PEER_COLOR,
+                points: comparison.weeks.map((week) => ({ t: week.t, y: week.theirs, n: week.n })),
+              },
+            ],
+            {
+              height: 220,
+              yLabel: (value) => fmtPercent(value),
+              tip: (point) => `${percent(point.y)} (${point.n} Partien)`,
+            },
+          ),
+        () =>
+          dataTable(
+            ["Woche ab", "Partien", "Du", "Deine Gegner"],
+            comparison.weeks
+              .map((week) => [
+                new Date(week.t * 1000).toLocaleDateString("de-DE", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                }),
+                week.n,
+                percent(week.mine),
+                percent(week.theirs),
+              ])
+              .reverse(),
+          ),
+        rerender,
+      ),
+    );
+  }
+
+  page.append(
+    el(
+      "div",
+      { class: "card" },
+      el("h3", null, "So wird verglichen"),
+      el(
+        "p",
+        { class: "muted small" },
+        "chess.com lost dir Gegner mit fast gleicher Wertung zu. Darum sind deine eigenen Gegner die Vergleichsgruppe: gleiche Partien, gleiche Bedenkzeit, gleiche Prüfung durch Stockfish. ",
+        "Bei der Genauigkeit zählen nur Züge aus offenen Stellungen mit einer Gewinnchance zwischen 10 und 90 %, denn in entschiedenen Stellungen macht jeder Spieler fast alles richtig. ",
+        "Welcher Wertung ein Wert entspricht und was Spieler mit 200 Punkten mehr erreichen, ist aus 4.160 öffentlichen chess.com-Partien vom November 2026 geschätzt, ebenfalls mit Stockfish geprüft. chess.com rechnet anders, darum weichen die Zahlen von dort ab.",
+      ),
+    ),
+  );
+}
+
+/** Kachel mit Überschrift, Wert und Hinweis. */
+const tile = (label, value, note, isText) =>
+  el(
+    "div",
+    { class: "tile static" },
+    el("div", { class: "tile-label" }, label),
+    el("div", { class: isText ? "big text" : "big" }, value),
+    el("div", { class: "muted small" }, note),
+  );
+
+const percent = (value) => fmtNumber(value, 1) + " %";
+const formatMetric = (metric, value) =>
+  value == null ? "–" : metric.rate ? fmtNumber(value, 1) : percent(value);
+
+/** Karte, die zwischen Grafik und Tabelle umschaltet. */
+function chartCard(key, title, notes, chart, table, rerender) {
+  const asTable = !!view.table[key];
+  return el(
+    "div",
+    { class: "card cmp-card" },
+    el(
+      "div",
+      { class: "cmp-top" },
+      el("h3", null, title),
+      el(
+        "button",
+        {
+          class: "link inline small",
+          onclick: () => {
+            view.table[key] = !asTable;
+            rerender();
+          },
+        },
+        asTable ? "Als Grafik" : "Als Tabelle",
+      ),
+    ),
+    el("p", { class: "muted small" }, Array.isArray(notes) ? notes[+asTable] : notes),
+    asTable ? table() : chart(),
+  );
+}
+
+/** Dieselben Daten als Tabelle. textColumns = so viele Spalten links enthalten Text. */
+const dataTable = (head, rows, textColumns = 1) =>
+  el(
+    "table",
+    { class: "tbl cmp-tbl" },
+    el(
+      "thead",
+      null,
+      el(
+        "tr",
+        null,
+        head.map((item, index) => el("th", { class: index < textColumns ? "" : "r" }, item)),
+      ),
+    ),
+    el(
+      "tbody",
+      null,
+      rows.map((row) =>
+        el(
+          "tr",
+          null,
+          row.map((item, index) => el("td", { class: index < textColumns ? "" : "r" }, item)),
+        ),
+      ),
+    ),
+  );
+
+/** Legende. round = runde statt eckige Farbfelder. */
+const legend = (round) =>
+  el(
+    "div",
+    { class: "legend cmp-legend" },
+    el("span", null, el("i", { class: round ? "key rund" : "key", style: { background: MY_COLOR } }), "Du"),
+    el(
+      "span",
+      null,
+      el("i", { class: round ? "key rund" : "key", style: { background: PEER_COLOR } }),
+      "Ähnlich starke Spieler",
+    ),
+    el("span", null, el("i", { class: "key tick" }), "Spieler mit 200 Punkten mehr"),
+  );
+
+let tooltip = null;
+
+/** Zeigt genaue Zahlen beim Darüberfahren und beim Ansteuern mit der Tabulatortaste. */
+function withTooltip(element, rows) {
+  /** Füllt den Hinweis und setzt ihn neben die Maus oder das ausgewählte Element. */
+  const show = (event) => {
+    if (!tooltip) {
+      tooltip = document.body.appendChild(el("div", { class: "cmp-tip" }));
+    }
+
+    tooltip.replaceChildren(
+      ...rows.map(([value, label, background]) =>
+        el(
+          "div",
+          null,
+          background ? el("i", { class: "key", style: { background } }) : null,
+          el("b", null, value),
+          el("span", { class: "muted" }, " " + label),
+        ),
+      ),
+    );
+
+    tooltip.style.display = "block";
+    const offsetWidth = tooltip.offsetWidth;
+    const rect = element.getBoundingClientRect();
+    const clientX = event.clientX || rect.left + rect.width / 2;
+    const clientY = event.clientY || rect.top;
+
+    tooltip.style.left = clamp(clientX + 14, 8, innerWidth - offsetWidth - 8) + "px";
+    tooltip.style.top = clamp(clientY - tooltip.offsetHeight - 12, 8, innerHeight - 40) + "px";
+  };
+
+  const hide = () => {
+    if (tooltip) {
+      tooltip.style.display = "none";
+    }
+  };
+
+  element.addEventListener("mousemove", show);
+  element.addEventListener("mouseleave", hide);
+  element.addEventListener("focus", show);
+  element.addEventListener("blur", hide);
+  element.tabIndex = 0;
+
+  return element;
+}
+
+/** Balken je Bereich: nach links schwächer, nach rechts stärker als die Gegner. */
+function strengthChart(comparison, { mini = false } = {}) {
+  const areas = comparison.areas.filter((area) => area.ok);
+  const range = Math.max(150, ...areas.map((area) => Math.abs(area.diff))) * 1.12;
+  const scale = (rating) => clamp(50 + (50 * (rating - comparison.opp)) / range, 0, 100);
+  const tickStep = range > 700 ? 400 : range > 320 ? 200 : 100;
+  const ticks = [];
+
+  for (
+    let i = Math.ceil((comparison.opp - range) / tickStep) * tickStep;
+    i <= comparison.opp + range;
+    i += tickStep
+  ) {
+    if (i > 0) {
+      ticks.push(i);
+    }
+  }
+
+  const gridLines = () => ticks.map((tick) => el("i", { class: "cg", style: { left: scale(tick) + "%" } }));
+
+  return el(
+    "div",
+    { class: "str" + (mini ? " mini" : "") },
+    el(
+      "div",
+      { class: "str-row str-head" },
+      el("span"),
+      el(
+        "div",
+        { class: "str-plot" },
+        el("span", { class: "str-ref" }, `Deine Gegner: ${Math.round(comparison.opp)}`),
+      ),
+      el("span"),
+      mini ? null : el("span"),
+    ),
+    comparison.areas.map((area) => {
+      const isWeaker = area.diff < 0;
+      const position = area.ok ? scale(area.eq) : 50;
+
+      const strPlot = el(
+        "div",
+        { class: "str-plot" },
+        gridLines(),
+        el("i", { class: "cref" }),
+        area.ok
+          ? el("i", {
+              class: "cbar" + (isWeaker ? " less" : ""),
+              style: {
+                left: Math.min(50, position) + "%",
+                width: Math.max(0.6, Math.abs(position - 50)) + "%",
+                background: isWeaker ? WORSE_COLOR : MY_COLOR,
+              },
+            })
+          : el("span", { class: "muted small str-none" }, "noch zu wenige Daten"),
+      );
+
+      const strRow = el(
+        "div",
+        { class: "str-row" },
+        el(
+          "div",
+          { class: "str-name" },
+          el("b", null, area.name),
+          el("span", { class: "muted small" }, area.what),
+        ),
+        strPlot,
+        el(
+          "div",
+          { class: "str-val" },
+          area.ok
+            ? [
+                el("b", null, ratingText(area)),
+                el("span", { class: "muted small" }, ratingDiffText(area, comparison.opp)),
+              ]
+            : el("span", { class: "muted" }, "–"),
+        ),
+        mini ? null : el("a", { class: "btn ghost", href: area.href, title: `${area.name} üben` }, "Üben"),
+      );
+
+      if (area.ok) {
+        return withTooltip(strRow, [
+          [
+            ratingText(area),
+            "entspricht dieser Wertung, ungenau um ±" + Math.max(10, roundTo10(area.err)),
+            isWeaker ? WORSE_COLOR : MY_COLOR,
+          ],
+          [formatMetric(area, area.mine), `du (${area.what})`],
+          [formatMetric(area, area.theirs), "deine Gegner"],
+          ...(area.up != null ? [[formatMetric(area, area.up), "Spieler mit 200 Punkten mehr"]] : []),
+        ]);
+      }
+
+      return strRow;
+    }),
+    el(
+      "div",
+      { class: "str-row str-axis" },
+      el("span"),
+      el(
+        "div",
+        { class: "str-plot" },
+        ticks.map((tick) => el("span", { style: { left: scale(tick) + "%" } }, tick)),
+      ),
+      el("span"),
+      mini ? null : el("span"),
+    ),
+  );
+}
+
+/** Eigener Wert und Wert der Gegner als Punkte auf einer Skala. */
+function dotChart(stats) {
+  const allValues = stats.flatMap((stat) => [stat.mine, stat.theirs, stat.up ?? stat.theirs]);
+  const low = Math.floor((Math.min(...allValues) - 4) / 10) * 10;
+  const high = Math.min(100, Math.ceil((Math.max(...allValues) + 3) / 10) * 10);
+  const scale = (value) => (100 * (value - low)) / (high - low);
+  const ticks = [];
+
+  for (let i = low; i <= high; i += high - low > 50 ? 20 : 10) {
+    ticks.push(i);
+  }
+
+  return el(
+    "div",
+    { class: "cmpdots" },
+    stats.map((stat) =>
+      withTooltip(
+        el(
+          "div",
+          { class: "dot-row" },
+          el(
+            "div",
+            { class: "dot-name" },
+            el("span", null, stat.name),
+            el(
+              "span",
+              { class: "r" },
+              el("b", null, percent(stat.mine)),
+              el("span", { class: "muted small" }, ` Gegner ${percent(stat.theirs)}`),
+            ),
+          ),
+          el(
+            "div",
+            { class: "dot-plot" },
+            ticks.map((tick) => el("i", { class: "cg", style: { left: scale(tick) + "%" } })),
+            el("i", {
+              class: "dline",
+              style: {
+                left: scale(Math.min(stat.mine, stat.theirs)) + "%",
+                width: Math.abs(scale(stat.mine) - scale(stat.theirs)) + "%",
+              },
+            }),
+            stat.up != null ? el("i", { class: "dtick", style: { left: scale(stat.up) + "%" } }) : null,
+            el("i", { class: "dpt", style: { left: scale(stat.theirs) + "%", background: PEER_COLOR } }),
+            el("i", { class: "dpt", style: { left: scale(stat.mine) + "%", background: MY_COLOR } }),
+          ),
+        ),
+        [
+          [percent(stat.mine), "du", MY_COLOR],
+          [percent(stat.theirs), "ähnlich starke Spieler", PEER_COLOR],
+          ...(stat.up != null ? [[percent(stat.up), "Spieler mit 200 Punkten mehr"]] : []),
+        ],
+      ),
+    ),
+    el(
+      "div",
+      { class: "dot-axis" },
+      ticks.map((tick) => el("span", { style: { left: scale(tick) + "%" } }, tick + " %")),
+    ),
+  );
+}
+
+/** Zwei Balken je Fehlerart, eigene Fehler und die der Gegner. */
+function pairChart(mistakes) {
+  const maximum =
+    Math.max(1, ...mistakes.flatMap((mistake) => [mistake.mine, mistake.theirs, mistake.up ?? 0])) * 1.02;
+  const widthOf = (value) => (100 * value) / maximum + "%";
+
+  return el(
+    "div",
+    { class: "pairs" },
+    mistakes.map((mistake) =>
+      withTooltip(
+        el(
+          "div",
+          { class: "pair" },
+          el(
+            "div",
+            { class: "dot-name" },
+            el("a", { href: "#/training?cat=" + mistake.cat }, mistake.name),
+            el(
+              "span",
+              { class: "r" },
+              el("b", null, fmtNumber(mistake.mine, 1)),
+              el("span", { class: "muted small" }, ` Gegner ${fmtNumber(mistake.theirs, 1)}`),
+            ),
+          ),
+          el(
+            "div",
+            { class: "pair-plot" },
+            el("i", { style: { width: widthOf(mistake.mine), background: MY_COLOR } }),
+            el("i", { style: { width: widthOf(mistake.theirs), background: PEER_COLOR } }),
+            mistake.up != null ? el("i", { class: "dtick", style: { left: widthOf(mistake.up) } }) : null,
+          ),
+        ),
+        [
+          [fmtNumber(mistake.mine, 1), "du in 10 Partien", MY_COLOR],
+          [fmtNumber(mistake.theirs, 1), "ähnlich starke Spieler", PEER_COLOR],
+          ...(mistake.up != null ? [[fmtNumber(mistake.up, 1), "Spieler mit 200 Punkten mehr"]] : []),
+        ],
+      ),
+    ),
+  );
+}
+
+/** Beim Seitenwechsel nötig, sonst bliebe der Hinweis stehen. */
+export const hideTooltip = () => {
+  if (tooltip) {
+    tooltip.style.display = "none";
+  }
+};
