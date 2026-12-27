@@ -97,6 +97,9 @@ const ROUTES = {
 const mainElement = document.getElementById("main");
 const statusButton = document.getElementById("status-button");
 const statusBox = document.getElementById("status");
+const menu = document.getElementById("menu");
+const menuButton = document.getElementById("menu-button");
+const menuList = document.getElementById("menu-list");
 let cleanup = null;
 let currentRoute = null;
 
@@ -410,9 +413,32 @@ function toggleStatus(isOpen = statusBox.hidden) {
 
 statusButton.addEventListener("click", () => toggleStatus());
 
+/** Öffnet und schließt das Menü mit den drei Strichen. */
+function toggleMenu(isOpen = menuList.hidden) {
+  menuList.hidden = !isOpen;
+  menuButton.setAttribute("aria-expanded", String(isOpen));
+  if (isOpen) {
+    toggleStatus(false);
+  }
+}
+
+// Mit der Maus reicht Drüberfahren, ein Klick lässt das Menü offen. Finger und Tastatur schalten um
+let pointerType = "";
+menu.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && toggleMenu(true));
+menu.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && toggleMenu(false));
+menuButton.addEventListener("pointerdown", (event) => (pointerType = event.pointerType));
+menuButton.addEventListener("click", () => {
+  toggleMenu(pointerType === "mouse" || undefined);
+  pointerType = "";
+});
+menuList.addEventListener("click", (event) => event.target.closest("a") && toggleMenu(false));
+
 document.addEventListener("pointerdown", (event) => {
   if (!event.target.closest("#status, #status-button")) {
     toggleStatus(false);
+  }
+  if (!event.target.closest("#menu")) {
+    toggleMenu(false);
   }
 });
 
@@ -420,6 +446,10 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !statusBox.hidden) {
     toggleStatus(false);
     statusButton.focus();
+  }
+  if (event.key === "Escape" && !menuList.hidden) {
+    toggleMenu(false);
+    menuButton.focus();
   }
 });
 
