@@ -6,7 +6,7 @@
  */
 
 @media (min-width: 761px) {
-  :is([data-look="edel"]) {
+  :is([data-look="edel"], [data-look="brett"]) {
     & body {
       flex-direction: row;
     }

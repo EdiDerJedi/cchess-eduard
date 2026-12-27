@@ -1,0 +1,183 @@
+/*
+ * layout-stage.css
+ *
+ * Großes Brett über die ganze Höhe des Fensters, daneben eine schmale Spalte. Gilt nur für die Looks, die unten in :is()
+ * stehen, und nur auf breiten Fenstern. Diese Looks nehmen auch das Menü links aus layout-side.css.
+ * Übungen und Partien (.review) brauchen dafür nur dieses CSS. Übersichten baut js/components/stage.js um (.with-stage).
+ */
+
+.stage-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 8px 2px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: 500 16px/1.4 var(--font-head);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stage-button:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Pfeil: nach unten, bei der offenen Karte nach links zur Bühne */
+.stage-button::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  transition: rotate 0.15s;
+}
+
+.stage-button[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.stage-button[aria-expanded="true"]::after {
+  border-color: var(--accent);
+  rotate: 135deg;
+}
+
+@media (min-width: 1100px) {
+  :is([data-look="brett"]) {
+    --stage: min(100dvh, 100vw - var(--side) - 340px);
+
+    /* Brett steht fest, nur die Spalte daneben scrollt */
+    & .page:is(.with-stage, :has(.review)) {
+      max-width: none;
+      min-height: 100%;
+      margin: 0;
+      padding: 20px 28px 22px calc(var(--stage) + 32px);
+    }
+
+    & .page:is(.with-stage, :has(.review)) > * {
+      max-width: 560px;
+    }
+
+    & :is(.review .board-row, .page > .stage) {
+      position: fixed;
+      top: 0;
+      left: var(--side);
+      width: var(--stage);
+      max-width: none;
+      height: var(--stage);
+    }
+
+    & .stage .board-row {
+      display: block;
+    }
+
+    /* Die Bewertung steht als schmaler Strich am Rand, sonst wäre das Brett kleiner */
+    & .review .evalbar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 100%;
+    }
+
+    /* Verschieben würde das feste Brett beim Einblenden mitnehmen */
+    & .page.enter {
+      animation-name: stage-in;
+    }
+
+    & .review {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    & .review .board-col {
+      display: contents;
+    }
+
+    & .review .side-col {
+      flex: none;
+      order: 1;
+      min-width: 0;
+    }
+
+    & .review :is(.switch, .tryhint) {
+      order: 2;
+      margin-top: 0;
+    }
+
+    /* Schmale Spalte: dieselben Kürzungen wie am Handy */
+    & .page:has(.review) :is(.hide-s, .wrcell .bar) {
+      display: none;
+    }
+
+    & .tac-themes td:nth-child(3) {
+      width: auto;
+    }
+
+    & .review .nav {
+      flex-wrap: wrap;
+    }
+
+    & .review .acc-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    & .review .evalgraph {
+      padding-top: 40px;
+    }
+
+    & .review .phase-lbl:nth-of-type(odd) {
+      top: 21px;
+    }
+
+    & .review .pstrip {
+      margin-bottom: -14px;
+      padding-block: 5px;
+    }
+
+    & .stage-panel {
+      height: 100%;
+      overflow: auto;
+      padding: 24px 36px;
+      scrollbar-color: color-mix(in srgb, var(--ink) 45%, transparent) transparent;
+    }
+
+    & .stage-panel > .btn {
+      margin-bottom: 20px;
+    }
+
+    & .with-stage {
+      display: flex;
+      flex-direction: column;
+    }
+
+    & .stage-list {
+      margin-top: 14px;
+    }
+
+    & .stage-note {
+      margin-top: auto;
+      padding-top: 14px;
+    }
+
+    & .stage-note p {
+      margin: 2px 0 12px;
+    }
+
+    & .stage-note .btn {
+      display: block;
+    }
+  }
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+  }
+}
