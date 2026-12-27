@@ -20,7 +20,8 @@ import { whyBox } from "../components/why-box.js";
 import { turnHead } from "../components/mascot.js";
 import { more } from "../components/more.js";
 import { factLine } from "../components/facts.js";
-import { isClearPuzzle, nextInPile, pile, pileName } from "../training/mistake-areas.js";
+import { isClearPuzzle, isSolved, nextInPile, pile, pileName } from "../training/mistake-areas.js";
+import { isRepeat, nextRepeat, REPEAT_LABEL, solvedText } from "../training/repeat.js";
 import { emptyPile } from "./mistakes.js";
 
 // Was gerade geübt wird, damit ein Neuzeichnen beim selben Puzzle bleibt
@@ -51,13 +52,17 @@ export function renderPuzzles(page, rerender, pileId, query) {
   const facts = el("div");
 
   /** Zahlen unter dem Brett, ändern sich mit jeder gelösten Aufgabe. */
-  const drawFacts = () =>
+  const drawFacts = () => {
+    const { list, repeats } = pile(pileId);
+
     facts.replaceChildren(
-      factLine(...(session.played ? [["gerade gelöst", `${session.solved} von ${session.played}`]] : []), [
-        "noch im Stapel",
-        pile(pileId).list.length,
-      ]),
+      factLine(
+        ...(session.played ? [["gerade gelöst", `${session.solved} von ${session.played}`]] : []),
+        ["noch im Stapel", list.length],
+        ...(repeats ? [[repeats === 1 ? "davon Wiederholung" : "davon Wiederholungen", repeats]] : []),
+      ),
     );
+  };
 
   const cleanUp = renderPuzzle(page, puzzle, rerender, drawFacts);
   page.append(facts);
@@ -82,6 +87,7 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
   const sideColumn = el("div", { class: "side-col" });
   const explorer = createExplorer({ board, backLabel: "Zurück zur Lösung", onExit: () => draw() });
   const linePlayer = createLinePlayer({ board, onExit: () => draw() });
+  const repeat = isRepeat(puzzle, isSolved(puzzle));
   let explanation;
 
   page.append(
@@ -166,7 +172,8 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
             state.phase === "checking" ? "denkt" : state.msg?.cls === "bad" ? "oh" : "froh",
           ),
           el("p", { class: "muted small" }, origin),
-          puzzle.tries
+          repeat ? el("div", { class: "note" }, REPEAT_LABEL) : null,
+          puzzle.tries && !repeat
             ? el(
                 "p",
                 { class: "muted small" },
@@ -328,16 +335,15 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
         el(
           "p",
           { class: "muted small" },
-          outcome === "revealed"
-            ? "Bleibt im Stapel, bis du den Zug selbst findest."
-            : "Gelöst und aus deinem Stapel.",
+          outcome === "revealed" ? "Bleibt im Stapel, bis du den Zug selbst findest." : solvedText(puzzle),
         ),
       ),
     );
   }
 
-  /** Speichert das Ergebnis. Selbst gelöst heißt: Das Puzzle kommt nicht wieder. */
+  /** Speichert das Ergebnis. Selbst gelöst heißt: Es kommt nach einer Woche noch einmal. */
   async function finish() {
+    puzzle.repeatAt = nextRepeat(puzzle, isSolved(puzzle), !state.revealed);
     puzzle.tries++;
     puzzle.last = state.revealed ? "revealed" : state.hints || state.wrong ? "helped" : "clean";
     puzzle.lastAt = Date.now() / 1000;

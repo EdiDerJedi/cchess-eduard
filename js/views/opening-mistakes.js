@@ -17,7 +17,8 @@ import { Board } from "../components/board.js";
 import { createLinePlayer } from "../components/line-player.js";
 import { explainPly } from "../explain/explain.js";
 import { whyBox } from "../components/why-box.js";
-import { fixProgress, openingMistakes } from "../training/opening-mistakes.js";
+import { fixProgress, isFixed, openingMistakes } from "../training/opening-mistakes.js";
+import { isRepeat, nextRepeat, REPEAT_LABEL, solvedText } from "../training/repeat.js";
 import { nextInPile } from "../training/mistake-areas.js";
 
 const numberedLine = (sans) =>
@@ -59,6 +60,7 @@ export function renderTrainer(page, rerender, id) {
   }
 
   const { g: game, m: original, line } = mistake.sample;
+  const repeat = isRepeat(fixProgress(mistake.id), isFixed(mistake));
 
   // Lösung: bis zu fünf Halbzüge, der letzte ist immer ein eigener
   const steps = [];
@@ -229,6 +231,7 @@ export function renderTrainer(page, rerender, id) {
               ? "Hier geht deine Eröffnung meistens schief."
               : "Spiel noch ein paar Züge der besten Fortsetzung.",
           ),
+          isFirst && repeat ? el("div", { class: "note" }, REPEAT_LABEL) : null,
           isFirst
             ? el(
                 "div",
@@ -335,7 +338,7 @@ export function renderTrainer(page, rerender, id) {
           { class: "muted small" },
           state.revealed
             ? "Bleibt im Stapel, bis du die Züge selbst findest."
-            : "Gelöst und aus deinem Stapel. Passiert dir der Fehler wieder, kommt die Stellung zurück.",
+            : `${solvedText(fixProgress(mistake.id))} Passiert dir der Fehler in einer Partie wieder, liegt sie sofort wieder drin.`,
         ),
         el(
           "div",
@@ -470,6 +473,7 @@ export function renderTrainer(page, rerender, id) {
     state.phase = "done";
     const progress = { ...fixProgress(mistake.id) };
 
+    progress.repeatAt = nextRepeat(progress, isFixed(mistake), !state.revealed);
     progress.runs++;
 
     if (!state.revealed) {

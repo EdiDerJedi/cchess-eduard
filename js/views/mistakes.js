@@ -107,7 +107,7 @@ export function emptyPile(id) {
         : done < total
           ? "Stockfish analysiert noch deine Partien. Findet es solche Fehler, kannst du sie hier üben."
           : solved
-            ? "Aus deinen letzten Partien ist hier nichts mehr offen. Neue Stellungen kommen mit neuen Partien."
+            ? "Aus deinen letzten Partien ist hier nichts mehr offen. Neue Stellungen kommen mit neuen Partien, und Gelöstes kommt nach einer Woche noch einmal dran."
             : "In deinen letzten Partien gibt es dazu keine passende Stellung. Neue Stellungen kommen mit neuen Partien.",
     ),
     el("a", { class: "btn", href: "#/fehler" }, "Zur Übersicht"),
