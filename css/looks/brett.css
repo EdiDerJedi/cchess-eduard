@@ -62,12 +62,6 @@
   --dock-on-ink: #ffd9c6;
   --dock-hover: rgb(255 255 255 / 0.08);
   --dock-glow: #ffb592;
-
-  /* Der Springer */
-  --m-fill: #fffaf4;
-  --m-line: #33202e;
-  --m-mane: #ffb592;
-  --m-stroke: 4;
 }
 
 [data-look="brett"] {

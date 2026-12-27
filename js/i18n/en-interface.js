@@ -202,8 +202,7 @@ export default {
   Holz: "Wood",
   "Dunkle Seite, Holzbrett und klassische Figuren.": "Dark page, wooden board and classic pieces.",
   Spielzeug: "Toy",
-  "Bunte Bauklötze und ein Springer, der mit dir redet.":
-    "Colorful building blocks and a knight that talks to you.",
+  "Bunte Bauklötze auf sonnengelbem Grund.": "Colorful building blocks on a sunny yellow background.",
   Übungsheft: "Exercise book",
   "Kariertes Papier, blaue Tinte und Korrekturen in Rot.": "Graph paper, blue ink and corrections in red.",
   "Taste H": "H key",

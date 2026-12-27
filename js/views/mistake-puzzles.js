@@ -18,7 +18,7 @@ import { createExplorer } from "../components/explorer.js";
 import { createLinePlayer } from "../components/line-player.js";
 import { explainPly } from "../explain/explain.js";
 import { whyBox } from "../components/why-box.js";
-import { turnHead } from "../components/mascot.js";
+import { turnHead } from "../components/turn-head.js";
 import { more } from "../components/more.js";
 import { factLine } from "../components/facts.js";
 import { isClearPuzzle, isSolved, nextInPile, pile, pileName } from "../training/mistake-areas.js";
@@ -170,7 +170,6 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
             puzzle.color,
             t`${colorName} am Zug`,
             t`Hier hast du ${lineText(puzzle.fen, [puzzle.played], 1)} gespielt (roter Pfeil). Was ist besser?`,
-            state.phase === "checking" ? "denkt" : state.msg?.cls === "bad" ? "oh" : "froh",
           ),
           el("p", { class: "muted small" }, origin),
           repeat ? el("div", { class: "note" }, REPEAT_LABEL) : null,

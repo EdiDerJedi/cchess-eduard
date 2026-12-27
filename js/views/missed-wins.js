@@ -13,7 +13,7 @@ import { createEngineTrainer, formatEvalFor } from "../components/engine-trainer
 import { saveWinProgress, winningPosition, winProgress } from "../training/missed-wins.js";
 import { nextInPile } from "../training/mistake-areas.js";
 import { isRepeat, nextRepeat, REPEAT_LABEL, solvedText } from "../training/repeat.js";
-import { turnHead } from "../components/mascot.js";
+import { turnHead } from "../components/turn-head.js";
 
 /** Eine Gewinnstellung gegen Stockfish zu Ende spielen. */
 export function renderTrainer(page, rerender, id) {
@@ -65,7 +65,6 @@ export function renderTrainer(page, rerender, id) {
         color,
         state.busy ? t("Stockfish überlegt …") : t("Du bist am Zug"),
         t`Du stehst auf Gewinn (${formatEvalFor(state.ev, color)}). Bring die Partie nach Hause.`,
-        state.busy ? "denkt" : "froh",
       ),
     note: () => [
       repeat ? el("div", { class: "note" }, REPEAT_LABEL) : null,

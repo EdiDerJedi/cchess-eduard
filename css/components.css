@@ -1,108 +1,8 @@
 /*
  * components.css
  *
- * Bausteine für mehrere Seiten: Springer mit Sprechblase, Look-Auswahl, Kacheln, Balken, Tabellen, Diagramme.
+ * Bausteine für mehrere Seiten: Look-Auswahl, Kacheln, Balken, Tabellen, Diagramme.
  */
-
-/* Der Springer */
-.mascot {
-  flex: none;
-  width: 84px;
-  height: auto;
-  overflow: visible;
-}
-
-.m-body {
-  fill: var(--m-fill);
-  stroke: var(--m-line);
-  stroke-width: var(--m-stroke, 5);
-  stroke-linejoin: round;
-}
-
-.m-mane,
-.m-mouth {
-  fill: none;
-  stroke: var(--m-line);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.m-mane {
-  stroke: var(--m-mane);
-  stroke-width: 9;
-}
-
-.m-eye {
-  fill: #fff;
-  stroke: var(--m-line);
-  stroke-width: 3.5;
-}
-
-.m-line {
-  fill: var(--m-line);
-}
-
-/* Er blinzelt ab und zu */
-.m-eye,
-.m-pupil {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blink 5s infinite;
-}
-
-@keyframes blink {
-  0%,
-  95%,
-  100% {
-    transform: none;
-  }
-  97.5% {
-    transform: scaleY(0.1);
-  }
-}
-
-/* Sprechblase */
-.say {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-  margin: 26px 0 34px;
-}
-
-.say .mascot {
-  width: 190px;
-}
-
-.bubble {
-  position: relative;
-  flex: 1;
-  max-width: 700px;
-  padding: 28px 34px;
-  background: var(--paper);
-  border-radius: var(--radius);
-}
-
-.bubble > :last-child {
-  margin-bottom: 0;
-}
-
-.bubble p {
-  font-size: 18px;
-  max-width: 56ch;
-}
-
-.bubble p.small {
-  font-size: 14px;
-}
-
-.bubble .btn,
-.bubble .row {
-  margin-top: 8px;
-}
-
-.bubble .row .btn {
-  margin-top: 0;
-}
 
 /* Kopf einer Übung */
 .turn {
@@ -117,8 +17,17 @@
   font-size: 25px;
 }
 
-.turn .mascot {
-  width: 78px;
+/* Der König steht auf einem dunklen Feld des Bretts, seine Farben bestimmt der Look */
+.turn .practice-sq {
+  width: 74px;
+  height: 74px;
+  border-radius: 16px;
+  box-shadow: 0 0 16px var(--glow, transparent);
+}
+
+.turn .pc {
+  inset: 8%;
+  cursor: inherit;
 }
 
 .turn .colorpip {
@@ -831,22 +740,6 @@ td.move-count {
     gap: 10px;
   }
 
-  .say {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    margin: 8px 0 26px;
-  }
-
-  .say .mascot {
-    width: 104px;
-  }
-
-  .bubble {
-    width: 100%;
-    padding: 20px 22px;
-  }
-
   .catrow {
     grid-template-columns: 1fr auto;
   }
@@ -873,8 +766,9 @@ td.move-count {
     padding: 11px 5px;
   }
 
-  .turn .mascot {
-    width: 62px;
+  .turn .practice-sq {
+    width: 60px;
+    height: 60px;
   }
 
   .turn h2 {

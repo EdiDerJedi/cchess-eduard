@@ -14,7 +14,7 @@ import { summary } from "../stats/summary.js";
 import { Board } from "../components/board.js";
 import { courses } from "../training/opening-courses.js";
 import { courseExample } from "../components/course-example.js";
-import { turnHead } from "../components/mascot.js";
+import { turnHead } from "../components/turn-head.js";
 
 const REVIEW_DAYS = [1, 3, 7, 16, 35];
 
@@ -437,7 +437,6 @@ function renderLine(page, course, line, mode, rerender) {
               course.side,
               state.show ? t`Spiele ${figurine(step.san)}` : t("Dein Zug"),
               state.show ? t("Zieh die Figur entlang des Pfeils.") : t("Wie geht die Variante weiter?"),
-              state.msg ? "oh" : "froh",
             )
           : el("div", { class: "muted" }, t("Der Gegner zieht …")),
         movable && state.show && step.note ? el("div", { class: "note" }, step.note) : null,

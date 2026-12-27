@@ -6,7 +6,7 @@ import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import { HINT_KEY, NEXT_KEY, onKeys } from "../core/shortcuts.js";
-import { turnHead } from "../components/mascot.js";
+import { turnHead } from "../components/turn-head.js";
 import { nowSeconds } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
 import { figurine, lineText } from "../analysis/notation.js";

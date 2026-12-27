@@ -46,7 +46,7 @@ export const LOOKS = [
   {
     id: "spielzeug",
     name: t("Spielzeug"),
-    text: t("Bunte Bauklötze und ein Springer, der mit dir redet."),
+    text: t("Bunte Bauklötze auf sonnengelbem Grund."),
     colors: { page: "#ffd23f", ink: "#3d1a4f", light: "#fff3c4", dark: "#ff9f6b" },
   },
   {

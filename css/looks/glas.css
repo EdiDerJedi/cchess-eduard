@@ -65,12 +65,6 @@
   --dock-on-ink: #c9ffec;
   --dock-hover: rgb(220 250 255 / 0.1);
   --dock-glow: #86f2cf;
-
-  /* Der Springer */
-  --m-fill: rgb(134 242 207 / 0.14);
-  --m-line: #a9f5dc;
-  --m-mane: #86f2cf;
-  --m-stroke: 4;
 }
 
 [data-look="glas"] {
@@ -97,7 +91,7 @@
   }
 
   /* Alles, was auf dem Himmel liegt, ist Glas */
-  & :is(.card, .tile, .practice, .bubble, .board-row) {
+  & :is(.card, .tile, .practice, .board-row) {
     border: 1px solid var(--glass-line);
     background: var(--glass);
     box-shadow: var(--glass-shadow);
