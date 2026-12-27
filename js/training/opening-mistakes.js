@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { DAY } from "../core/util.js";
+import { quickMoves } from "../analysis/quick-moves.js";
 import { store } from "../store/state.js";
 
 const OPENING_PLIES = 24;
@@ -20,13 +21,13 @@ function hashText(text) {
   return hash.toString(36);
 }
 
-/** Stellungen der ersten zwölf Züge, in denen man selbst am Zug war. */
-function openingPositions(game) {
-  let positions = positionsCache.get(game.id);
-  if (positions) {
-    return positions;
+/** Die ersten zwölf Züge. Ist einer unlesbar, nur die Züge davor. */
+function openingMoves(game) {
+  const quick = quickMoves(game.pgn, OPENING_PLIES);
+  if (quick) {
+    return quick;
   }
-  positions = [];
+  const moves = [];
 
   try {
     const sans = game.pgn
@@ -37,25 +38,35 @@ function openingPositions(game) {
       .slice(0, OPENING_PLIES);
 
     const chess = new Chess();
-    const line = [];
-
-    for (let ply = 0; ply < sans.length; ply++) {
-      const fen = chess.fen();
-      const move = chess.move(sans[ply]);
-
-      if (move.color === game.color) {
-        positions.push({
-          ply,
-          fen,
-          key: positionKey(fen),
-          uci: move.from + move.to + (move.promotion || ""),
-          line: line.slice(),
-        });
-      }
-
-      line.push(move.san);
+    for (const san of sans) {
+      moves.push(chess.move(san));
     }
   } catch {}
+
+  return moves;
+}
+
+/** Stellungen der ersten zwölf Züge, in denen man selbst am Zug war. */
+function openingPositions(game) {
+  let positions = positionsCache.get(game.id);
+  if (positions) {
+    return positions;
+  }
+  const moves = openingMoves(game);
+  const sans = moves.map((move) => move.san);
+  positions = [];
+
+  for (const [ply, move] of moves.entries()) {
+    if (move.color === game.color) {
+      positions.push({
+        ply,
+        fen: move.before,
+        key: positionKey(move.before),
+        uci: move.from + move.to + (move.promotion || ""),
+        line: sans.slice(0, ply),
+      });
+    }
+  }
 
   positionsCache.set(game.id, positions);
 

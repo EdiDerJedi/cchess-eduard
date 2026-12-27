@@ -176,26 +176,21 @@ export function render(page, rerender) {
     page.append(addForm());
   }
 
-  page.append(
-    el(
-      "div",
-      { class: "card" },
-      gameTable(games.slice(0, view.limit), { withCourse: true }),
-      games.length > view.limit
-        ? el(
-            "button",
-            {
-              class: "link",
-              onclick: () => {
-                view.limit += 100;
-                rerender();
-              },
-            },
-            "Mehr laden",
-          )
-        : null,
-    ),
-  );
+  const tableOf = (from, to) => gameTable(games.slice(from, to), { withCourse: true });
+  const table = tableOf(0, view.limit);
+
+  /** Hängt die nächsten Partien unten an. Die ganze Seite neu zu zeichnen dauert bei langen Listen zu lange. */
+  const showMore = () => {
+    const shown = view.limit;
+    view.limit += 100;
+    table.tBodies[0].append(...tableOf(shown, view.limit).tBodies[0].rows);
+    if (games.length <= view.limit) {
+      moreButton.remove();
+    }
+  };
+  const moreButton = el("button", { class: "link", onclick: showMore }, "Mehr laden");
+
+  page.append(el("div", { class: "card" }, table, games.length > view.limit ? moreButton : null));
 
   if (view.focus) {
     view.focus = false;

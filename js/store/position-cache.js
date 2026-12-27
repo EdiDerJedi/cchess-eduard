@@ -5,6 +5,7 @@
 // Der Speicher lebt nur, solange die App offen ist. Beim Start füllt er sich aus den fertigen Analysen.
 
 import { movesOf } from "../analysis/game-analysis.js";
+import { quickMoves } from "../analysis/quick-moves.js";
 import { sleep } from "../core/util.js";
 
 /** Nur bis zu diesem Zug merken. Danach wiederholt sich fast nichts mehr. */
@@ -45,7 +46,7 @@ export async function evaluateOnce(engine, fen, depth) {
 
 /** Übernimmt die Bewertungen aus einer gespeicherten Analyse. */
 function learnFrom(game, analysis) {
-  const moves = movesOf(game);
+  const moves = quickMoves(game.pgn, 2 * LAST_MOVE) || movesOf(game);
 
   for (const [index, evaluation] of analysis.ev.entries()) {
     const fen = index ? moves[index - 1]?.after : moves[0]?.before;
@@ -70,9 +71,13 @@ function learnFrom(game, analysis) {
   }
 }
 
-/** Füllt den Speicher aus fertigen Analysen, mit Pausen, damit die Seite nicht ruckelt. */
+/** So lange am Stück rechnen (ms), dann kommt die Seite dran, damit sie nicht ruckelt. */
+const WORK_MS = 8;
+
+/** Füllt den Speicher aus fertigen Analysen. */
 export async function learnPositions(pairs) {
   const target = results;
+  let startedAt = performance.now();
 
   for (const [game, analysis] of pairs) {
     if (results !== target) {
@@ -84,7 +89,10 @@ export async function learnPositions(pairs) {
       } catch (error) {
         console.warn("Analyse nicht lesbar", game.url, error);
       }
-      await sleep(0);
+      if (performance.now() - startedAt > WORK_MS) {
+        await sleep(0);
+        startedAt = performance.now();
+      }
     }
   }
 }

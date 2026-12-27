@@ -4,12 +4,17 @@
 
 import { Chess } from "../vendor/chess.js";
 import { findMistakes, parseClocks } from "./mistakes.js";
+import { quickMoves } from "./quick-moves.js";
 
 /** Wird erhöht, wenn alte Analysen nicht mehr passen und neu gerechnet werden sollen. */
 export const ANALYSIS_VERSION = 1;
 
 /** Alle Züge einer Partie, mit Stellung davor und danach. */
 export function movesOf(game) {
+  const moves = quickMoves(game.pgn);
+  if (moves) {
+    return moves;
+  }
   const chess = new Chess();
   chess.loadPgn(game.pgn);
   return chess.history({ verbose: true });
