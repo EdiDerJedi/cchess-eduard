@@ -20,9 +20,10 @@ export function winningPosition(game, analysis) {
   for (let ply = analysis.ev.length - 2; ply >= 0; ply--) {
     if (ply % 2 === parity && !(winPercent(analysis.ev[ply], game.color) < 90)) {
       try {
-        const move = movesOf(game)[ply];
+        const moves = movesOf(game);
+        const move = moves[ply];
         out = { ply, fen: move.before, prev: null, ev: analysis.ev[ply] };
-        const previousMove = movesOf(game)[ply - 1];
+        const previousMove = moves[ply - 1];
         if (previousMove) {
           out.prev = previousMove.from + previousMove.to;
         }

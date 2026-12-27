@@ -118,6 +118,8 @@ Fehler und Patzer werden bei der Analyse gespeichert. Neue Grenzen dafür gelten
 
 Die neuesten 100 Partien kommen zuerst dran (`FIRST_BATCH` in `js/store/analysis-queue.js`), die älteren danach. Kommt in den ersten zwölf Zügen genau dieselbe Stellung noch einmal vor, übernimmt `js/store/position-cache.js` das Ergebnis, statt neu zu rechnen.
 
+Die Züge einer Partie liest `js/analysis/quick-moves.js`, denn chess.js bräuchte bei über tausend Partien mehrere Sekunden. Beide liefern dasselbe. Ist eine Partie ungewöhnlich aufgeschrieben, übernimmt chess.js.
+
 ## Looks
 
 Der Look steht im Attribut `data-look` von `<html>` und wird im Browser gemerkt. Auswählen kann man ihn im Willkommen und in den Einstellungen.

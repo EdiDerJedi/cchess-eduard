@@ -6,6 +6,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { winLoss } from "../analysis/grades.js";
+import { quickMoves } from "../analysis/quick-moves.js";
 import { store } from "../store/state.js";
 import { courses } from "./opening-courses.js";
 
@@ -44,6 +45,11 @@ const pliesToCheck = () => Math.max(...courseIndex().map((item) => item.maxPlies
 
 /** Die ersten Züge einer Partie. Das ganze PGN zu lesen wäre für die Partienliste zu langsam. */
 function firstMoves(game) {
+  const quick = quickMoves(game.pgn, pliesToCheck());
+  if (quick) {
+    return quick;
+  }
+
   const sans = game.pgn
     .replace(/^\s*\[.*\]\s*$/gm, " ")
     .replace(/\{[^}]*\}/g, " ")
