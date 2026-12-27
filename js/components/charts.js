@@ -82,6 +82,7 @@ export function lineChart(
         d:
           path +
           ` L${scaleX(line.points.at(-1).t)} ${plotHeight - margin.b} L${scaleX(line.points[0].t)} ${plotHeight - margin.b} Z`,
+        class: "chart-fill",
         fill: line.color,
         opacity: series.length === 1 ? 0.16 : 0.07,
       }),
@@ -89,6 +90,7 @@ export function lineChart(
 
     svgElement.append(
       svg("path", {
+        class: "chart-line",
         d: path,
         fill: "none",
         stroke: line.color,
@@ -336,12 +338,14 @@ export function ratingChart(points, color) {
 
   svgElement.append(
     svg("path", {
+      class: "chart-fill",
       d:
         linePath +
         ` L${coords[coordCount - 1][0]} ${height - margin.b} L${coords[0][0]} ${height - margin.b} Z`,
       fill: `url(#${id})`,
     }),
     svg("path", {
+      class: "chart-line",
       d: linePath,
       fill: "none",
       stroke: color,

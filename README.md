@@ -41,8 +41,8 @@ cchess/
 ├─ server.mjs          Kleiner Webserver, braucht keine weiteren Pakete
 ├─ backup-files.mjs    Teil des Servers: schreibt und liest die automatischen Sicherungen
 │
-├─ css/                Aufbau und Bausteine, für alle Looks gleich
-│  └─ looks/           Farben, Schrift, Brett und Figuren je Look
+├─ css/                Aufbau und Bausteine, für alle Looks gleich. layout-side.css setzt das Menü nach links
+│  └─ looks/           Farben, Schrift, Brett und Figuren je Look. dunkel.css teilen sich mehrere dunkle Looks
 ├─ assets/pieces/      Je Look ein Ordner mit 12 Figuren als SVG
 ├─ assets/fonts/       Schriften der Looks mit ihren Lizenzen
 ├─ data/puzzles.txt    Taktik-Puzzles von Lichess, eines pro Zeile
@@ -131,6 +131,8 @@ So kommt ein neuer dazu:
 3. Eine eigene Schrift als `.woff2` in `assets/fonts/` legen und oben in der CSS-Datei bei `@font-face` eintragen. Ohne eigene Schrift den Block löschen.
 4. Die CSS-Datei in `index.html` eintragen.
 5. Den Look in `js/core/look.js` bei `LOOKS` ergänzen.
+
+Für einen dunklen Look die Kennung oben in `css/looks/dunkel.css` bei `:is(…)` eintragen, für ein Menü links in `css/layout-side.css`. So bleibt jede Seite nur einmal gebaut. Der Look für den ersten Besuch steht in `index.html` im Attribut `data-look`. Wer schon einen gewählt hat, behält ihn.
 
 ## Die große Stockfish-Datei
 

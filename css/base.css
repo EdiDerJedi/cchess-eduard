@@ -15,6 +15,11 @@
  *   --eval-white --eval-black    Bewertungsbalken und -kurve
  *   --radius --radius-s          Ecken von Karten und kleinen Teilen
  *   --font --font-head           Schrift für Text und für Überschriften, Knöpfe und Menü
+ *
+ * Dunkle Looks, die css/looks/dunkel.css mitbenutzen, brauchen außerdem:
+ *   --fill-good --glow           Grün oder Blau hinter weißer Schrift, Farbe des Leuchtens
+ * Looks mit Menü links (css/layout-side.css):
+ *   --side                       Breite der Leiste
  */
 
 :root {

@@ -6,8 +6,9 @@
 | chess.js 1.4.0 | `js/vendor/chess.js` | BSD-2-Clause, Text in `js/vendor/chess.js-LICENSE.txt` | [jhlywa/chess.js](https://github.com/jhlywa/chess.js) |
 | Schrift „Fredoka“ | `assets/fonts/fredoka.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/fredoka-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/fredoka) |
 | Schrift „Patrick Hand“ | `assets/fonts/patrick-hand.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/patrick-hand-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/patrick-hand) |
+| Schriften „Barlow“ und „Barlow Condensed“ | `assets/fonts/barlow-*.woff2` | SIL Open Font License 1.1, Text in `assets/fonts/barlow-LICENSE.txt` | [Fontsource](https://fontsource.org/fonts/barlow) |
 | Taktik-Puzzles | `data/puzzles.txt` | CC0 | [Lichess-Puzzles](https://database.lichess.org/#puzzles) |
-| Figuren „Merida“ im Look „Holz“ | `assets/pieces/holz/*.svg` | GPLv2 oder neuer, Text in `assets/pieces/holz/COPYING.txt` | Armando Hernandez Marroquin, über [Lichess](https://github.com/lichess-org/lila/tree/master/public/piece/merida). Geändert: Farbverläufe durch einfarbige Flächen ersetzt |
+| Figuren „Merida“ in den Looks „Holz“ und „Ruhig und edel“ | `assets/pieces/holz/*.svg`, `assets/pieces/edel/*.svg` | GPLv2 oder neuer, Text in `COPYING.txt` im selben Ordner | Armando Hernandez Marroquin, über [Lichess](https://github.com/lichess-org/lila/tree/master/public/piece/merida). Geändert: Farbverläufe durch einfarbige Flächen ersetzt, Farben je Look angepasst |
 
 Die Figuren in `assets/pieces/spielzeug/` und `assets/pieces/heft/` und der Springer wurden für dieses Projekt gezeichnet.
 

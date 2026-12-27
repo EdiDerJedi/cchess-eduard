@@ -1,0 +1,560 @@
+/*
+ * edel.css
+ *
+ * Look „Ruhig und edel“: fast schwarz, feine Linien statt Kästen, Eisblau als einzige Hauptfarbe, Menü links.
+ * Bedeutung der Variablen: siehe css/base.css. Gemeinsames dunkler Looks: dunkel.css. Menü links: ../layout-side.css.
+ */
+
+@font-face {
+  font-family: "Barlow";
+  src: url("../../assets/fonts/barlow-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow";
+  src: url("../../assets/fonts/barlow-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow";
+  src: url("../../assets/fonts/barlow-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow";
+  src: url("../../assets/fonts/barlow-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../../assets/fonts/barlow-condensed-300.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../../assets/fonts/barlow-condensed-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+[data-look="edel"] {
+  --page: #070c13;
+  --paper: #0d151f;
+  --soft: #111c28;
+  --ink: #e6eff7;
+  --muted: #8fa3b7;
+  --line: #1f2e3f;
+  --link: #6fdcff;
+  --field-line: #34495f;
+
+  --btn: #6fdcff;
+  --on-btn: #04202b;
+  --btn2: transparent;
+  --on-btn2: #e6eff7;
+  --accent: #6fdcff;
+  --on-accent: #04202b;
+  --accent-line: #6fdcff;
+
+  --good: #6fdcff;
+  --bad: #ff7567;
+  --warn: #ffbe55;
+  --info: #9db8ff;
+
+  --track: #223244;
+  --me: #6fdcff;
+  --peer: #6d8197;
+  --eval-white: #eaf6ff;
+  --eval-black: #25384b;
+  --draw: #5b6e82;
+  --tip: #1a2837;
+  --fill-good: #1c7391;
+  --glow: rgb(111 220 255 / 0.55);
+
+  --radius: 6px;
+  --radius-s: 4px;
+  --radius-btn: 4px;
+  --font: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --font-head: var(--font);
+  --font-number: "Barlow Condensed", "Barlow", sans-serif;
+
+  --side: 104px;
+
+  /* Der Springer */
+  --m-fill: #0d151f;
+  --m-line: #6fdcff;
+  --m-mane: #6fdcff;
+  --m-stroke: 4;
+}
+
+[data-look="edel"] {
+  & body {
+    background: var(--page);
+  }
+
+  & h1 {
+    font-size: 30px;
+    font-weight: 500;
+  }
+
+  & h2,
+  & h3 {
+    font-weight: 500;
+  }
+
+  & h3 {
+    font-size: 18px;
+  }
+
+  /* Karten: nur eine Linie oben */
+  & .card {
+    margin-bottom: 26px;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+
+  & .card.pad0 {
+    padding: 0;
+  }
+
+  & .card.slim {
+    padding: 14px 0 0;
+  }
+
+  & .card.center {
+    padding: 56px 0;
+  }
+
+  & a.card:hover,
+  & .card.click:hover {
+    background: none;
+    border-top-color: var(--accent);
+  }
+
+  & .cols {
+    gap: 18px 40px;
+  }
+
+  /* Kleine Kästen in einer Reihe: eine Linie dazwischen */
+  & :is(.tiles, .wr-grid) {
+    gap: 0;
+    margin-bottom: 28px;
+    border-block: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  & :is(.tile, .wr) {
+    margin: 0 0 0 -1px;
+    padding: 18px 20px;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+
+  & .wr-grid {
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  }
+
+  & .tile:not(.static):hover,
+  & .tile.on {
+    background: var(--soft);
+  }
+
+  & .tile.on {
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+
+  & .big {
+    font: 300 50px/1.05 var(--font-number);
+  }
+
+  & .big.text {
+    font: 500 21px/1.25 var(--font);
+  }
+
+  & .wr.hi .big,
+  & .wr.mid .big {
+    color: var(--ink);
+  }
+
+  & :is(.wdl, .bar, .progress, .dots i) {
+    height: 3px;
+  }
+
+  & .bar.big {
+    height: 5px;
+  }
+
+  & .bar i,
+  & .wdl i.w {
+    box-shadow: 0 0 8px var(--glow);
+  }
+
+  & .bar i.l {
+    box-shadow: none;
+  }
+
+  /* Reiter */
+  & .chip {
+    padding: 7px 0;
+    margin-right: 20px;
+    border-radius: 0;
+    color: var(--muted);
+  }
+
+  & .chip:hover {
+    color: var(--ink);
+  }
+
+  & .chip.on {
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  /* Knöpfe */
+  & .btn {
+    font-weight: 600;
+  }
+
+  & .btn:hover:not(:disabled) {
+    box-shadow: 0 0 20px var(--glow);
+  }
+
+  & .btn.ghost,
+  & .nav button {
+    border-radius: var(--radius-btn);
+    box-shadow: inset 0 0 0 1px var(--field-line);
+  }
+
+  & .btn.ghost:hover:not(:disabled),
+  & .nav button:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent);
+  }
+
+  & :is(select, input[type="text"], .pgnbox) {
+    border-width: 1px;
+  }
+
+  & #status-button:hover {
+    background: none;
+    color: var(--accent);
+  }
+
+  & :is(#status, .bubble, .look) {
+    border: 1px solid var(--line);
+  }
+
+  & .look {
+    border-radius: var(--radius);
+  }
+
+  & .look.on {
+    border-color: var(--accent);
+  }
+
+  & .st-dot.ok {
+    box-shadow: 0 0 8px var(--glow);
+  }
+
+  /* Partie */
+  & .mv.cur {
+    background: none;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  & .mv:hover {
+    background: var(--soft);
+  }
+
+  & .mv.on-course:not(.cur) {
+    border-radius: 0;
+    box-shadow: inset 2px 0 0 var(--good);
+  }
+
+  & .mrow,
+  & .gs-grade {
+    border-radius: 0;
+  }
+
+  & .mrow:nth-child(odd),
+  & .gs-grade:nth-child(odd) {
+    background: none;
+  }
+
+  & .gs-grade + .gs-grade {
+    border-top: 1px solid var(--line);
+  }
+
+  & .moves {
+    padding: 10px 0;
+  }
+
+  & .course-head {
+    padding-inline: 0;
+  }
+
+  & .accbox {
+    padding: 4px 0 0;
+    background: none;
+  }
+
+  & .accpill {
+    padding-right: 0;
+    background: none;
+  }
+
+  & .ring b,
+  & .acc-elo b {
+    font: 500 26px/1 var(--font-number);
+  }
+
+  & .gdot {
+    border-color: var(--page);
+  }
+
+  & .graphcard {
+    border: 0;
+  }
+
+  & .why-odds b {
+    font: 300 34px/1 var(--font-number);
+  }
+
+  & .evalbar {
+    width: 8px;
+    border: 0;
+    border-radius: 2px;
+  }
+
+  & .evalbar span {
+    display: none;
+  }
+
+  /* Übungen */
+  & .practice {
+    border: 1px solid var(--line);
+    background: none;
+  }
+
+  & .practice:hover {
+    border-color: var(--accent);
+  }
+
+  & .areas {
+    gap: 0;
+    overflow: hidden;
+  }
+
+  & .card.area {
+    margin: 0 0 0 -1px;
+    padding: 18px 12px 18px 18px;
+    border: 0;
+    border-left: 1px solid var(--line);
+    box-shadow: inset 0 2px 0 var(--lv);
+  }
+
+  & .card.area:hover {
+    background: var(--soft);
+  }
+
+  & .mirror-row {
+    border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    border-radius: 0;
+  }
+
+  & .mirror-head {
+    border: 0;
+  }
+
+  & .mirror-row s::after,
+  & .web-point {
+    background: var(--page);
+    fill: var(--page);
+  }
+
+  & .mirror-row b {
+    font: 500 21px/1 var(--font-number);
+  }
+
+  & .play-level {
+    padding: 28px 0 0;
+  }
+
+  & .play-elo {
+    font: 300 96px/0.9 var(--font-number);
+  }
+
+  & .play-sides button {
+    border-width: 1px;
+    border-radius: var(--radius-btn);
+  }
+
+  /* Brett */
+  & .board {
+    box-shadow: 0 0 0 1px rgb(111 220 255 / 0.22);
+  }
+
+  & :is(.sq, .practice-sq).light {
+    background: #90adc3;
+  }
+
+  & :is(.sq, .practice-sq).dark {
+    background: #4b6b85;
+  }
+
+  & .play-king {
+    --light: #90adc3;
+    --dark: #4b6b85;
+  }
+
+  & .sq.light .coord {
+    color: #1d3448;
+  }
+
+  & .sq.dark .coord {
+    color: #dbe9f3;
+  }
+
+  & .sq.last::before {
+    background: rgb(111 220 255 / 0.38);
+    box-shadow: inset 0 0 0 2px rgb(150 232 255 / 0.9);
+  }
+
+  & .sq:is(.selected, .good)::before {
+    background: rgb(111 220 255 / 0.7);
+    box-shadow: inset 0 0 0 2px #dff7ff;
+  }
+
+  & .promo {
+    background: #90adc3;
+  }
+}
+
+@media (min-width: 761px) {
+  [data-look="edel"] {
+    /* Schmale Leiste: Symbol über dem Text, der Name der App steht nur im Titel des Fensters */
+    & .brand {
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    & .brand .pc {
+      width: 48px;
+      height: 48px;
+    }
+
+    & .brand span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    & nav a {
+      flex-direction: column;
+      gap: 5px;
+      padding: 11px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    & nav .ico {
+      display: grid;
+    }
+
+    & nav a.on .ico {
+      color: var(--accent);
+      filter: drop-shadow(0 0 6px var(--glow));
+    }
+
+    & nav a.on::before {
+      box-shadow: 0 0 10px var(--glow);
+    }
+
+    & nav .pill {
+      position: absolute;
+      top: 6px;
+      left: calc(50% + 8px);
+      padding: 0 6px;
+      font-size: 12px;
+    }
+
+    & #status-button {
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    & #menu {
+      display: grid;
+      justify-items: center;
+    }
+
+    & .page {
+      max-width: 1280px;
+      padding: 22px 36px 60px;
+    }
+
+    & .board-col {
+      width: min(720px, 100%, max(340px, 100dvh - 264px));
+    }
+  }
+}
+
+/* Figuren */
+[data-look="edel"] {
+  & .pc.wK {
+    background-image: url("../../assets/pieces/edel/wK.svg");
+  }
+  & .pc.wQ {
+    background-image: url("../../assets/pieces/edel/wQ.svg");
+  }
+  & .pc.wR {
+    background-image: url("../../assets/pieces/edel/wR.svg");
+  }
+  & .pc.wB {
+    background-image: url("../../assets/pieces/edel/wB.svg");
+  }
+  & .pc.wN {
+    background-image: url("../../assets/pieces/edel/wN.svg");
+  }
+  & .pc.wP {
+    background-image: url("../../assets/pieces/edel/wP.svg");
+  }
+  & .pc.bK {
+    background-image: url("../../assets/pieces/edel/bK.svg");
+  }
+  & .pc.bQ {
+    background-image: url("../../assets/pieces/edel/bQ.svg");
+  }
+  & .pc.bR {
+    background-image: url("../../assets/pieces/edel/bR.svg");
+  }
+  & .pc.bB {
+    background-image: url("../../assets/pieces/edel/bB.svg");
+  }
+  & .pc.bN {
+    background-image: url("../../assets/pieces/edel/bN.svg");
+  }
+  & .pc.bP {
+    background-image: url("../../assets/pieces/edel/bP.svg");
+  }
+}

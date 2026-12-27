@@ -1,0 +1,138 @@
+/*
+ * dunkel.css
+ *
+ * Was mehrere dunkle Looks gemeinsam haben: hellere Farben für Text auf dunklem Grund und Diagramme aus
+ * leuchtenden Linien ohne gefüllte Flächen. Die einzelnen Looks stehen in eigenen Dateien und laden danach.
+ */
+
+:is([data-look="edel"]) {
+  color-scheme: dark;
+
+  /* Weiße Schrift und weiße Symbole brauchen dunklere Flächen als die Textfarben */
+  & .res.win {
+    background: var(--fill-good);
+  }
+
+  & :is(.res.loss, .bdg.blunder) {
+    background: #b93a34;
+  }
+
+  & .bdg.missed,
+  & .ex-tag {
+    background: #3573a8;
+  }
+
+  & .bdg:not(.blunder, .missed, .bril) {
+    background: #a5560f;
+  }
+
+  & .bdg.bril {
+    color: #6fdcc9;
+  }
+
+  & .msg.bad {
+    color: color-mix(in srgb, var(--bad) 60%, #fff);
+  }
+
+  & .msg.ok {
+    color: color-mix(in srgb, var(--good) 60%, #fff);
+  }
+
+  & :is(.colorpip, .avatar) {
+    border-color: var(--muted);
+  }
+
+  & .colorpip.b,
+  & .avatar.b {
+    background: #0b0d10;
+  }
+
+  & .avatar.w {
+    background: #f3f6f8;
+    color: #14181d;
+  }
+
+  /* Schwarze Figuren neben dem Brett brauchen einen hellen Rand */
+  & .play-captured .pc[class*=" b"] {
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+  }
+
+  /* Diagramme: nur Linien */
+  & :is(.chart-fill, .eg-fill) {
+    display: none;
+  }
+
+  & .chart-line {
+    filter: drop-shadow(0 0 5px var(--glow));
+  }
+
+  & .eg-line {
+    display: block;
+    filter: drop-shadow(0 0 4px var(--glow));
+  }
+
+  & .web-glow {
+    display: block;
+    stroke-width: 9;
+    stroke-opacity: 0.3;
+    filter: blur(8px);
+  }
+
+  & .mirror-row i,
+  & .level i {
+    box-shadow: 0 0 10px var(--lv);
+  }
+
+  & .mirror-row i::after {
+    border-width: 2px;
+    background: #fff;
+    box-shadow: 0 0 12px var(--lv);
+  }
+
+  & .course-lamp {
+    box-shadow: 0 0 8px var(--tone);
+  }
+
+  & .play-slider {
+    --slider-thumb: #fff;
+    --slider-glow: 0 0 16px 2px var(--glow);
+  }
+
+  /* Markierungen auf dem Brett */
+  & .dot {
+    background: rgb(8 14 22 / 0.38);
+  }
+
+  & .dot.cap {
+    border-color: rgb(8 14 22 / 0.38);
+    background: none;
+  }
+
+  & .sq.bad::before {
+    background: rgb(228 78 70 / 0.65);
+  }
+
+  & .sq.incheck::before {
+    background: radial-gradient(circle, #ff5a48 0%, #d8301f 40%, rgb(216 48 31 / 0.55) 100%);
+  }
+
+  & .sq.hint::before {
+    background: rgb(247 198 49 / 0.85);
+    box-shadow: inset 0 0 0 4px #c98a00;
+  }
+
+  & .sq.hint2::before {
+    background: rgb(247 198 49 / 0.5);
+    box-shadow: inset 0 0 0 4px #c98a00;
+  }
+
+  & .sq.zone::after {
+    background: rgb(74 144 226 / 0.4);
+  }
+
+  & .sq.key::after {
+    inset: 7%;
+    background: rgb(247 198 49 / 0.3);
+    box-shadow: inset 0 0 0 3px rgb(255 214 92 / 0.9);
+  }
+}

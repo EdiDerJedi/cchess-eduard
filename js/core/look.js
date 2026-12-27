@@ -11,6 +11,12 @@ const STORAGE_KEY = "schachtrainer-look";
 /** colors = Farben für die kleine Vorschau in der Auswahl. */
 export const LOOKS = [
   {
+    id: "edel",
+    name: "Ruhig und edel",
+    text: "Fast schwarz, feine Linien und Eisblau, Menü links.",
+    colors: { page: "#070c13", ink: "#6fdcff", light: "#90adc3", dark: "#4b6b85" },
+  },
+  {
     id: "holz",
     name: "Holz",
     text: "Dunkle Seite, Holzbrett und klassische Figuren.",
