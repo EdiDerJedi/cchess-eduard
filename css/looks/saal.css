@@ -1,0 +1,573 @@
+/*
+ * saal.css
+ *
+ * Look „Turniersaal“: grüner Filz, Brett im Holzrahmen, daneben Papier mit Handschrift wie auf dem Partieformular.
+ * Bedeutung der Variablen: siehe css/base.css.
+ *
+ * Hier gibt es zwei Untergründe. Die Variablen stehen deshalb zweimal da: erst helle Schrift auf Filz, dann dunkle auf
+ * Papier. Neue Bausteine mit hellem Grund gehören unten in die Liste „Papier“.
+ * Die Handschrift „Patrick Hand“ lädt heft.css.
+ */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("../../assets/fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Figtree";
+  src: url("../../assets/fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+/* Filz */
+[data-look="saal"] {
+  color-scheme: dark;
+
+  --page: #17483a;
+  --paper: #f5eedc;
+  --soft: rgb(243 236 217 / 0.1);
+  --ink: #f3ecd9;
+  --muted: #bfd0bf;
+  --line: rgb(243 236 217 / 0.2);
+  --link: #ecc97e;
+
+  --btn: #dcb76a;
+  --on-btn: #23221c;
+  --btn2: rgb(243 236 217 / 0.14);
+  --on-btn2: #f3ecd9;
+  --accent: #dcb76a;
+  --on-accent: #23221c;
+  --accent-line: #dcb76a;
+
+  --good: #a9dfb9;
+  --bad: #ffb3a6;
+  --warn: #f3cf7d;
+  --info: #a9c8ff;
+  --tc-rapid: #dcb76a;
+  --tc-blitz: #ff9d7a;
+  --tc-bullet: #a9dfb9;
+  --tc-daily: #a9c8ff;
+
+  --track: rgb(243 236 217 / 0.2);
+  --me: #dcb76a;
+  --peer: #9db3a2;
+  --eval-white: #fbf4e2;
+  --eval-black: #23221c;
+  --draw: #7b7663;
+  --tip: #23221c;
+  --nav-bar: #0f3527;
+
+  --pen: #1f3f9a;
+  --hand: "Patrick Hand", cursive;
+  --serif: "Fraunces", Georgia, serif;
+  --wood:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='660' height='660'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .05 0 0 0 0 .02 1.7 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='660' height='660' filter='url(%23w)'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, #7a4524, #5a2f17);
+
+  --radius: 4px;
+  --radius-s: 4px;
+  --radius-btn: 4px;
+  --font: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-head: var(--font);
+
+  /* Der Springer */
+  --m-fill: #f5eedc;
+  --m-line: #23221c;
+  --m-mane: #dcb76a;
+  --m-stroke: 4;
+}
+
+/* Papier */
+[data-look="saal"]
+  :is(.card, .practice, .bubble, .accpill, #status, #menu-list, .promo, select, input[type="text"], .pgnbox):not(
+    .rating-card
+  ) {
+  color-scheme: light;
+  color: var(--ink);
+
+  --soft: #ebe2ca;
+  --ink: #23221c;
+  --muted: #6a6554;
+  --line: #d5cbb0;
+  --link: #1a573f;
+  --field-line: #a89d7e;
+
+  --btn: #174a36;
+  --on-btn: #fff;
+  --btn2: #e4dabf;
+  --on-btn2: #23221c;
+  --accent: #174a36;
+  --on-accent: #fff;
+  --accent-line: #174a36;
+
+  --good: #22704a;
+  --bad: #b3271e;
+  --warn: #8f5a00;
+  --info: #1f3f9a;
+  --tc-rapid: #22704a;
+  --tc-blitz: #b86a00;
+  --tc-bullet: #b3271e;
+  --tc-daily: #1f3f9a;
+
+  --track: #ddd2b6;
+  --me: #1f3f9a;
+  --peer: #a1977b;
+}
+
+[data-look="saal"] {
+  & body {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E"),
+      radial-gradient(1000px 700px at 45% 25%, #1f5a43, #0f3527);
+  }
+
+  & :is(h1, h2, h3, h4, .practice-text b, .mirror-row strong, .area b, .play-level-head b) {
+    font-family: var(--serif);
+    font-weight: 600;
+  }
+
+  & h1 {
+    font-size: 32px;
+  }
+
+  /* Kopf: Name in Messing, Menü rechts */
+  & .brand {
+    margin-right: auto;
+    color: var(--accent);
+    font: 600 24px/1 var(--serif);
+  }
+
+  & .brand .pc {
+    display: none;
+  }
+
+  & nav {
+    margin-right: 0;
+  }
+
+  & nav a {
+    color: #d5dfcf;
+    font-weight: 500;
+  }
+
+  & nav a:hover,
+  & nav a.on {
+    color: #fff;
+  }
+
+  & :is(nav a.on, .chip.on) {
+    box-shadow: inset 0 -2px 0 var(--accent-line);
+  }
+
+  & .chip {
+    border-radius: 0;
+  }
+
+  & .chip:not(.on) {
+    color: var(--muted);
+  }
+
+  & .chip:hover {
+    color: var(--ink);
+  }
+
+  /* Papier liegt auf dem Filz */
+  & :is(.card, .practice, .bubble):not(.rating-card),
+  & #status {
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 10px 22px rgb(0 20 10 / 0.36),
+      0 2px 4px rgb(0 20 10 / 0.35);
+  }
+
+  & a.card:hover,
+  & .card.click:hover,
+  & .practice:hover {
+    background: #fffaec;
+  }
+
+  & #menu-list a:hover {
+    background: var(--soft);
+  }
+
+  /* Weiße Schrift braucht dunklere Flächen als die Textfarben */
+  & .res.win {
+    background: #22704a;
+  }
+
+  & .res.loss {
+    background: #b3271e;
+  }
+
+  & .bdg:not(.blunder, .missed, .bril) {
+    background: #a5560f;
+  }
+
+  /* Wertungen stehen direkt auf dem Filz, die Kurve auch */
+  & .tile {
+    padding: 8px 14px;
+    border-width: 0 0 2px;
+    border-radius: 0;
+    background: none;
+  }
+
+  & .tile:not(.static):hover {
+    background: var(--soft);
+  }
+
+  & .tile.on {
+    border-color: var(--accent);
+  }
+
+  & .tile .big {
+    font: 500 46px/1.1 var(--serif);
+  }
+
+  & .tile .big.text {
+    font-size: 23px;
+  }
+
+  & .tile:first-child .big {
+    color: var(--accent);
+  }
+
+  & .rating-card {
+    padding: 4px 14px;
+    background: none;
+  }
+
+  & .rating-card .big {
+    font: 500 40px/1.1 var(--serif);
+  }
+
+  & .chart-fill,
+  & .eg-fill {
+    display: none;
+  }
+
+  & .eg-line {
+    display: block;
+    stroke: var(--pen);
+  }
+
+  /* Handschrift: Winrate, Züge und Zahlen */
+  & .wr .big {
+    color: var(--pen);
+    font: 400 42px/1.05 var(--hand);
+  }
+
+  & .wr-grid {
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  }
+
+  & .wr.lo .big {
+    color: var(--bad);
+  }
+
+  & :is(.mirror-row b, .why-odds b, .ring b, .acc-elo b) {
+    color: var(--pen);
+    font-family: var(--hand);
+    font-weight: 400;
+  }
+
+  & .mirror-row b {
+    font-size: 22px;
+  }
+
+  & .play-elo {
+    color: var(--pen);
+    font: 400 84px/1 var(--hand);
+  }
+
+  /* Zugliste als Partieformular mit Linien */
+  & .mrow {
+    border-radius: 0;
+    background: none;
+    border: solid #b9ae90;
+    border-width: 0 1px 1px;
+  }
+
+  & .mrow:first-child {
+    border-top-width: 1px;
+  }
+
+  & .mv {
+    align-self: stretch;
+    padding-block: 3px;
+    border-left: 1px solid #b9ae90;
+    border-radius: 0;
+    color: var(--pen);
+    font: 400 20px/1.35 var(--hand);
+  }
+
+  & .mv:hover {
+    background: var(--soft);
+  }
+
+  & .mv.cur {
+    background: #f1d48f;
+    color: var(--ink);
+  }
+
+  & .mirror-row {
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  & .gs-grade:nth-child(odd) {
+    background: none;
+  }
+
+  & .gs-grade + .gs-grade {
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  & .accbox {
+    background: none;
+  }
+
+  & .accpill {
+    border-radius: var(--radius);
+  }
+
+  & :is(.avatar, .colorpip) {
+    border-color: #6a6554;
+  }
+
+  & .avatar.w {
+    color: #23221c;
+  }
+
+  & :is(.avatar, .colorpip).b {
+    background: #1b1814;
+  }
+
+  & #main .page > :not(.card, .practice, .review) .colorpip.b,
+  & .pstrip .avatar.b {
+    border-color: var(--muted);
+  }
+
+  & :is(select, input[type="text"], .pgnbox) {
+    border-width: 1px;
+    background-color: #fffaec;
+  }
+
+  & :is(.wdl, .bar, .progress, .dots i) {
+    height: 6px;
+    border-radius: 0;
+  }
+
+  & .bar i,
+  & .progress i {
+    border-radius: 0;
+  }
+
+  /* Bereiche unter „Eigene Fehler“: oben ein Feld vom Brett, darunter der Name */
+  & .card.area {
+    justify-items: stretch;
+    overflow: hidden;
+    padding: 0 0 14px;
+    border: 0;
+  }
+
+  & .area .practice-sq {
+    width: auto;
+    height: 104px;
+    margin-bottom: 6px;
+    border-radius: 0;
+    border-bottom: 3px solid var(--lv);
+  }
+
+  & .area .pc {
+    inset: 8px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+  }
+
+  & .area > :not(.practice-sq) {
+    padding-inline: 12px;
+  }
+
+  & .play-sides button {
+    border-width: 1px;
+    border-radius: var(--radius);
+  }
+
+  /* Brett im Holzrahmen */
+  & .board-row {
+    padding: 18px;
+    border-radius: 7px;
+    background: var(--wood);
+    box-shadow:
+      0 18px 34px rgb(0 16 8 / 0.5),
+      inset 0 1px 0 rgb(255 220 170 / 0.35),
+      inset 0 0 0 1px rgb(0 0 0 / 0.3);
+  }
+
+  & .evalbar {
+    width: 12px;
+    border: 0;
+    border-radius: 2px;
+  }
+
+  & .evalbar span {
+    display: none;
+  }
+
+  & .board {
+    /* Pfeile auf dem Brett */
+    --good: #2d8f5c;
+    --bad: #c9362b;
+    --info: #2f62c4;
+  }
+
+  & :is(.sq, .practice-sq).light {
+    background: #efe5c9;
+  }
+
+  & :is(.sq, .practice-sq).dark {
+    background: #2f6a51;
+  }
+
+  & .play-king {
+    --light: #efe5c9;
+    --dark: #2f6a51;
+  }
+
+  & .sq.light .coord {
+    color: #2f6a51;
+  }
+
+  & .sq.dark .coord {
+    color: #efe5c9;
+  }
+
+  & .board .pc {
+    filter: drop-shadow(0 2px 2px rgb(0 20 10 / 0.4));
+  }
+
+  & .play-captured .pc[class*=" b"] {
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+  }
+
+  & .promo {
+    background: #efe5c9;
+  }
+
+  /* Markierungen */
+  & .dot {
+    background: rgb(20 24 14 / 0.32);
+  }
+
+  & .dot.cap {
+    border-color: rgb(20 24 14 / 0.32);
+    background: none;
+  }
+
+  & .sq.last::before {
+    background: rgb(226 178 76 / 0.62);
+  }
+
+  & .sq:is(.selected, .good)::before {
+    background: rgb(240 190 70 / 0.85);
+    box-shadow: inset 0 0 0 3px #fff3cf;
+  }
+
+  & .sq.bad::before {
+    background: rgb(214 66 52 / 0.65);
+  }
+
+  & .sq.incheck::before {
+    background: radial-gradient(circle, #ff5a48 0%, #d8301f 40%, rgb(216 48 31 / 0.55) 100%);
+  }
+
+  & .sq.hint::before {
+    background: rgb(120 170 240 / 0.85);
+    box-shadow: inset 0 0 0 4px #2f62c4;
+  }
+
+  & .sq.hint2::before {
+    background: rgb(120 170 240 / 0.5);
+    box-shadow: inset 0 0 0 4px #2f62c4;
+  }
+
+  & .sq.zone::after {
+    background: rgb(74 144 226 / 0.4);
+  }
+
+  & .sq.key::after {
+    inset: 7%;
+    background: rgb(247 198 49 / 0.35);
+    box-shadow: inset 0 0 0 3px #d79b1e;
+  }
+}
+
+@media (min-width: 761px) {
+  [data-look="saal"] {
+    & :is(#top, .page) {
+      max-width: 1320px;
+    }
+
+    & nav .ico {
+      display: none;
+    }
+
+    & .board-col {
+      width: min(720px, 100%, max(340px, 100dvh - 310px));
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  [data-look="saal"] {
+    & .board-row {
+      padding: 10px;
+    }
+  }
+}
+
+/* Figuren */
+[data-look="saal"] {
+  & .pc.wK {
+    background-image: url("../../assets/pieces/saal/wK.svg");
+  }
+  & .pc.wQ {
+    background-image: url("../../assets/pieces/saal/wQ.svg");
+  }
+  & .pc.wR {
+    background-image: url("../../assets/pieces/saal/wR.svg");
+  }
+  & .pc.wB {
+    background-image: url("../../assets/pieces/saal/wB.svg");
+  }
+  & .pc.wN {
+    background-image: url("../../assets/pieces/saal/wN.svg");
+  }
+  & .pc.wP {
+    background-image: url("../../assets/pieces/saal/wP.svg");
+  }
+  & .pc.bK {
+    background-image: url("../../assets/pieces/saal/bK.svg");
+  }
+  & .pc.bQ {
+    background-image: url("../../assets/pieces/saal/bQ.svg");
+  }
+  & .pc.bR {
+    background-image: url("../../assets/pieces/saal/bR.svg");
+  }
+  & .pc.bB {
+    background-image: url("../../assets/pieces/saal/bB.svg");
+  }
+  & .pc.bN {
+    background-image: url("../../assets/pieces/saal/bN.svg");
+  }
+  & .pc.bP {
+    background-image: url("../../assets/pieces/saal/bP.svg");
+  }
+}
