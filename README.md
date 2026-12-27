@@ -36,7 +36,7 @@ cchess/
 ├─ data/puzzles.txt    Taktik-Puzzles von Lichess, eines pro Zeile
 │
 ├─ engine/             Stockfish
-│  ├─ stockfish-voll.wasm / .js    95 MB, spielt stärker. Die .wasm liegt nicht mit im Repo
+│  ├─ stockfish-voll.wasm / .js    95 MB, spielt stärker. Die .wasm liegt nicht mit im Repo, sie kommt aus dem Netz
 │  ├─ stockfish-lite.wasm / .js    2 MB, startet sofort
 │  └─ engine-worker.js             Startet Stockfish im Hintergrund
 │
@@ -96,7 +96,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 | Grenzen für brillante und großartige Züge | `js/analysis/grades.js` |
 | Rechentiefe von Stockfish | in der App unter Einstellungen, Startwert in `js/store/state.js` |
 | Auswahl der Tagesaufgaben | `js/training/daily-plan.js` |
-| Stockfish-Version tauschen | Dateien in `engine/`, die große `.wasm` auch im Engine-Repo, dazu `ENGINE_VERSION` in `js/engine/stockfish-loader.js` |
+| Stockfish-Version tauschen | siehe [Die große Stockfish-Datei](#die-große-stockfish-datei) |
 
 Nach einer Änderung die Seite im Browser neu laden. Einen Build-Schritt gibt es nicht.
 
@@ -116,23 +116,16 @@ So kommt ein neuer dazu:
 
 ## Die große Stockfish-Datei
 
-`stockfish-voll.wasm` hat 95 MB und liegt in einem eigenen Repo. Beim Öffnen startet die App sofort mit der Lite-Version und lädt die große Datei nebenher. Danach bleibt sie im Browser gespeichert und wird nicht noch einmal geladen. Klappt das Laden nicht, geht es mit Lite weiter.
+`stockfish-voll.wasm` hat 95 MB und liegt nicht mit im Repo. Beim Öffnen startet die App sofort mit der Lite-Version und lädt die große Datei nebenher. Danach bleibt sie im Browser gespeichert und wird nicht noch einmal geladen. Klappt das Laden nicht, geht es mit Lite weiter.
 
-**Einrichten:**
+- **Woher sie kommt:** aus dem npm-Paket [`stockfish`](https://www.npmjs.com/package/stockfish) von [Stockfish.js](https://github.com/nmrugg/stockfish.js), ausgeliefert von [unpkg.com](https://unpkg.com). Die Adresse steht in `js/engine/stockfish-loader.js` bei `FULL_ENGINE_URL`.
+- **Auf deinem Rechner:** Liegt die Datei in `engine/`, nimmt die App diese Kopie. Sie steht in `.gitignore` und landet deshalb nicht im Repo.
+- **Falls unpkg einmal ausfällt:** Die Datei lässt sich auch selbst anbieten, zum Beispiel in einem eigenen Repo mit GitHub Pages. Dann dessen Adresse eintragen. Ein Link auf ein GitHub-Release oder auf Git LFS funktioniert nicht, weil Browser diese Dateien von einer anderen Seite aus nicht laden dürfen.
 
-1. Im Engine-Repo `stockfish-voll.wasm` ablegen, in den Hauptordner. Über die Webseite von GitHub gehen nur 25 MB, also mit GitHub Desktop hochladen. Die Warnung ab 50 MB ist in Ordnung, die Grenze liegt bei 100 MB.
-2. Im Engine-Repo **Settings → Pages** öffnen, als Quelle den Branch `main` wählen und speichern. Im kostenlosen Tarif muss das Repo dafür öffentlich sein.
-3. In `js/engine/stockfish-loader.js` die Adresse eintragen:
+**Neue Stockfish-Version einbauen:**
 
-   ```js
-   const FULL_ENGINE_URL = "https://NAME.github.io/REPO/stockfish-voll.wasm";
-   ```
-
-Bleibt die Zeile leer, benutzt die veröffentlichte Seite nur die Lite-Version.
-
-- Ein Link auf ein GitHub-Release oder auf Git LFS funktioniert nicht. Browser dürfen diese Dateien von einer anderen Seite aus nicht laden.
-- Auf deinem eigenen Rechner nimmt die App zuerst die Datei aus `engine/`. Sie steht in `.gitignore` und landet deshalb nicht in diesem Repo.
-- `stockfish-voll.js` und `stockfish-voll.wasm` müssen aus derselben Version stammen. Beim Tauschen auch `ENGINE_VERSION` und `FULL_ENGINE_BYTES` anpassen, dann laden die Besucher die neue Datei.
+1. Aus dem [Release](https://github.com/nmrugg/stockfish.js/releases) die vier Dateien mit `single` im Namen laden und in `engine/` umbenennen: `…-single` wird `stockfish-voll`, `…-lite-single` wird `stockfish-lite`, jeweils `.js` und `.wasm`.
+2. In `js/engine/stockfish-loader.js` die Adresse, `ENGINE_VERSION` und `FULL_ENGINE_BYTES` anpassen. Adresse und `stockfish-voll.js` müssen zur selben Version gehören.
 
 ## Lizenzen
 

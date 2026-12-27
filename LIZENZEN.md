@@ -14,7 +14,7 @@ Die Figuren in `assets/pieces/` und der Springer wurden für dieses Projekt geze
 
 Für dich allein musst du nichts beachten. Gibst du es weiter oder stellst es ins Netz, verlangt die GPL unter anderem:
 
-- Der vollständige Lizenztext muss dabei sein. Er fehlt hier noch: [GPLv3 herunterladen](https://www.gnu.org/licenses/gpl-3.0.txt) und als `engine/COPYING.txt` speichern. Das gilt auch für das Repo mit der großen Stockfish-Datei.
+- Der vollständige Lizenztext muss dabei sein. Er fehlt hier noch: [GPLv3 herunterladen](https://www.gnu.org/licenses/gpl-3.0.txt) und als `engine/COPYING.txt` speichern.
 - Der Quellcode von Stockfish muss erhältlich sein, zum Beispiel über die Links oben.
 - Die Hinweise am Anfang der Stockfish-Dateien müssen stehen bleiben.
 

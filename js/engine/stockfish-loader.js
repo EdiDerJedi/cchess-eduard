@@ -3,19 +3,20 @@
 // Lädt Stockfish. Es gibt zwei Versionen:
 //
 //   lite  stockfish-lite.wasm, etwa 2 MB, liegt im Projekt und startet sofort
-//   voll  stockfish-voll.wasm, etwa 95 MB, spielt stärker und kommt aus einem eigenen Repo
+//   voll  stockfish-voll.wasm, etwa 95 MB, spielt stärker und kommt aus dem Netz
 //
 // Ablauf: Lite hilft vom ersten Moment an. Die volle Version lädt nebenher und übernimmt, sobald sie da ist.
 // Der Browser behält sie danach, sie wird also nur einmal heruntergeladen.
 // Klappt sie nicht (kein Netz, zu wenig Arbeitsspeicher), bleibt es einfach bei Lite.
 
 /**
- * Adresse der großen Datei im Engine-Repo, veröffentlicht mit GitHub Pages. Beispiel:
- * "https://NAME.github.io/REPO/stockfish-voll.wasm"
+ * Adresse der großen Datei. unpkg.com liefert die Dateien des npm-Pakets "stockfish" aus, das ist
+ * Stockfish.js von https://github.com/nmrugg/stockfish.js.
  *
- * Leer: Auf deinem Rechner nimmt die App die Datei aus dem Ordner engine/, im Netz läuft nur Lite.
+ * Ein Link auf das GitHub-Release geht nicht: Browser dürfen es von einer anderen Seite aus nicht laden.
+ * Leer ("") heißt: Im Netz läuft nur Lite, auf deinem Rechner weiter die Datei aus dem Ordner engine/.
  */
-const FULL_ENGINE_URL = "";
+const FULL_ENGINE_URL = "https://unpkg.com/stockfish@19.0.2/bin/stockfish-19-single.wasm";
 
 /** Bei einer neuen Stockfish-Version erhöhen, dann lädt jeder Browser die große Datei einmal neu. */
 const ENGINE_VERSION = "19";
