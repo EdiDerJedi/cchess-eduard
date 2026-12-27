@@ -379,6 +379,21 @@ a.card:hover,
   cursor: pointer;
 }
 
+/* Umschalter mit Logo: gleich hoch wie die Knöpfe mit Text */
+.sitelogo {
+  display: block;
+}
+
+.chips:has(> .sitechip) {
+  align-items: stretch;
+}
+
+.sitechip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .subnav {
   margin-bottom: 18px;
 }

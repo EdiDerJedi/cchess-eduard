@@ -9,6 +9,7 @@ import { clamp, fmtDate, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/uti
 import { progress } from "../store/analysis-queue.js";
 import { compareJob, computeComparisons } from "../store/background-jobs.js";
 import { lineChart } from "../components/charts.js";
+import { siteChip } from "../components/game-table.js";
 import { comparableGames, compare, mainTimeClass } from "../stats/peer-comparison.js";
 
 const MY_COLOR = "var(--me)";
@@ -74,8 +75,9 @@ export function render(page, rerender) {
               "div",
               { class: "chips" },
               Object.keys(SITES).map((item) =>
-                chip(site === item, SITES[item], () => {
+                siteChip(item, site === item, () => {
                   view.site = item;
+                  rerender();
                 }),
               ),
             )
