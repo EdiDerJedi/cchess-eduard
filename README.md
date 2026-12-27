@@ -5,10 +5,10 @@ Holt deine Partien von chess.com, prüft sie mit Stockfish direkt im Browser und
 ## Starten
 
 1. [Node.js](https://nodejs.org) ab Version 18 muss installiert sein.
-2. Doppelklick auf `start.cmd`. Der Browser öffnet sich mit `http://localhost:8123/`.
-3. Das schwarze Fenster offen lassen, solange du trainierst.
+2. Doppelklick auf `start.cmd` (Windows) oder `start.command` (Mac). Der Browser öffnet sich mit `http://localhost:8123/`.
+3. Das Fenster, das dabei aufgeht, offen lassen, solange du trainierst.
 
-Ohne `start.cmd` geht es im Terminal mit `node server.mjs`.
+Ohne Startdatei geht es im Terminal mit `node server.mjs`, auch wenn der Mac `start.command` nach einem ZIP-Download blockiert.
 
 **`index.html` per Doppelklick zu öffnen funktioniert nicht.** Browser blockieren Module, `fetch()` und Worker bei Dateien, die direkt von der Festplatte kommen. Deshalb gibt es den kleinen Server. Er ist nur auf deinem eigenen Rechner erreichbar.
 
@@ -26,7 +26,8 @@ Aus demselben Grund sollte der Port 8123 in `server.mjs` so bleiben.
 ```text
 cchess/
 ├─ index.html          Grundgerüst der Seite, bindet CSS und js/main.js ein
-├─ start.cmd           Startet Server und Browser
+├─ start.cmd           Startet Server und Browser (Windows)
+├─ start.command       Dasselbe für den Mac
 ├─ server.mjs          Kleiner Webserver, braucht keine weiteren Pakete
 │
 ├─ css/                Aufbau und Bausteine, für alle Looks gleich
