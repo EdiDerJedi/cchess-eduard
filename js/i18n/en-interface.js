@@ -856,6 +856,8 @@ export default {
   "Genau diesen Zug spielst du in deinen Partien. Es gibt einen besseren.":
     "That’s exactly the move you play in your games. There is a better one.",
   "Das ist nicht der beste Zug. Versuch es noch einmal.": "That isn’t the best move. Try again.",
+  "{0} ist fast genauso gut. Gesucht ist hier aber der beste Zug, versuch es noch einmal.":
+    "{0} is almost as good. But this exercise asks for the best move, so try again.",
   "Lerne deine Eröffnungen Variante für Variante: erst mit Pfeilen, dann aus dem Kopf.":
     "Learn your openings line by line: first with arrows, then from memory.",
   "Im Eröffnungstrainer falsch gespielt": "Played wrong in the opening trainer",

@@ -409,7 +409,10 @@ export function renderTrainer(page, rerender, id) {
     }
   }
 
-  /** Eigener Zug: Lösung, praktisch gleich guter Zug oder Fehler. */
+  /**
+   * Eigener Zug: Nur die Lösung bringt weiter. Ein fast gleich guter Zug zählt nicht als Fehler, löst die
+   * Aufgabe aber auch nicht, sonst stünde „Richtig“ neben einem anderen Zug als Lösung.
+   */
   async function onMove(move) {
     const step = steps[state.idx];
 
@@ -421,22 +424,23 @@ export function renderTrainer(page, rerender, id) {
     if (lastMove === step.uci) {
       return nextStep();
     }
-    let isAccepted = false;
+    let isClose = false;
+    let playedSan = "";
 
     if (!(state.idx === 0 && mistake.wrongMoves[lastMove])) {
       state.busy = true;
       state.msg = { cls: "info", text: t("Stockfish prüft deinen Zug …") };
       const chessAfter = new Chess(step.before);
 
-      chessAfter.move(move);
+      playedSan = chessAfter.move(move).san;
       board.set(chessAfter.fen(), { lastMove });
       draw();
       board.set(chessAfter.fen(), { lastMove, quiet: true });
 
       try {
-        isAccepted = await isGoodEnough(step.before, lastMove, step.uci);
+        isClose = await isGoodEnough(step.before, lastMove, step.uci);
       } catch {
-        isAccepted = false;
+        isClose = false;
       }
 
       state.busy = false;
@@ -445,9 +449,12 @@ export function renderTrainer(page, rerender, id) {
       }
     }
 
-    if (isAccepted) {
-      state.msg = null;
-      return acceptOtherMove();
+    if (isClose) {
+      state.msg = {
+        cls: "info",
+        text: t`${figurine(playedSan)} ist fast genauso gut. Gesucht ist hier aber der beste Zug, versuch es noch einmal.`,
+      };
+      return draw();
     }
 
     sounds.bad();
@@ -462,11 +469,6 @@ export function renderTrainer(page, rerender, id) {
     };
 
     draw();
-  }
-
-  /** Ein anderer Zug war praktisch genauso gut. */
-  function acceptOtherMove() {
-    finish();
   }
 
   /** Speichert den Lernstand und zeigt das Ergebnis. */
