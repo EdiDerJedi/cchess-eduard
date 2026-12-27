@@ -83,7 +83,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 
 | Ich möchte … | Datei |
 | --- | --- |
-| Farben oder Schrift eines Looks ändern | `css/looks/spielzeug.css` oder `css/looks/heft.css`, oben bei den Variablen |
+| Farben oder Schrift eines Looks ändern | passende Datei in `css/looks/`, oben bei den Variablen |
 | andere Figuren | SVG-Dateien in `assets/pieces/<look>/` austauschen |
 | einen neuen Look | siehe [Looks](#looks) |
 | das Willkommen | `js/views/welcome.js`, die Beispielpartie steht in `js/data/sample-game.js` |

@@ -1,0 +1,380 @@
+/*
+ * holz.css
+ *
+ * Look „Holz“: dunkle Seite, Holzbrett mit Maserung, klassische Figuren und dezentes grünes Leuchten.
+ * Bedeutung der Variablen: siehe css/base.css.
+ */
+
+[data-look="holz"] {
+  color-scheme: dark;
+
+  --page: #191816;
+  --paper: #282623;
+  --soft: #34312d;
+  --ink: #ecebe8;
+  --muted: #aba79f;
+  --line: #423f3a;
+  --link: #a5d86e;
+  --field-line: #5a564f;
+
+  --btn: #81b64c;
+  --on-btn: #14200a;
+  --btn2: #3a3732;
+  --on-btn2: #ecebe8;
+  --accent: #81b64c;
+  --on-accent: #14200a;
+  --accent-line: #81b64c;
+
+  --good: #81b64c;
+  --bad: #f0726a;
+  --warn: #f0a13a;
+  --info: #74afe4;
+
+  --track: #45423d;
+  --me: #81b64c;
+  --peer: #8f8b84;
+  --eval-white: #f1efea;
+  --eval-black: #4a4641;
+  --draw: #6f6b65;
+
+  /* Etwas heller als sonst, damit die Zahlen auf dunklem Grund lesbar sind */
+  --g-blunder: #dd4a43;
+  --g-best: #4a9d4d;
+  --tip: #0f0e0d;
+  --nav-bar: #131211;
+
+  --radius: 16px;
+  --radius-s: 9px;
+  --radius-btn: 11px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: var(--font);
+
+  /* Der Springer */
+  --m-fill: #e3c79b;
+  --m-line: #2b1d12;
+  --m-mane: #81b64c;
+
+  /* Grünes Leuchten an hervorgehobenen Teilen */
+  --glow: rgb(129 182 76 / 0.45);
+
+  /* Maserung über dem ganzen Brett */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42 0.006' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.26 0 0 0 0 0.12 1.6 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+[data-look="holz"] {
+  & body {
+    background:
+      radial-gradient(900px 600px at 78% -10%, rgb(129 182 76 / 0.1), transparent 60%),
+      radial-gradient(700px 500px at 0% 100%, rgb(91 155 213 / 0.07), transparent 60%), var(--page);
+  }
+
+  /* Karten */
+  & :is(.card, .tile, .bubble, .practice, .accpill, #status) {
+    border: 1px solid rgb(255 255 255 / 0.09);
+    background: linear-gradient(180deg, #302e2a, #262421);
+    box-shadow:
+      0 8px 26px rgb(0 0 0 / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  & :is(.practice, .tile:not(.static), a.card, .card.click):hover,
+  & .tile.on {
+    border-color: rgb(129 182 76 / 0.6);
+    box-shadow:
+      0 10px 28px rgb(0 0 0 / 0.35),
+      0 0 22px rgb(129 182 76 / 0.16);
+  }
+
+  & .look.on {
+    border-color: var(--accent);
+  }
+
+  /* Menü und Reiter */
+  & nav a {
+    border-radius: 10px;
+  }
+
+  & nav a:hover,
+  & .chip:hover,
+  & #status-button:hover {
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  & nav a.on {
+    background: rgb(129 182 76 / 0.2);
+    color: #c4ea9b;
+  }
+
+  & .chip.on,
+  & .btn:not(.ghost) {
+    background: linear-gradient(180deg, #8fc457, #74a843);
+    color: var(--on-btn);
+  }
+
+  & .chip.on {
+    box-shadow: 0 0 14px var(--glow);
+  }
+
+  /* Knöpfe */
+  & .btn {
+    box-shadow: 0 3px 0 #55802f;
+  }
+
+  & .btn:hover:not(:disabled) {
+    box-shadow:
+      0 3px 0 #55802f,
+      0 0 20px var(--glow);
+  }
+
+  & .btn.ghost,
+  & .nav button {
+    box-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
+  }
+
+  & .btn.ghost:hover:not(:disabled),
+  & .nav button:hover:not(:disabled) {
+    background: #4a463f;
+  }
+
+  & :is(select, input[type="text"], .pgnbox) {
+    border-width: 1px;
+    background: #1c1b19;
+  }
+
+  & :is(.bar, .progress) i {
+    box-shadow: 0 0 10px rgb(129 182 76 / 0.35);
+  }
+
+  /* Weiße Schrift braucht dunklere Flächen als die Textfarben */
+  & .res.win {
+    background: #4f7d28;
+  }
+
+  & :is(.res.loss, .bdg.blunder) {
+    background: #c0392f;
+  }
+
+  & .bdg.missed {
+    background: #3573a8;
+  }
+
+  & .bdg:not(.blunder, .missed, .bril) {
+    background: #b05a10;
+  }
+
+  /* Farbige Schrift auf dunklem Grund wird heller statt dunkler */
+  & .bdg.bril {
+    color: #6fdcc9;
+  }
+
+  & .msg.bad {
+    color: #ffaca5;
+  }
+
+  & .msg.ok {
+    color: #b9e38c;
+  }
+
+  & .colorpip {
+    border-color: #8f8b84;
+  }
+
+  & .colorpip.b {
+    background: #111;
+  }
+
+  & .avatar {
+    border-color: #8f8b84;
+  }
+
+  & .avatar.w {
+    background: #f1efea;
+    color: #191816;
+  }
+
+  & .avatar.b {
+    background: #111;
+  }
+
+  /* Symbole auf hellen Holzfeldern */
+  & :is(.step-sq, .practice-sq).light {
+    color: #5b3a24;
+  }
+
+  /* Sprechblase: die Spitze zeigt zum Springer */
+  & .bubble::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -8px;
+    width: 14px;
+    height: 14px;
+    border: solid rgb(255 255 255 / 0.12);
+    border-width: 0 0 1px 1px;
+    background: #2b2926;
+    rotate: 45deg;
+    translate: 0 -50%;
+  }
+
+  /* Brett */
+  & .board {
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow:
+      0 14px 34px rgb(0 0 0 / 0.5),
+      0 0 0 1px rgb(255 220 160 / 0.12),
+      0 0 34px rgb(129 182 76 / 0.08);
+  }
+
+  & .board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--grain) 0 0 / 100% 100%;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  & :is(.sq, .step-sq, .practice-sq).light {
+    background: linear-gradient(135deg, #edd5ae, #e3c79b);
+  }
+
+  & :is(.sq, .step-sq, .practice-sq).dark {
+    background: linear-gradient(135deg, #96654a, #87583a);
+  }
+
+  & .sq.light .coord {
+    color: #7a4c2f;
+  }
+
+  & .sq.dark .coord {
+    color: #f3dfbd;
+  }
+
+  & .board .pc {
+    filter: drop-shadow(0 2px 1.5px rgb(0 0 0 / 0.28));
+  }
+
+  & .board .pc.drag {
+    filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.4));
+  }
+
+  & .dot {
+    background: rgb(20 14 8 / 0.34);
+  }
+
+  & .dot.cap {
+    border-color: rgb(20 14 8 / 0.34);
+    background: none;
+  }
+
+  /* Damit die Figuren in der Auswahl auf dunklem Grund zu sehen sind */
+  & .promo {
+    background: #e9cfa6;
+  }
+
+  & .sq.last::before {
+    background: rgb(255 205 70 / 0.42);
+    box-shadow:
+      inset 0 0 0 2px rgb(255 226 140 / 0.5),
+      inset 0 0 20px rgb(255 190 40 / 0.45);
+  }
+
+  & .sq.selected::before {
+    background: rgb(129 182 76 / 0.5);
+    box-shadow:
+      inset 0 0 0 2px rgb(190 235 140 / 0.8),
+      inset 0 0 22px rgb(129 182 76 / 0.8);
+  }
+
+  & .sq.good::before {
+    background: rgb(129 182 76 / 0.75);
+  }
+
+  & .sq.bad::before {
+    background: rgb(224 88 79 / 0.6);
+  }
+
+  & .sq.incheck::before {
+    background: radial-gradient(circle, #ff5a48 0%, #d8301f 40%, rgb(216 48 31 / 0.55) 100%);
+  }
+
+  & .sq.hint::before {
+    background: rgb(247 198 49 / 0.85);
+    box-shadow: inset 0 0 0 4px #c98a00;
+  }
+
+  & .sq.hint2::before {
+    background: rgb(91 155 213 / 0.75);
+    box-shadow: inset 0 0 0 4px #2f6ea8;
+  }
+
+  /* Hilfsfelder im Endspiel */
+  & .sq.zone::after {
+    background: rgb(74 144 226 / 0.34);
+  }
+
+  & .sq.key::after {
+    inset: 7%;
+    border-radius: 9px;
+    background: rgb(247 198 49 / 0.3);
+    box-shadow: inset 0 0 0 3px rgb(255 214 92 / 0.9);
+  }
+}
+
+@media (max-width: 760px) {
+  [data-look="holz"] {
+    & nav {
+      border-top: 1px solid var(--line);
+    }
+
+    & .bubble::before {
+      top: -8px;
+      left: 38px;
+      rotate: 135deg;
+      translate: none;
+    }
+  }
+}
+
+/* Figuren */
+[data-look="holz"] {
+  & .pc.wK {
+    background-image: url("../../assets/pieces/holz/wK.svg");
+  }
+  & .pc.wQ {
+    background-image: url("../../assets/pieces/holz/wQ.svg");
+  }
+  & .pc.wR {
+    background-image: url("../../assets/pieces/holz/wR.svg");
+  }
+  & .pc.wB {
+    background-image: url("../../assets/pieces/holz/wB.svg");
+  }
+  & .pc.wN {
+    background-image: url("../../assets/pieces/holz/wN.svg");
+  }
+  & .pc.wP {
+    background-image: url("../../assets/pieces/holz/wP.svg");
+  }
+  & .pc.bK {
+    background-image: url("../../assets/pieces/holz/bK.svg");
+  }
+  & .pc.bQ {
+    background-image: url("../../assets/pieces/holz/bQ.svg");
+  }
+  & .pc.bR {
+    background-image: url("../../assets/pieces/holz/bR.svg");
+  }
+  & .pc.bB {
+    background-image: url("../../assets/pieces/holz/bB.svg");
+  }
+  & .pc.bN {
+    background-image: url("../../assets/pieces/holz/bN.svg");
+  }
+  & .pc.bP {
+    background-image: url("../../assets/pieces/holz/bP.svg");
+  }
+}
