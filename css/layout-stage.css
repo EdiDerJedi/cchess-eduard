@@ -119,6 +119,14 @@
       width: auto;
     }
 
+    & .page:has(.review) .tac-themes :is(th, td) {
+      padding-inline: 4px;
+    }
+
+    & .page:has(.review) .tac-themes .btn {
+      padding: 9px 10px;
+    }
+
     & .review .nav {
       flex-wrap: wrap;
     }
