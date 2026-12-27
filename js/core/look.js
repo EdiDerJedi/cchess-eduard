@@ -23,6 +23,12 @@ export const LOOKS = [
     colors: { page: "#0f3a44", ink: "#86f2cf", light: "#a9c7cb", dark: "#32677a" },
   },
   {
+    id: "saal",
+    name: "Turniersaal",
+    text: "Grüner Filz, Holzrahmen und Papier mit Handschrift.",
+    colors: { page: "#17483a", ink: "#dcb76a", light: "#efe5c9", dark: "#2f6a51" },
+  },
+  {
     id: "holz",
     name: "Holz",
     text: "Dunkle Seite, Holzbrett und klassische Figuren.",

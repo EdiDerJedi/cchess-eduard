@@ -234,7 +234,7 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "cols" },
-      el("div", { class: "card grow2" }, ratingBox),
+      el("div", { class: "card grow2 rating-card" }, ratingBox),
       el(
         "div",
         { class: "card grow1" },
