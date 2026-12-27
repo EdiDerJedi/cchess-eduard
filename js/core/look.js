@@ -13,16 +13,16 @@ const STORAGE_KEY = "schachtrainer-look";
 /** colors = Farben für die kleine Vorschau in der Auswahl, stage = großes Brett auf Übersichten (components/stage.js). */
 export const LOOKS = [
   {
-    id: "edel",
-    name: t("Ruhig und edel"),
-    text: t("Fast schwarz, feine Linien und Eisblau."),
-    colors: { page: "#070c13", ink: "#6fdcff", light: "#90adc3", dark: "#4b6b85" },
-  },
-  {
     id: "glas",
     name: t("Glas und Licht"),
     text: t("Durchscheinende Karten vor einem Nachthimmel."),
     colors: { page: "#0f3a44", ink: "#86f2cf", light: "#a9c7cb", dark: "#32677a" },
+  },
+  {
+    id: "edel",
+    name: t("Ruhig und edel"),
+    text: t("Fast schwarz, feine Linien und Eisblau."),
+    colors: { page: "#070c13", ink: "#6fdcff", light: "#90adc3", dark: "#4b6b85" },
   },
   {
     id: "saal",
