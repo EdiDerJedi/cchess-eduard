@@ -15,6 +15,7 @@ import {
   summary,
   summaryByPeriod,
 } from "../stats/summary.js";
+import { winrateSwitch } from "../components/winrate-switch.js";
 import { ratingChart, TIME_CLASS_COLORS, wdlBar } from "../components/charts.js";
 import { gameTable, RESULT_LABELS, timeClassChips } from "../components/game-table.js";
 
@@ -135,20 +136,23 @@ export function render(page, rerender) {
     ),
   );
 
-  // Winrate je Zeitraum
+  // Winrate je Zeitraum. Der Look entscheidet, ob als große Zahl mit Umschalter oder alle nebeneinander
+  const winrates = summaryByPeriod(games);
+  const bigWinrate = winrateSwitch(winrates, page.classList.contains("enter"));
+
   page.append(
     el("h2", null, t("Winrate")),
+    bigWinrate.element,
     el(
       "div",
       { class: "wr-grid" },
-      summaryByPeriod(games).map((totals) =>
+      winrates.map((totals) =>
         el(
           "div",
           {
             class:
               "card wr " +
               (totals.n ? (totals.winrate >= 52 ? "hi" : totals.winrate >= 45 ? "mid" : "lo") : ""),
-            style: { "--share": totals.winrate || 0 }, // für Looks, die daraus einen Ring zeichnen
           },
           el("div", { class: "muted" }, totals.label),
           el("div", { class: "big" + (totals.n ? "" : " dim") }, totals.n ? fmtPercent(totals.winrate) : "–"),
@@ -438,4 +442,6 @@ export function render(page, rerender) {
       el("a", { class: "link", href: "#/partien" }, t("Alle Partien ansehen")),
     ),
   );
+
+  return bigWinrate.stop;
 }

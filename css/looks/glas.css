@@ -187,59 +187,113 @@
     box-shadow: 0 0 8px var(--glow);
   }
 
-  /* Winrate als Ring, --share kommt aus js/views/overview.js */
+  /* Winrate als große Zahl mit Umschalter statt aller Zeiträume nebeneinander */
   & .wr-grid {
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    gap: 0;
-    padding: 20px 8px;
+    display: none;
+  }
+
+  & .wr-switch {
+    --tone: var(--muted);
+    display: block;
+    margin-bottom: 18px;
+    padding: 18px 20px 28px;
     border: 1px solid var(--glass-line);
     border-radius: var(--radius);
     background: var(--glass);
     box-shadow: var(--glass-shadow);
   }
 
-  & .wr {
+  & .wr-switch[data-tone="hi"] {
     --tone: var(--good);
-    justify-items: center;
-    padding: 6px 4px;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    text-align: center;
   }
 
-  & .wr.mid {
+  & .wr-switch[data-tone="mid"] {
     --tone: var(--warn);
   }
 
-  & .wr.lo {
+  & .wr-switch[data-tone="lo"] {
     --tone: var(--bad);
   }
 
-  & .wr .big {
+  & .wr-periods {
     position: relative;
     display: grid;
-    place-items: center;
-    width: 104px;
-    height: 104px;
-    margin: 4px 0;
+    grid-template-columns: repeat(6, 1fr);
+    padding: 4px;
+    border: 1px solid var(--glass-line);
+    border-radius: 99px;
+  }
+
+  & .wr-periods button {
+    position: relative;
+    padding: 9px 2px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--muted);
+    font: 500 15px/1.2 var(--font);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  & .wr-periods button:is(:hover, [aria-pressed="true"]) {
     color: var(--ink);
-    font-size: 26px;
-    font-weight: 400;
-    letter-spacing: 0;
   }
 
-  & .wr .big::before {
-    content: "";
+  /* Gleitet leicht federnd zum gewählten Zeitraum */
+  & .wr-pill {
     position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(var(--tone) calc(var(--share, 0) * 1%), var(--track) 0);
-    mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 6);
+    border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--tone) 18%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--tone) 35%, transparent);
+    transition:
+      translate 0.5s cubic-bezier(0.3, 1.35, 0.5, 1),
+      background 0.4s,
+      border-color 0.4s,
+      box-shadow 0.4s;
   }
 
-  & .wr .wdl {
-    display: none;
+  /* Zwei gleich breite Hälften, so bleibt beim Zählen alles stehen */
+  & .wr-now {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+    margin-top: 26px;
+  }
+
+  & .wr-number {
+    justify-self: end;
+    font-size: 88px;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-shadow: 0 0 28px color-mix(in srgb, var(--tone) 75%, transparent);
+    transition: text-shadow 0.4s;
+  }
+
+  & .wr-now dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 6px 18px;
+    margin: 0;
+  }
+
+  & .wr-now dt {
+    color: var(--muted);
+  }
+
+  & .wr-now dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   & :is(.wdl, .bar, .progress, .dots i) {
@@ -440,6 +494,24 @@
 @media (max-width: 760px) {
   [data-look="glas"] nav a {
     border-radius: 18px;
+  }
+
+  [data-look="glas"] {
+    & .wr-switch {
+      padding: 12px 12px 22px;
+    }
+
+    & .wr-periods button {
+      font-size: 12px;
+    }
+
+    & .wr-now {
+      gap: 22px;
+    }
+
+    & .wr-number {
+      font-size: 56px;
+    }
   }
 }
 
