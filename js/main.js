@@ -3,6 +3,7 @@
 // Einstieg der App: Menü, Seitenwechsel über die Adresse (#/uebersicht, #/partien …), Statusanzeige und Start.
 
 import { el } from "./core/dom.js";
+import { LOCALE, t, translatePage } from "./core/i18n.js";
 import { debounce, fmtClock, fmtDateTime } from "./core/util.js";
 import { persistent } from "./core/database.js";
 import { navIcon } from "./core/icons.js";
@@ -51,36 +52,36 @@ engineInfo.changed = () => emit("progress");
 /** Das Menü, von links nach rechts. tabs = Unterseiten eines Bereichs, sie stehen als Leiste über der Seite. */
 const AREAS = {
   ich: {
-    label: "Ich",
+    label: t("Ich"),
     icon: "me",
     href: "#/uebersicht",
     tabs: [
-      ["#/uebersicht", "Überblick"],
-      ["#/fehler", "Fehler"],
-      ["#/vergleich", "Vergleich"],
+      ["#/uebersicht", t("Überblick")],
+      ["#/fehler", t("Fehler")],
+      ["#/vergleich", t("Vergleich")],
     ],
   },
   partien: {
-    label: "Partien",
+    label: t("Partien"),
     icon: "games",
     href: "#/partien",
     tabs: [
-      ["#/partien", "Alle Partien"],
-      ["#/brillant", "Brillante Züge"],
+      ["#/partien", t("Alle Partien")],
+      ["#/brillant", t("Brillante Züge")],
     ],
   },
-  fehler: { label: "Eigene Fehler", icon: "target", href: "#/fehler" },
+  fehler: { label: t("Eigene Fehler"), icon: "target", href: "#/fehler" },
   ueben: {
-    label: "Üben",
+    label: t("Üben"),
     icon: "training",
     href: "#/ueben",
     tabs: [
-      ["#/training/puzzles", "Puzzles"],
-      ["#/eroeffnungen", "Eröffnungen"],
-      ["#/training/endspiele", "Endspiele"],
+      ["#/training/puzzles", t("Puzzles")],
+      ["#/eroeffnungen", t("Eröffnungen")],
+      ["#/training/endspiele", t("Endspiele")],
     ],
   },
-  spielen: { label: "Spielen", icon: "play", href: "#/spielen" },
+  spielen: { label: t("Spielen"), icon: "play", href: "#/spielen" },
 };
 
 /** view = Modul mit render(), live = Ereignisse, bei denen sich die Seite neu zeichnet. */
@@ -100,6 +101,8 @@ const ROUTES = {
   // Gehört zu keinem Bereich, der Weg dorthin ist das Menü mit den drei Strichen
   einstellungen: { view: settingsView, live: [] },
 };
+
+translatePage();
 
 /** Diese Seite kommt, wenn die Adresse keine andere nennt. */
 const START_PAGE = "uebersicht";
@@ -194,7 +197,7 @@ function renderRoute(keepScroll) {
       el(
         "div",
         { class: "card center" },
-        el("h2", null, "Da ist etwas schiefgegangen"),
+        el("h2", null, t("Da ist etwas schiefgegangen")),
         el("p", { class: "muted" }, String(error.message || error)),
       ),
     );
@@ -269,13 +272,13 @@ function syncStatus() {
   const link = el(
     "button",
     { class: "link inline small", style: { textAlign: "left" }, onclick: refreshNow },
-    "Jetzt prüfen",
+    t("Jetzt prüfen"),
   );
 
   if (!store.settings.username) {
     return [
-      statusRow("wait", "Noch kein chess.com-Name"),
-      el("a", { class: "link inline small", href: "#/einstellungen" }, "Namen eintragen"),
+      statusRow("wait", t("Noch kein chess.com-Name")),
+      el("a", { class: "link inline small", href: "#/einstellungen" }, t("Namen eintragen")),
     ];
   }
 
@@ -286,7 +289,7 @@ function syncStatus() {
   if (state === "error") {
     return [
       statusRow("err", msg),
-      feed.at ? el("div", { class: "muted small" }, `Nächster Versuch um ${fmtClock(feed.at)}`) : null,
+      feed.at ? el("div", { class: "muted small" }, t`Nächster Versuch um ${fmtClock(feed.at)}`) : null,
       link,
     ];
   }
@@ -296,55 +299,55 @@ function syncStatus() {
       return [
         statusRow(
           "wait",
-          pendingGameTime() ? `Neue Partie von ${fmtClock(pendingGameTime())}` : `Stand: ${standText}`,
+          pendingGameTime() ? t`Neue Partie von ${fmtClock(pendingGameTime())}` : t`Stand: ${standText}`,
         ),
         el(
           "div",
           { class: "stale small" },
-          `chess.com gibt ${pendingGameTime() ? "sie" : "neuere Partien"} erst ab ${fmtClock(feed.at)} heraus. Dann lädt die App von selbst.`,
+          t`chess.com gibt ${pendingGameTime() ? t("sie") : t("neuere Partien")} erst ab ${fmtClock(feed.at)} heraus. Dann lädt die App von selbst.`,
         ),
         el(
           "button",
           { class: "link inline small", style: { textAlign: "left" }, onclick: openAddForm },
-          "Sofort laden",
+          t("Sofort laden"),
         ),
       ];
     }
 
     if (feed.stand + 10000 < feed.back) {
-      return [statusRow("ok", `Stand: ${standText}`), link];
+      return [statusRow("ok", t`Stand: ${standText}`), link];
     }
 
     return [
       statusRow(
         "ok",
         found
-          ? `${found.toLocaleString("de-DE")} neue ${found === 1 ? "Partie" : "Partien"} geladen`
-          : "Alles aktuell",
+          ? t`${found.toLocaleString(LOCALE)} neue ${found === 1 ? t("Partie") : t("Partien##Anzahl")} geladen`
+          : t("Alles aktuell"),
       ),
-      el("div", { class: "muted small" }, `Stand: ${standText}`),
+      el("div", { class: "muted small" }, t`Stand: ${standText}`),
       link,
     ];
   }
 
-  return [statusRow("ok", "Bereit")];
+  return [statusRow("ok", t("Bereit"))];
 }
 
 /** Kurzfassung auf dem Knopf im Menü: Farbe des Punkts und Text. */
 function shortStatus(hasWork, percent) {
   if (store.an.error || store.sync.state === "error") {
-    return ["err", "Problem"];
+    return ["err", t("Problem")];
   }
   if (store.sync.state === "loading") {
-    return ["busy", "Lädt …"];
+    return ["busy", t("Lädt …")];
   }
   if (store.an.running) {
-    return ["busy", `Prüft ${percent} %`];
+    return ["busy", t`Prüft ${percent} %`];
   }
   if (engineInfo.load != null) {
-    return ["busy", `Lädt ${Math.round(engineInfo.load * 100)} %`];
+    return ["busy", t`Lädt ${Math.round(engineInfo.load * 100)} %`];
   }
-  return hasWork ? ["wait", "Pause"] : ["ok", "Bereit"];
+  return hasWork ? ["wait", t("Pause")] : ["ok", t("Bereit")];
 }
 
 /** Knopf im Menü und der Kasten dahinter: Stand der Partien und der Analyse. */
@@ -375,7 +378,7 @@ function renderStatus() {
         ? el(
             "div",
             { class: "muted small" },
-            `Neueste Partie: ${fmtDateTime(store.games[0].end)} gegen ${store.games[0].opp}`,
+            t`Neueste Partie: ${fmtDateTime(store.games[0].end)} gegen ${store.games[0].opp}`,
           )
         : null,
       analysisProgress.total
@@ -390,12 +393,12 @@ function renderStatus() {
                 null,
                 store.an.error ||
                   (store.an.running
-                    ? "Stockfish analysiert …"
+                    ? t("Stockfish analysiert …")
                     : hasWork
                       ? store.an.paused
-                        ? "Analyse pausiert"
-                        : "Analyse wartet"
-                      : "Analyse fertig"),
+                        ? t("Analyse pausiert")
+                        : t("Analyse wartet")
+                      : t("Analyse fertig")),
               ),
               hasWork
                 ? el(
@@ -405,7 +408,7 @@ function renderStatus() {
                       onclick: () =>
                         store.an.paused || !store.an.running ? resumeAnalysis() : stopAnalysis(),
                     },
-                    store.an.running ? "Pause" : "Weiter",
+                    store.an.running ? t("Pause") : t("Weiter"),
                   )
                 : null,
             ),
@@ -414,25 +417,25 @@ function renderStatus() {
               "div",
               { class: "muted small" },
               showRecheck
-                ? `${recheck.done} von ${recheck.total} Partien mit der vollen Version neu geprüft${minutes ? `, noch etwa ${minutes} Min.` : ""}`
+                ? t`${recheck.done} von ${recheck.total} Partien mit der vollen Version neu geprüft${minutes ? t`, noch etwa ${minutes} Min.` : ""}`
                 : isFirstBatch
-                  ? `${firstBatch.done} von deinen neuesten ${firstBatch.total} Partien`
-                  : `${analysisProgress.done} von ${analysisProgress.total} Partien`,
+                  ? t`${firstBatch.done} von deinen neuesten ${firstBatch.total} Partien`
+                  : t`${analysisProgress.done} von ${analysisProgress.total} Partien`,
             ),
             firstBatch && hasWork && !showRecheck
               ? el(
                   "div",
                   { class: "muted small" },
                   isFirstBatch
-                    ? "Danach folgen die älteren im Hintergrund."
-                    : `Deine neuesten ${firstBatch.total} sind fertig, du kannst loslegen.`,
+                    ? t("Danach folgen die älteren im Hintergrund.")
+                    : t`Deine neuesten ${firstBatch.total} sind fertig, du kannst loslegen.`,
                 )
               : null,
             openRechecks && !isRechecking()
               ? el(
                   "div",
                   { class: "small" },
-                  el("span", { class: "muted" }, `${openRechecks} davon noch mit Lite geprüft. `),
+                  el("span", { class: "muted" }, t`${openRechecks} davon noch mit Lite geprüft. `),
                   el(
                     "button",
                     {
@@ -440,28 +443,28 @@ function renderStatus() {
                       style: { textAlign: "left" },
                       onclick: () => setRechecking(true),
                     },
-                    "Mit der vollen Version neu prüfen",
+                    t("Mit der vollen Version neu prüfen"),
                   ),
                 )
               : null,
             openPuzzleCount()
-              ? el("div", { class: "muted small" }, `${openPuzzleCount()} Puzzles werden noch geprüft`)
+              ? el("div", { class: "muted small" }, t`${openPuzzleCount()} Puzzles werden noch geprüft`)
               : null,
           )
         : null,
       engineInfo.error
-        ? el("div", { class: "down small" }, engineInfo.error + " Es rechnet jetzt die Lite-Version.")
+        ? el("div", { class: "down small" }, engineInfo.error + t(" Es rechnet jetzt die Lite-Version."))
         : null,
       el(
         "div",
         { class: "muted small" },
         engineInfo.load != null
-          ? `Stockfish Lite läuft. Die volle Version lädt nebenher: ${Math.round(engineInfo.load * 100)} %`
-          : `Stockfish 19, ${ENGINE_LABELS[engineInfo.kind]}`,
+          ? t`Stockfish Lite läuft. Die volle Version lädt nebenher: ${Math.round(engineInfo.load * 100)} %`
+          : t`Stockfish 19, ${ENGINE_LABELS[engineInfo.kind]}`,
       ),
       persistent
         ? null
-        : el("div", { class: "down small" }, "Speichern ist in diesem Browser nicht möglich."),
+        : el("div", { class: "down small" }, t("Speichern ist in diesem Browser nicht möglich.")),
     ].filter(Boolean),
   );
 }

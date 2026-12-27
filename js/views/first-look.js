@@ -5,6 +5,7 @@
 // Die Seite zeichnet sich nicht neu, sondern ändert nur, was sich geändert hat. Sonst könnten die Linien nicht wachsen.
 
 import { el } from "../core/dom.js";
+import { LOCALE, t } from "../core/i18n.js";
 import { engineInfo } from "../engine/stockfish-loader.js";
 import { on, store } from "../store/state.js";
 import { firstBatchProgress, progress, resumeAnalysis } from "../store/analysis-queue.js";
@@ -23,7 +24,7 @@ const WITHOUT_PUZZLES = ["siege", "eroeffnung"];
 
 const START_POSITION = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-const count = (number, one, many) => `${number.toLocaleString("de-DE")} ${number === 1 ? one : many}`;
+const count = (number, one, many) => `${number.toLocaleString(LOCALE)} ${number === 1 ? one : many}`;
 
 /** Wo stehen Laden und Analyse gerade? */
 function currentState() {
@@ -79,7 +80,7 @@ export function render(page) {
     puzzleCard,
   );
 
-  const allLink = el("a", { class: "link", href: "#/fehler" }, "Alle Fehler ansehen");
+  const allLink = el("a", { class: "link", href: "#/fehler" }, t("Alle Fehler ansehen"));
   const rows = new Map();
   let puzzle = null;
   let boardView = null;
@@ -92,7 +93,7 @@ export function render(page) {
       "div",
       { class: "first-links" },
       allLink,
-      el("a", { class: "link", href: "#/uebersicht" }, "Zum Überblick"),
+      el("a", { class: "link", href: "#/uebersicht" }, t("Zum Überblick")),
     ),
   );
 
@@ -100,50 +101,55 @@ export function render(page) {
   function drawHead(state) {
     const { isLoading, error, total, done, older, isFinished } = state;
     const hasGames = store.games.length > 0;
-    const loaded = `${count(store.games.length, "Partie", "Partien")} geladen`;
+    const loaded = t`${count(store.games.length, t("Partie"), t("Partien##Anzahl"))} geladen`;
 
-    title.textContent = isFinished ? "Deine größten Schwächen" : `Hallo ${store.settings.username}`;
+    title.textContent = isFinished ? t("Deine größten Schwächen") : t`Hallo ${store.settings.username}`;
     subtitle.replaceChildren(
       ...(error && !hasGames
-        ? [error + " ", el("button", { class: "link inline", onclick: refreshNow }, "Noch einmal versuchen")]
+        ? [
+            error + " ",
+            el("button", { class: "link inline", onclick: refreshNow }, t("Noch einmal versuchen")),
+          ]
         : [
             isLoading
               ? hasGames
-                ? `${loaded}, die restlichen kommen gerade.`
-                : "Deine Partien werden geladen …"
+                ? t`${loaded}, die restlichen kommen gerade.`
+                : t("Deine Partien werden geladen …")
               : !hasGames
-                ? "Auf chess.com gibt es zu diesem Namen noch keine Partien. Sobald du gespielt hast, geht es hier los."
+                ? t(
+                    "Auf chess.com gibt es zu diesem Namen noch keine Partien. Sobald du gespielt hast, geht es hier los.",
+                  )
                 : !total
-                  ? `${loaded}. Zum Prüfen ist keine dabei, denn Stockfish prüft nur neuere Partien und kein Bullet.`
+                  ? t`${loaded}. Zum Prüfen ist keine dabei, denn Stockfish prüft nur neuere Partien und kein Bullet.`
                   : isFinished
                     ? (done === 1
-                        ? "Aus deiner neuesten Partie."
-                        : `Aus deinen neuesten ${done} Partien.`) +
-                      (older ? " Die älteren prüft Stockfish nebenher weiter." : "")
-                    : `${loaded}. Deine größten Schwächen siehst du hier nach und nach.`,
+                        ? t("Aus deiner neuesten Partie.")
+                        : t`Aus deinen neuesten ${done} Partien.`) +
+                      (older ? t(" Die älteren prüft Stockfish nebenher weiter.") : "")
+                    : t`${loaded}. Deine größten Schwächen siehst du hier nach und nach.`,
           ]),
     );
 
     // Die volle Version lädt nur beim allerersten Mal, das dauert je nach Leitung etwas
     const isEngineLoading = !done && engineInfo.load != null;
-    const stopped = store.an.error || (store.an.paused ? "Die Analyse ist angehalten." : "");
+    const stopped = store.an.error || (store.an.paused ? t("Die Analyse ist angehalten.") : "");
 
     progressRow.hidden = isFinished || !total || (!hasGames && !isLoading);
     progressLabel.replaceChildren(
       ...(stopped
-        ? [stopped + " ", el("button", { class: "link inline", onclick: resumeAnalysis }, "Weiter")]
+        ? [stopped + " ", el("button", { class: "link inline", onclick: resumeAnalysis }, t("Weiter"))]
         : [
             isEngineLoading
-              ? "Stockfish wird einmalig geladen"
+              ? t("Stockfish wird einmalig geladen")
               : hasGames
-                ? "Stockfish prüft deine neuesten Partien"
-                : "Gleich prüft Stockfish deine neuesten Partien",
+                ? t("Stockfish prüft deine neuesten Partien")
+                : t("Gleich prüft Stockfish deine neuesten Partien"),
           ]),
     );
     setShare(progressLine, isEngineLoading ? engineInfo.load : total ? done / total : 0);
     progressCount.textContent = isEngineLoading
-      ? `${Math.round(engineInfo.load * 100)} %`
-      : `${done} von ${total}`;
+      ? t`${Math.round(engineInfo.load * 100)} %`
+      : t`${done} von ${total}`;
   }
 
   /** Die größten Schwächen. Eine Linie ist erst voll, wenn alle Partien geprüft sind. */
@@ -161,12 +167,12 @@ export function render(page) {
       return row.element;
     });
 
-    listTitle.textContent = isFinished ? "Damit anfangen" : "Bisher gefunden";
+    listTitle.textContent = isFinished ? t("Damit anfangen") : t("Bisher gefunden");
     listNote.textContent = areas.length
-      ? "Je länger die Linie, desto mehr Gewinnchance hat dich dieser Fehler insgesamt gekostet."
+      ? t("Je länger die Linie, desto mehr Gewinnchance hat dich dieser Fehler insgesamt gekostet.")
       : isFinished
-        ? "In diesen Partien hat Stockfish keine größeren Fehler gefunden."
-        : "Noch nichts. Sobald Stockfish Fehler findet, stehen sie hier.";
+        ? t("In diesen Partien hat Stockfish keine größeren Fehler gefunden.")
+        : t("Noch nichts. Sobald Stockfish Fehler findet, stehen sie hier.");
 
     // Nur bei neuer Reihenfolge umhängen, sonst springen die Linien, statt zu wachsen
     if (elements.length !== list.children.length || elements.some((item, i) => item !== list.children[i])) {
@@ -198,16 +204,16 @@ export function render(page) {
     const isSearching = !puzzle && (!isFinished || [...store.puzzles.values()].some((item) => item.gap == null));
 
     board.classList.toggle("first-waiting", !puzzle);
-    puzzleTitle.textContent = isFirst ? "Dein erstes Puzzle" : "Dein nächstes Puzzle";
+    puzzleTitle.textContent = isFirst ? t("Dein erstes Puzzle") : t("Dein nächstes Puzzle");
     puzzleText.textContent = puzzle
       ? puzzle.cat === "forkMissed"
-        ? "Hier hast du eine Gabel übersehen. Findest du sie jetzt?"
-        : "Der rote Pfeil ist dein Zug. Es gab einen viel besseren. Findest du ihn?"
+        ? t("Hier hast du eine Gabel übersehen. Findest du sie jetzt?")
+        : t("Der rote Pfeil ist dein Zug. Es gab einen viel besseren. Findest du ihn?")
       : isSearching
-        ? "Es kommt aus deinen eigenen Partien. Stockfish sucht es gerade."
-        : "Aus deinen eigenen Fehlern gibt es gerade keines. Üben kannst du trotzdem.";
+        ? t("Es kommt aus deinen eigenen Partien. Stockfish sucht es gerade.")
+        : t("Aus deinen eigenen Fehlern gibt es gerade keines. Üben kannst du trotzdem.");
     puzzleLink.hidden = isSearching;
-    puzzleLink.textContent = puzzle ? "Puzzle starten" : "Andere Puzzles üben";
+    puzzleLink.textContent = puzzle ? t("Puzzle starten") : t("Andere Puzzles üben");
     if (!puzzle) {
       puzzleLink.href = "#/training/puzzles";
     }
@@ -278,7 +284,7 @@ function areaRow({ id, name, piece }) {
     element,
     update(area, share) {
       element.className = `first-row lv-${area.level}`;
-      numbers.textContent = `${area.count}-mal, jedes Mal ${Math.round(area.average)} % Gewinnchance weg`;
+      numbers.textContent = t`${area.count}-mal, jedes Mal ${Math.round(area.average)} % Gewinnchance weg`;
       setShare(areaLine, share);
     },
   };

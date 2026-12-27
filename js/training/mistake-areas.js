@@ -4,6 +4,7 @@
 // Gezählt werden nur die letzten 100 Partien. Selbst Gelöstes verschwindet aus dem Stapel und kommt nach einer
 // Woche noch einmal dran (repeat.js), auch wenn die Partie dann schon älter ist.
 
+import { t } from "../core/i18n.js";
 import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
 import { MIN_GAP } from "../analysis/uci.js";
 import { winPercent } from "../analysis/notation.js";
@@ -27,20 +28,20 @@ const FIRST_FROM = 0.6;
 
 /** cats = Fehlerarten, die dazugehören. Verpasste Siege und Eröffnungsfehler werden eigens gesammelt. */
 export const AREAS = [
-  { id: "gabeln", name: "Gabeln", piece: "N", cats: ["forkMissed", "forkAllowed"] },
+  { id: "gabeln", name: t("Gabeln"), piece: "N", cats: ["forkMissed", "forkAllowed"] },
   {
     id: "figuren",
-    name: "Eingestellte Figuren",
+    name: t("Eingestellte Figuren"),
     piece: "R",
     cats: ["hungMoved", "threatIgnored", "hungOther"],
   },
-  { id: "matts", name: "Verpasste Matts", piece: "Q", cats: ["mateMissed"] },
-  { id: "siege", name: "Verpasste Siege", piece: "K", cats: [] },
-  { id: "eroeffnung", name: "Eröffnungsfehler", piece: "B", cats: ["opening"] },
-  { id: "endspiel", name: "Endspielfehler", piece: "P", cats: ["endgame"] },
+  { id: "matts", name: t("Verpasste Matts"), piece: "Q", cats: ["mateMissed"] },
+  { id: "siege", name: t("Verpasste Siege"), piece: "K", cats: [] },
+  { id: "eroeffnung", name: t("Eröffnungsfehler"), piece: "B", cats: ["opening"] },
+  { id: "endspiel", name: t("Endspielfehler"), piece: "P", cats: ["endgame"] },
 ];
 
-export const LEVEL_LABELS = { first: "Zuerst üben", next: "Danach", ok: "Im Griff" };
+export const LEVEL_LABELS = { first: t("Zuerst üben"), next: t("Danach"), ok: t("Im Griff") };
 
 const NON_TACTICAL = new Set(["opening", "positional", "endgame"]);
 
@@ -51,7 +52,7 @@ export const MIXED_PILE = "gemischt";
 export const pileName = (id) =>
   AREAS.find((area) => area.id === id)?.name ||
   (Object.hasOwn(MISTAKE_CATEGORIES, id) ? MISTAKE_CATEGORIES[id].label : null) ||
-  (id === MIXED_PILE ? "Gemischte Fehler" : null);
+  (id === MIXED_PILE ? t("Gemischte Fehler") : null);
 
 /** Hat das Puzzle genau eine klar beste Lösung? */
 export const isClearPuzzle = (puzzle) => puzzle.gap >= MIN_GAP;

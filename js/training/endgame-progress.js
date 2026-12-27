@@ -2,6 +2,7 @@
 //
 // Lernstand der Endspiel-Lektionen mit Wiederholung in wachsenden Abständen.
 
+import { t } from "../core/i18n.js";
 import { DAY, nowSeconds } from "../core/util.js";
 import { store } from "../store/state.js";
 import { saveEndgame } from "../store/progress.js";
@@ -19,16 +20,16 @@ export const lessonProgress = (id) =>
 export function lessonStatus(id) {
   const progress = lessonProgress(id);
   if (!progress.learned && !progress.runs) {
-    return { cls: "new", label: "Neu" };
+    return { cls: "new", label: t("Neu") };
   }
   if (progress.level === 0) {
-    return { cls: "due", label: "Noch üben" };
+    return { cls: "due", label: t("Noch üben") };
   }
   if (progress.due <= nowSeconds()) {
-    return { cls: "due", label: "Wiederholen" };
+    return { cls: "due", label: t("Wiederholen") };
   }
 
-  return { cls: "ok", label: "★".repeat(Math.min(progress.level, 5)) + " sitzt" };
+  return { cls: "ok", label: "★".repeat(Math.min(progress.level, 5)) + t(" sitzt") };
 }
 
 /** Lektionen, deren Wiederholung fällig ist. */

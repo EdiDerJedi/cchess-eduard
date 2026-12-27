@@ -4,10 +4,12 @@
 // Bewertungen haben die Form { c: Centibauern } oder { m: Züge bis Matt }, immer aus Sicht von Weiß.
 
 import { Chess } from "../vendor/chess.js";
+import { fmtNumber } from "../core/util.js";
 
 /** Wert der Figuren in Bauern. */
 export const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
+// Die Namen bleiben hier deutsch, weil Fehlertexte so gespeichert werden. Vor dem Anzeigen durch t() schicken
 export const PIECE_NOM = {
   p: "der Bauer",
   n: "der Springer",
@@ -59,7 +61,7 @@ export function formatEval(evaluation) {
   }
   const pawns = evaluation.c / 100;
 
-  return (pawns > 0 ? "+" : pawns < 0 ? "−" : "") + Math.abs(pawns).toFixed(1).replace(".", ",");
+  return (pawns > 0 ? "+" : pawns < 0 ? "−" : "") + fmtNumber(Math.abs(pawns));
 }
 
 /** „e2e4“ → { from, to, promotion }. */

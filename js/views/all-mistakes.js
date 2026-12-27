@@ -3,13 +3,14 @@
 // Unterseite „Alle Fehler ansehen“ (#/fehler/alle): alle 14 Fehlerarten, Phasen, Tempo und Verlauf.
 
 import { el } from "../core/dom.js";
-import { DAY, fmtDate, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
+import { t } from "../core/i18n.js";
+import { capitalize, DAY, fmtDate, fmtNumber, fmtPercent, TIME_CLASSES } from "../core/util.js";
 import { figurine, PIECE_NAME, winPercent } from "../analysis/notation.js";
 import { MISTAKE_CATEGORIES, PHASE_LABELS, SEVERITY_LABELS } from "../analysis/mistakes.js";
 import { store } from "../store/state.js";
 import { progress } from "../store/analysis-queue.js";
 import { lineChart } from "../components/charts.js";
-import { timeClassChips } from "../components/game-table.js";
+import { RESULT_LABELS, timeClassChips } from "../components/game-table.js";
 
 const view = { tc: "all", days: 0, cat: null };
 
@@ -46,11 +47,11 @@ export function render(page, rerender) {
       el(
         "div",
         null,
-        el("h1", null, "Alle Fehler"),
+        el("h1", null, t("Alle Fehler")),
         el(
           "div",
           { class: "muted" },
-          `${analysisProgress.done} von ${analysisProgress.total} Partien analysiert`,
+          t`${analysisProgress.done} von ${analysisProgress.total} Partien analysiert`,
         ),
       ),
       el(
@@ -60,9 +61,9 @@ export function render(page, rerender) {
           "div",
           { class: "chips" },
           [
-            [0, "Gesamt"],
-            [30, "30 Tage"],
-            [7, "7 Tage"],
+            [0, t("Gesamt")],
+            [30, t("30 Tage")],
+            [7, t("7 Tage")],
           ].map(([days, label]) =>
             el(
               "button",
@@ -94,11 +95,13 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "card center" },
-        el("h2", null, "Die Analyse läuft noch"),
+        el("h2", null, t("Die Analyse läuft noch")),
         el(
           "p",
           { class: "muted" },
-          "Sobald Stockfish die ersten Partien geprüft hat, erscheint hier dein Fehlerprofil. Den Fortschritt siehst du im Menü.",
+          t(
+            "Sobald Stockfish die ersten Partien geprüft hat, erscheint hier dein Fehlerprofil. Den Fortschritt siehst du im Menü.",
+          ),
         ),
       ),
     );
@@ -111,7 +114,7 @@ export function render(page, rerender) {
   );
   const gameCount = entries.length || 1;
   const blunderCount = items.filter((item) => item.sev === "blunder").length;
-  const isOther = (category) => MISTAKE_CATEGORIES[category].group === "Sonstiges";
+  const isOther = (category) => MISTAKE_CATEGORIES[category].group === t("Sonstiges");
   const counts = countBy(items, (mistake) => mistake.cat).sort(
     (a, b) => isOther(a.key) - isOther(b.key) || b.n - a.n,
   );
@@ -143,7 +146,7 @@ export function render(page, rerender) {
     if (change <= -0.15) {
       return el(
         "span",
-        { class: "up small", title: "In den letzten 7 Tagen seltener als davor" },
+        { class: "up small", title: t("In den letzten 7 Tagen seltener als davor") },
         "▼ " + fmtPercent(-change * 100),
       );
     }
@@ -151,7 +154,7 @@ export function render(page, rerender) {
     if (change >= 0.15) {
       return el(
         "span",
-        { class: "down small", title: "In den letzten 7 Tagen häufiger als davor" },
+        { class: "down small", title: t("In den letzten 7 Tagen häufiger als davor") },
         "▲ " + fmtPercent(change * 100),
       );
     }
@@ -163,11 +166,11 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "tiles" },
-      tile("Analysierte Partien", entries.length),
-      tile("Fehler pro Partie", fmtNumber(items.length / gameCount), trend(null)),
-      tile("Davon Patzer pro Partie", fmtNumber(blunderCount / gameCount)),
+      tile(t("Analysierte Partien"), entries.length),
+      tile(t("Fehler pro Partie"), fmtNumber(items.length / gameCount), trend(null)),
+      tile(t("Davon Patzer pro Partie"), fmtNumber(blunderCount / gameCount)),
       tile(
-        "Dein häufigster Fehler",
+        t("Dein häufigster Fehler"),
         topCategory ? MISTAKE_CATEGORIES[topCategory.key].label : "–",
         topCategory
           ? el(
@@ -195,8 +198,8 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "card grow2" },
-        el("h3", null, "Deine häufigsten Fehler"),
-        el("p", { class: "muted small" }, "Klick auf eine Zeile zeigt Beispiele aus deinen Partien."),
+        el("h3", null, t("Deine häufigsten Fehler")),
+        el("p", { class: "muted small" }, t("Klick auf eine Zeile zeigt Beispiele aus deinen Partien.")),
         counts.map((count, index) =>
           el(
             "div",
@@ -228,7 +231,7 @@ export function render(page, rerender) {
               "div",
               { class: "catnum" },
               el("b", null, count.n),
-              el("span", { class: "muted small" }, fmtNumber(count.n / gameCount, 2) + " / Partie"),
+              el("span", { class: "muted small" }, fmtNumber(count.n / gameCount, 2) + t(" / Partie")),
               trend(count.key),
             ),
           ),
@@ -240,8 +243,8 @@ export function render(page, rerender) {
             { class: "card grow1" },
             el("h3", null, MISTAKE_CATEGORIES[category].label),
             el("p", { class: "muted" }, MISTAKE_CATEGORIES[category].desc),
-            el("a", { class: "btn", href: "#/fehler/" + category }, "Diese Fehler trainieren"),
-            el("h4", null, "Zuletzt passiert"),
+            el("a", { class: "btn", href: "#/fehler/" + category }, t("Diese Fehler trainieren")),
+            el("h4", null, t("Zuletzt passiert")),
             examples
               .slice(0, 7)
               .map((mistake) =>
@@ -253,12 +256,12 @@ export function render(page, rerender) {
                     "span",
                     null,
                     `${Math.floor(mistake.ply / 2) + 1}. ${figurine(mistake.san)}`,
-                    el("span", { class: "muted" }, ` statt ${figurine(mistake.sanBest)}`),
+                    el("span", { class: "muted" }, t` statt ${figurine(mistake.sanBest)}`),
                   ),
                   el(
                     "span",
                     { class: "muted small" },
-                    `${fmtDate(mistake.g.end).slice(0, 6)} gegen ${mistake.g.opp}`,
+                    t`${fmtDate(mistake.g.end).slice(0, 6)} gegen ${mistake.g.opp}`,
                   ),
                 ),
               ),
@@ -283,7 +286,7 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "card grow1" },
-        el("h3", null, "In welcher Phase"),
+        el("h3", null, t("In welcher Phase")),
         ["opening", "middle", "end"].map((item) => {
           const phaseCount = phaseCounts.find((phaseCount) => phaseCount.key === item)?.n || 0;
           return barRow(PHASE_LABELS[item], phaseCount, items.length);
@@ -292,24 +295,28 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "card grow1" },
-        el("h3", null, "Tempo"),
-        barRow("Sehr schnell gezogen (≤ 3 s)", fastCount, items.length),
-        barRow("In Zeitnot (< 30 s)", timeTroubleCount, items.length),
+        el("h3", null, t("Tempo")),
+        barRow(t("Sehr schnell gezogen (≤ 3 s)"), fastCount, items.length),
+        barRow(t("In Zeitnot (< 30 s)"), timeTroubleCount, items.length),
         el(
           "p",
           { class: "muted small" },
           fastCount / (items.length || 1) > 0.25
-            ? "Viele Fehler passieren bei schnellen Zügen. Kurz prüfen, was der Gegner droht, hilft hier am meisten."
-            : "Der Anteil deiner Fehler, die bei sehr schnellen Zügen oder in Zeitnot passieren.",
+            ? t(
+                "Viele Fehler passieren bei schnellen Zügen. Kurz prüfen, was der Gegner droht, hilft hier am meisten.",
+              )
+            : t("Der Anteil deiner Fehler, die bei sehr schnellen Zügen oder in Zeitnot passieren."),
         ),
       ),
       el(
         "div",
         { class: "card grow1" },
-        el("h3", null, "Diese Figuren stellst du ein"),
+        el("h3", null, t("Diese Figuren stellst du ein")),
         lostPieces.length
-          ? lostPieces.map((piece) => barRow(PIECE_NAME[piece.key], piece.n, lostPieces[0].n, true))
-          : el("p", { class: "muted" }, "Noch keine Daten."),
+          ? lostPieces.map((piece) =>
+              barRow(capitalize(t(PIECE_NAME[piece.key])), piece.n, lostPieces[0].n, true),
+            )
+          : el("p", { class: "muted" }, t("Noch keine Daten.")),
       ),
     ),
   );
@@ -339,11 +346,11 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "card" },
-      el("h3", null, `Verlauf: Fehler pro Partie (${bucketSize === DAY ? "pro Tag" : "pro Woche"})`),
+      el("h3", null, t`Verlauf: Fehler pro Partie (${bucketSize === DAY ? t("pro Tag") : t("pro Woche")})`),
       lineChart(
         [
           {
-            name: "Alle Fehler",
+            name: t("Alle Fehler"),
             color: "var(--bad)",
             points: chartPoints.map((point) => ({ t: point.t, y: point.all / point.n, n: point.n })),
           },
@@ -360,7 +367,7 @@ export function render(page, rerender) {
         {
           height: 220,
           yLabel: (value) => fmtNumber(value, 1),
-          tip: (point) => `${fmtNumber(point.y, 2)} (${point.n} Partien)`,
+          tip: (point) => t`${fmtNumber(point.y, 2)} (${point.n} Partien)`,
         },
       ),
     ),
@@ -380,11 +387,11 @@ export function render(page, rerender) {
     el(
       "div",
       { class: "card" },
-      el("h3", null, "Verschenkte Gewinne"),
+      el("h3", null, t("Verschenkte Gewinne")),
       el(
         "p",
         { class: "muted" },
-        `In ${
+        t`In ${
           entries.filter(
             ({ g: game, a: analysis }) =>
               game.result !== "win" &&
@@ -410,7 +417,7 @@ export function render(page, rerender) {
                   location.hash = `#/partie/${encodeURIComponent(game.id)}${mistake ? "?ply=" + mistake.ply : ""}`;
                 },
               },
-              el("td", null, el("span", { class: "res " + game.result }, game.result === "draw" ? "R" : "N")),
+              el("td", null, el("span", { class: "res " + game.result }, RESULT_LABELS[game.result][0])),
               el(
                 "td",
                 null,

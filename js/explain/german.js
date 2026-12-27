@@ -1,8 +1,10 @@
 // german.js
 //
-// Deutsche Grammatik für die Erklärungen: Artikel, Fälle, Aufzählungen und Sätze über Material.
+// Grammatik für die Erklärungen: Artikel, Fälle, Aufzählungen und Sätze über Material.
+// Auf Englisch gibt es weder Fälle noch Geschlecht, da reichen Artikel und Figur.
 // „def“ = der/die, „dein“ = dein/deine, „ein“ = ein/eine.
 
+import { isEnglish, t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 import { capitalize } from "../core/util.js";
 import { parseUci, PIECE_NAME, PIECE_VALUE } from "../analysis/notation.js";
@@ -21,12 +23,19 @@ const ARTICLES = {
 
 const pieceNoun = (type, gramCase) => (type === "p" && gramCase !== "nom" ? "Bauern" : PIECE_NAME[type]);
 
+const ENGLISH_ARTICLES = { def: "the", dein: "your", ein: "a" };
+
 /** z. B. „den Springer“ oder „deinem Turm“. */
 export const pieceText = (type, gramCase = "nom", article = "def") =>
-  `${ARTICLES[article][isFeminine(type) ? "f" : "m"][gramCase]} ${pieceNoun(type, gramCase)}`;
+  isEnglish
+    ? `${ENGLISH_ARTICLES[article]} ${t(PIECE_NAME[type])}`
+    : `${ARTICLES[article][isFeminine(type) ? "f" : "m"][gramCase]} ${pieceNoun(type, gramCase)}`;
 
 /** z. B. „deines Springers“ oder „der Dame“. */
 export const pieceGenitive = (type, own) => {
+  if (isEnglish) {
+    return pieceText(type, "nom", own ? "dein" : "def");
+  }
   if (isFeminine(type)) {
     return `${own ? "deiner" : "der"} Dame`;
   }
@@ -35,16 +44,22 @@ export const pieceGenitive = (type, own) => {
   }`;
 };
 
-export const pronoun = (type) => (isFeminine(type) ? "sie" : "er");
-export const pronounAcc = (type) => (isFeminine(type) ? "sie" : "ihn");
+export const pronoun = (type) => (isEnglish ? "it" : isFeminine(type) ? "sie" : "er");
+export const pronounAcc = (type) => (isEnglish ? "it" : isFeminine(type) ? "sie" : "ihn");
 export const joinList = (parts) =>
-  parts.length > 1 ? parts.slice(0, -1).join(", ") + " und " + parts[parts.length - 1] : parts[0] || "";
+  parts.length > 1 ? parts.slice(0, -1).join(", ") + t(" und ") + parts[parts.length - 1] : parts[0] || "";
 
 export const NUMBER_WORDS = ["kein", "ein", "zwei", "drei", "vier", "fünf", "sechs"];
 
-const PLURALS = { p: "Bauern", n: "Springer", b: "Läufer", r: "Türme", q: "Damen" };
+const PLURALS = {
+  p: t("Bauern##Mehrzahl"),
+  n: t("Springer##Mehrzahl"),
+  b: t("Läufer##Mehrzahl"),
+  r: t("Türme##Mehrzahl"),
+  q: t("Damen##Mehrzahl"),
+};
 
-export const lineWithArticle = (line) => (line === "Diagonale" ? "die Diagonale" : "die " + line);
+export const lineWithArticle = (line) => (line === t("Diagonale") ? t("die Diagonale") : t("die ") + line);
 
 /** Welche Figuren gewinnt und verliert eine Farbe in dieser Zugfolge? */
 export function materialResult(fen, ucis, color, minPlies = 3, maxPlies = 10) {
@@ -151,9 +166,9 @@ export const piecesText = (counts) =>
       .map((type) =>
         counts[type] === 1
           ? type === "q"
-            ? "die Dame"
+            ? t("die Dame")
             : pieceText(type, "acc", "ein")
-          : `${NUMBER_WORDS[counts[type]] || counts[type]} ${PLURALS[type]}`,
+          : `${t(NUMBER_WORDS[counts[type]] || counts[type])} ${PLURALS[type]}`,
       ),
   );
 const onlyThese = (counts, types, amount = 1) =>
@@ -163,7 +178,7 @@ const onlyThese = (counts, types, amount = 1) =>
 /** Erkennt die Qualität (Turm gegen Leichtfigur). */
 const exchangeText = (lost, won) =>
   onlyThese(lost, "r") && onlyThese(won, "nb")
-    ? `die Qualität (Turm gegen ${won.n ? "Springer" : "Läufer"})`
+    ? t`die Qualität (Turm gegen ${won.n ? t("Springer") : t("Läufer")})`
     : null;
 
 /** Satz zum Materialverlust unterm Strich. */
@@ -175,20 +190,20 @@ export function lossSentence(result, isMe) {
   if (lostText) {
     if (exchange) {
       return isMe
-        ? `Unterm Strich verlierst du ${exchange}.`
-        : `Unterm Strich verliert der Gegner ${exchange}.`;
+        ? t`Unterm Strich verlierst du ${exchange}.`
+        : t`Unterm Strich verliert der Gegner ${exchange}.`;
     }
 
     if (isMe) {
-      return `Unterm Strich verlierst du ${lostText}${wonText ? ` und bekommst dafür nur ${wonText}` : ""}.`;
+      return t`Unterm Strich verlierst du ${lostText}${wonText ? t` und bekommst dafür nur ${wonText}` : ""}.`;
     }
-    return `Unterm Strich verliert der Gegner ${lostText}${wonText ? ` und bekommt dafür nur ${wonText}` : ""}.`;
+    return t`Unterm Strich verliert der Gegner ${lostText}${wonText ? t` und bekommt dafür nur ${wonText}` : ""}.`;
   }
 
   return result.promoLost
     ? isMe
-      ? "Der Gegner bekommt eine neue Dame."
-      : "Du bekommst eine neue Dame."
+      ? t("Der Gegner bekommt eine neue Dame.")
+      : t("Du bekommst eine neue Dame.")
     : "";
 }
 
@@ -201,17 +216,21 @@ export function gainSentence(result, isMe) {
   if (wonText) {
     if (exchange) {
       return isMe
-        ? `Unterm Strich gewinnst du ${exchange}.`
-        : `Unterm Strich gewinnt der Gegner ${exchange}.`;
+        ? t`Unterm Strich gewinnst du ${exchange}.`
+        : t`Unterm Strich gewinnt der Gegner ${exchange}.`;
     }
 
     if (isMe) {
-      return `Unterm Strich gewinnst du ${wonText}${lostText ? ` für ${lostText}` : ""}.`;
+      return t`Unterm Strich gewinnst du ${wonText}${lostText ? t` für ${lostText}` : ""}.`;
     }
-    return `Unterm Strich gewinnt der Gegner ${wonText}${lostText ? ` für ${lostText}` : ""}.`;
+    return t`Unterm Strich gewinnt der Gegner ${wonText}${lostText ? t` für ${lostText}` : ""}.`;
   }
 
-  return result.promoWon ? (isMe ? "Du bekommst eine neue Dame." : "Der Gegner bekommt eine neue Dame.") : "";
+  return result.promoWon
+    ? isMe
+      ? t("Du bekommst eine neue Dame.")
+      : t("Der Gegner bekommt eine neue Dame.")
+    : "";
 }
 
 /** Benennt Figuren aus Sicht des Lesers: „dein Turm auf a1“, „die Dame auf d8“. */
@@ -219,15 +238,15 @@ export function pieceNamer(userColor) {
   const pieceName = (type, color, gramCase = "nom") =>
     pieceText(type, gramCase, color === userColor ? "dein" : "def");
   const at = (piece, gramCase = "nom") =>
-    `${pieceName(piece.type, piece.color, gramCase)} auf ${piece.sq || piece.square}`;
+    t`${pieceName(piece.type, piece.color, gramCase)} auf ${piece.sq || piece.square}`;
 
   return {
     u: userColor,
     p: pieceName,
     at,
     von: (piece) => {
-      if (piece.color === userColor) {
-        return `von ${at(piece, "dat")}`;
+      if (isEnglish || piece.color === userColor) {
+        return t`von ${at(piece, "dat")}`;
       }
       if (isFeminine(piece.type)) {
         return `von der ${PIECE_NAME[piece.type]} auf ${piece.sq || piece.square}`;
@@ -287,31 +306,32 @@ export function captureSituation(chess, square, uci) {
   return { ...situation, kind: "pinned" };
 }
 
-const timesText = (count) => ({ 1: "einmal", 2: "zweimal", 3: "dreimal" })[count] || count + "-mal";
+const timesText = (count) =>
+  ({ 1: t("einmal"), 2: t("zweimal"), 3: t("dreimal") })[count] || count + t("-mal");
 
 /** Erklärt, warum die Deckung nicht reicht. past = Vergangenheitsform. */
 export function defenceSentence(situation, names, past = false) {
   const { v: piece, by: attacker, att, def } = situation;
   const pronounText = capitalize(pronoun(piece.type));
-  const verb = past ? "war" : "ist";
+  const verb = past ? t("war") : t("ist");
 
   if (situation.kind === "none") {
-    return `${pronounText} ${verb} nicht gedeckt.`;
+    return t`${pronounText} ${verb} nicht gedeckt.`;
   }
   if (situation.kind === "king") {
-    return `Nur ${names.p("k", piece.color)} ${past ? "deckte" : "deckt"} ${pronounAcc(piece.type)}, und der ${past ? "durfte" : "darf"} nicht zurückschlagen${situation.guard ? `, weil ${names.at(situation.guard)} das Feld ${past ? "bewachte" : "bewacht"}` : ""}.`;
+    return t`Nur ${names.p("k", piece.color)} ${past ? t("deckte") : t("deckt")} ${pronounAcc(piece.type)}, und der ${past ? t("durfte") : t("darf")} nicht zurückschlagen${situation.guard ? t`, weil ${names.at(situation.guard)} das Feld ${past ? t("bewachte") : t("bewacht")}` : ""}.`;
   }
   if (situation.kind === "pinned") {
-    return `Die Deckung ${past ? "half" : "hilft"} nicht: ${capitalize(names.at(def[0]))} ${verb} gefesselt und ${past ? "konnte" : "kann"} nicht zurückschlagen.`;
+    return t`Die Deckung ${past ? t("half") : t("hilft")} nicht: ${capitalize(names.at(def[0]))} ${verb} gefesselt und ${past ? t("konnte") : t("kann")} nicht zurückschlagen.`;
   }
   if (situation.kind === "cheap") {
-    return `Dass ${pronoun(piece.type)} gedeckt ${verb}, ${past ? "half" : "hilft"} nicht: ${capitalize(pieceText(piece.type, "nom", "ein"))} ist mehr wert als ${pieceText(attacker.type, "nom", "ein")}.`;
+    return t`Dass ${pronoun(piece.type)} gedeckt ${verb}, ${past ? t("half") : t("hilft")} nicht: ${capitalize(pieceText(piece.type, "nom", "ein"))} ist mehr wert als ${pieceText(attacker.type, "nom", "ein")}.`;
   }
   if (situation.kind === "count") {
-    return `${pronounText} ${past ? "war" : "wird"} ${timesText(att.length)} angegriffen, aber nur ${timesText(def.length)} gedeckt.`;
+    return t`${pronounText} ${past ? t("war") : t("wird")} ${timesText(att.length)} angegriffen, aber nur ${timesText(def.length)} gedeckt.`;
   }
 
-  return `Zurückschlagen ${past ? "hätte mehr gekostet, als es bringt" : "kostet mehr, als es bringt"}.`;
+  return t`Zurückschlagen ${past ? t("hätte mehr gekostet, als es bringt") : t("kostet mehr, als es bringt")}.`;
 }
 
 /** Erklärt, warum eine Figur zu schlagen war. */
@@ -320,7 +340,7 @@ export function captureSentence(chess, square, names, uci) {
   return (
     situation &&
     (situation.kind === "none"
-      ? `${capitalize(names.at(situation.v))} war nicht gedeckt, und ${names.at(situation.by)} konnte ${pronounAcc(situation.v.type)} schlagen.`
-      : `${capitalize(names.at(situation.by))} konnte ${names.at(situation.v, "acc")} schlagen. ${defenceSentence(situation, names, true)}`)
+      ? t`${capitalize(names.at(situation.v))} war nicht gedeckt, und ${names.at(situation.by)} konnte ${pronounAcc(situation.v.type)} schlagen.`
+      : t`${capitalize(names.at(situation.by))} konnte ${names.at(situation.v, "acc")} schlagen. ${defenceSentence(situation, names, true)}`)
   );
 }

@@ -2,6 +2,7 @@
 //
 // Findet Fehler in einer Partie und ordnet sie einer Kategorie zu (Gabel übersehen, Figur eingestellt …).
 
+import { isEnglish, t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 import { capitalize } from "../core/util.js";
 import {
@@ -21,80 +22,90 @@ import {
 /** Alle Kategorien mit Name, Gruppe und Beschreibung. */
 export const MISTAKE_CATEGORIES = {
   forkMissed: {
-    label: "Gabel übersehen",
-    group: "Chance verpasst",
-    desc: "Du hättest zwei Figuren gleichzeitig angreifen können.",
+    label: t("Gabel übersehen"),
+    group: t("Chance verpasst"),
+    desc: t("Du hättest zwei Figuren gleichzeitig angreifen können."),
   },
   captureMissed: {
-    label: "Material liegen gelassen",
-    group: "Chance verpasst",
-    desc: "Eine Figur des Gegners hing und du hast sie nicht geschlagen.",
+    label: t("Material liegen gelassen"),
+    group: t("Chance verpasst"),
+    desc: t("Eine Figur des Gegners hing und du hast sie nicht geschlagen."),
   },
   tacticMissed: {
-    label: "Taktik übersehen",
-    group: "Chance verpasst",
-    desc: "Eine Zugfolge hätte Material gewonnen.",
+    label: t("Taktik übersehen"),
+    group: t("Chance verpasst"),
+    desc: t("Eine Zugfolge hätte Material gewonnen."),
   },
   mateMissed: {
-    label: "Matt übersehen",
-    group: "Chance verpasst",
-    desc: "Du hattest ein erzwungenes Matt auf dem Brett.",
+    label: t("Matt übersehen"),
+    group: t("Chance verpasst"),
+    desc: t("Du hattest ein erzwungenes Matt auf dem Brett."),
   },
   hungMoved: {
-    label: "Figur eingestellt",
-    group: "Material verloren",
-    desc: "Du hast eine Figur auf ein Feld gezogen, auf dem sie geschlagen wird.",
+    label: t("Figur eingestellt"),
+    group: t("Material verloren"),
+    desc: t("Du hast eine Figur auf ein Feld gezogen, auf dem sie geschlagen wird."),
   },
   threatIgnored: {
-    label: "Drohung übersehen",
-    group: "Material verloren",
-    desc: "Eine Figur war schon angegriffen und du hast sie stehen lassen.",
+    label: t("Drohung übersehen"),
+    group: t("Material verloren"),
+    desc: t("Eine Figur war schon angegriffen und du hast sie stehen lassen."),
   },
   hungOther: {
-    label: "Deckung aufgegeben",
-    group: "Material verloren",
-    desc: "Dein Zug hat eine andere Figur ungedeckt gelassen.",
+    label: t("Deckung aufgegeben"),
+    group: t("Material verloren"),
+    desc: t("Dein Zug hat eine andere Figur ungedeckt gelassen."),
   },
   forkAllowed: {
-    label: "Gabel zugelassen",
-    group: "Material verloren",
-    desc: "Dein Zug hat dem Gegner eine Gabel erlaubt.",
+    label: t("Gabel zugelassen"),
+    group: t("Material verloren"),
+    desc: t("Dein Zug hat dem Gegner eine Gabel erlaubt."),
   },
   tacticAllowed: {
-    label: "Taktik zugelassen",
-    group: "Material verloren",
-    desc: "Dein Zug hat dem Gegner eine gewinnende Zugfolge erlaubt.",
+    label: t("Taktik zugelassen"),
+    group: t("Material verloren"),
+    desc: t("Dein Zug hat dem Gegner eine gewinnende Zugfolge erlaubt."),
   },
   mateAllowed: {
-    label: "Matt zugelassen",
-    group: "König",
-    desc: "Nach deinem Zug konnte der Gegner Matt erzwingen.",
+    label: t("Matt zugelassen"),
+    group: t("König##Bereich"),
+    desc: t("Nach deinem Zug konnte der Gegner Matt erzwingen."),
   },
   stalemate: {
-    label: "Patt gegeben",
-    group: "Gewinn verspielt",
-    desc: "Du hast den Gegner pattgesetzt, obwohl du klar besser standest.",
+    label: t("Patt gegeben"),
+    group: t("Gewinn verspielt"),
+    desc: t("Du hast den Gegner pattgesetzt, obwohl du klar besser standest."),
   },
   opening: {
-    label: "Eröffnungsfehler",
-    group: "Sonstiges",
-    desc: "Ein ungenauer Zug in den ersten zehn Zügen, ohne direkten Materialverlust.",
+    label: t("Eröffnungsfehler"),
+    group: t("Sonstiges"),
+    desc: t("Ein ungenauer Zug in den ersten zehn Zügen, ohne direkten Materialverlust."),
   },
   endgame: {
-    label: "Endspielfehler",
-    group: "Sonstiges",
-    desc: "Ein Fehler im Endspiel, ohne direkten Materialverlust.",
+    label: t("Endspielfehler"),
+    group: t("Sonstiges"),
+    desc: t("Ein Fehler im Endspiel, ohne direkten Materialverlust."),
   },
   positional: {
-    label: "Stellungsfehler",
-    group: "Sonstiges",
-    desc: "Kein direkter Materialverlust, aber die Stellung wird deutlich schlechter.",
+    label: t("Stellungsfehler"),
+    group: t("Sonstiges"),
+    desc: t("Kein direkter Materialverlust, aber die Stellung wird deutlich schlechter."),
   },
 };
 
-export const SEVERITY_LABELS = { blunder: "Patzer", mistake: "Fehler", missed: "Verpasste Chance" };
+export const SEVERITY_LABELS = {
+  blunder: t("Patzer"),
+  mistake: t("Fehler##Einzahl"),
+  missed: t("Verpasste Chance"),
+};
 
-export const PHASE_LABELS = { opening: "Eröffnung", middle: "Mittelspiel", end: "Endspiel" };
+export const PHASE_LABELS = { opening: t("Eröffnung"), middle: t("Mittelspiel"), end: t("Endspiel") };
+
+/**
+ * Text zu einem gespeicherten Fehler. Gespeichert wird immer der deutsche Satz, auf Englisch steht dafür die
+ * Beschreibung der Fehlerart da.
+ */
+export const mistakeText = ({ cat, text }) => (isEnglish ? MISTAKE_CATEGORIES[cat].desc : text);
 
 /** Prüft einen Zug. Gibt null zurück, wenn er kein Fehler war, sonst Kategorie, Schwere und Erklärung. */
 export function classifyMistake(input) {

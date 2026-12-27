@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { HINT_KEY } from "../core/shortcuts.js";
 import { sounds } from "../core/sounds.js";
 import { figurine, formatEval, winPercent } from "../analysis/notation.js";
@@ -121,17 +122,17 @@ export function createEngineTrainer(options) {
             el(
               "button",
               { class: "btn ghost", ...HINT_KEY, disabled: state.busy || !!state.hint, onclick: giveHint },
-              "Hinweis geben",
+              t("Hinweis geben"),
             ),
             el(
               "button",
               { class: "btn ghost", disabled: state.busy || !state.moves, onclick: takeBack },
-              "↩ Zug zurück",
+              t("↩ Zug zurück"),
             ),
             el(
               "button",
               { class: "btn ghost", disabled: state.busy || !sans.length, onclick: options.restart },
-              "⟲ Neu starten",
+              t("⟲ Neu starten"),
             ),
           ),
         ),
@@ -165,7 +166,7 @@ export function createEngineTrainer(options) {
                     playReply(outcome.best);
                   },
                 },
-                "Bis zum Matt weiterspielen",
+                t("Bis zum Matt weiterspielen"),
               )
             : null,
           !outcome.win && state.moves && outcome.undo
@@ -179,7 +180,7 @@ export function createEngineTrainer(options) {
                     takeBack();
                   },
                 },
-                "↩ Zug zurück",
+                t("↩ Zug zurück"),
               )
             : null,
           options.buttons?.(outcome, state),
@@ -245,7 +246,7 @@ export function createEngineTrainer(options) {
 
     if (!evaluated) {
       state.busy = false;
-      state.msg = { cls: "bad", text: "Stockfish antwortet nicht. Bitte neu starten." };
+      state.msg = { cls: "bad", text: t("Stockfish antwortet nicht. Bitte neu starten.") };
       return draw(true);
     }
 

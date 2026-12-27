@@ -4,6 +4,7 @@
 // Im Willkommen steht dieselbe Auswahl als kurze Zeile.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { currentLook, LOOKS, setLook } from "../core/look.js";
 
 /** Figuren auf der Vorschau, vier Spalten und zwei Reihen. */
@@ -25,7 +26,7 @@ const preview = (look) =>
 
 /** Baut die Auswahl. */
 export function lookPicker() {
-  const box = el("div", { class: "looks", role: "radiogroup", "aria-label": "Look" });
+  const box = el("div", { class: "looks", role: "radiogroup", "aria-label": t("Look") });
 
   const draw = () =>
     box.replaceChildren(
@@ -78,8 +79,8 @@ export function lookLine() {
   mark();
   return el(
     "div",
-    { class: "look-line", role: "radiogroup", "aria-label": "Look" },
-    el("span", { class: "muted" }, "Aussehen:"),
+    { class: "look-line", role: "radiogroup", "aria-label": t("Look") },
+    el("span", { class: "muted" }, t("Aussehen:")),
     buttons,
   );
 }

@@ -2,15 +2,16 @@
 //
 // Auswertung über mehrere Partien: Winrate, Wertung, Eröffnungen, Serien.
 
+import { t } from "../core/i18n.js";
 import { DAY } from "../core/util.js";
 
 const PERIODS = [
-  { key: "today", label: "Heute" },
-  { key: "7d", label: "7 Tage", days: 7 },
-  { key: "30d", label: "30 Tage", days: 30 },
-  { key: "90d", label: "3 Monate", days: 90 },
-  { key: "365d", label: "1 Jahr", days: 365 },
-  { key: "all", label: "Gesamt" },
+  { key: "today", label: t("Heute") },
+  { key: "7d", label: t("7 Tage"), days: 7 },
+  { key: "30d", label: t("30 Tage"), days: 30 },
+  { key: "90d", label: t("3 Monate"), days: 90 },
+  { key: "365d", label: t("1 Jahr"), days: 365 },
+  { key: "all", label: t("Gesamt") },
 ];
 
 /** Beginn eines Zeitraums in Sekunden. */
@@ -126,16 +127,16 @@ export function currentStreak(games) {
 }
 
 export const REASON_LABELS = {
-  checkmated: "Matt",
-  resigned: "Aufgabe",
-  timeout: "Zeit abgelaufen",
-  abandoned: "Partie verlassen",
-  agreed: "Remis vereinbart",
-  repetition: "Zugwiederholung",
-  stalemate: "Patt",
-  insufficient: "Zu wenig Material",
-  "50move": "50-Züge-Regel",
-  timevsinsufficient: "Zeit gegen zu wenig Material",
+  checkmated: t("Matt"),
+  resigned: t("Aufgabe"),
+  timeout: t("Zeit abgelaufen"),
+  abandoned: t("Partie verlassen"),
+  agreed: t("Remis vereinbart"),
+  repetition: t("Zugwiederholung"),
+  stalemate: t("Patt"),
+  insufficient: t("Zu wenig Material"),
+  "50move": t("50-Züge-Regel"),
+  timevsinsufficient: t("Zeit gegen zu wenig Material"),
 };
 
 /** Wodurch Partien gewonnen oder verloren wurden. */

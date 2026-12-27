@@ -6,51 +6,53 @@
 //
 // Neuen Look hinzufügen: CSS-Datei und Figuren anlegen, die CSS-Datei in index.html eintragen, hier ergänzen.
 
+import { t } from "./i18n.js";
+
 const STORAGE_KEY = "schachtrainer-look";
 
 /** colors = Farben für die kleine Vorschau in der Auswahl, stage = großes Brett auf Übersichten (components/stage.js). */
 export const LOOKS = [
   {
     id: "edel",
-    name: "Ruhig und edel",
-    text: "Fast schwarz, feine Linien und Eisblau.",
+    name: t("Ruhig und edel"),
+    text: t("Fast schwarz, feine Linien und Eisblau."),
     colors: { page: "#070c13", ink: "#6fdcff", light: "#90adc3", dark: "#4b6b85" },
   },
   {
     id: "glas",
-    name: "Glas und Licht",
-    text: "Durchscheinende Karten vor einem Nachthimmel.",
+    name: t("Glas und Licht"),
+    text: t("Durchscheinende Karten vor einem Nachthimmel."),
     colors: { page: "#0f3a44", ink: "#86f2cf", light: "#a9c7cb", dark: "#32677a" },
   },
   {
     id: "saal",
-    name: "Turniersaal",
-    text: "Grüner Filz, Holzrahmen und Papier mit Handschrift.",
+    name: t("Turniersaal"),
+    text: t("Grüner Filz, Holzrahmen und Papier mit Handschrift."),
     colors: { page: "#17483a", ink: "#dcb76a", light: "#efe5c9", dark: "#2f6a51" },
   },
   {
     id: "brett",
-    name: "Brett im Mittelpunkt",
-    text: "Riesiges Brett, daneben nur das Wichtigste.",
+    name: t("Brett im Mittelpunkt"),
+    text: t("Riesiges Brett, daneben nur das Wichtigste."),
     colors: { page: "#1b151d", ink: "#ffb592", light: "#f2dccb", dark: "#8b5b79" },
     stage: true,
   },
   {
     id: "holz",
-    name: "Holz",
-    text: "Dunkle Seite, Holzbrett und klassische Figuren.",
+    name: t("Holz"),
+    text: t("Dunkle Seite, Holzbrett und klassische Figuren."),
     colors: { page: "#191816", ink: "#81b64c", light: "#e9cfa6", dark: "#8f5f3f" },
   },
   {
     id: "spielzeug",
-    name: "Spielzeug",
-    text: "Bunte Bauklötze und ein Springer, der mit dir redet.",
+    name: t("Spielzeug"),
+    text: t("Bunte Bauklötze und ein Springer, der mit dir redet."),
     colors: { page: "#ffd23f", ink: "#3d1a4f", light: "#fff3c4", dark: "#ff9f6b" },
   },
   {
     id: "heft",
-    name: "Übungsheft",
-    text: "Kariertes Papier, blaue Tinte und Korrekturen in Rot.",
+    name: t("Übungsheft"),
+    text: t("Kariertes Papier, blaue Tinte und Korrekturen in Rot."),
     colors: {
       page: "#ffffff",
       ink: "#1e3f9e",

@@ -54,13 +54,14 @@ cchess/
 │
 └─ js/
    ├─ main.js          Einstieg: Menü, Seitenwechsel, Start
-   ├─ core/            Allgemeine Helfer: HTML erzeugen, Datenbank, Symbole, Töne
+   ├─ core/            Allgemeine Helfer: HTML erzeugen, Datenbank, Symbole, Töne, Sprache
+   ├─ i18n/            Englische Übersetzungen aller Texte
    ├─ chesscom/        Partien von chess.com laden
    ├─ engine/          Stockfish laden und befragen
    ├─ store/           Zustand der App: Partien, Lernstand, Abgleich, Analyse-Warteschlange
    ├─ analysis/        Partien auswerten: Fehler, Zugbewertung, Endspielarten
    ├─ stats/           Statistiken und Vergleich mit anderen Spielern
-   ├─ explain/         Erklärungen in deutschen Sätzen
+   ├─ explain/         Erklärungen in ganzen Sätzen
    ├─ training/        Regeln der Übungen: eigene Fehler, Puzzles, Endspiele, Eröffnungen
    ├─ data/            Feste Inhalte: Lektionen, Eröffnungskurse, Tipps, Vergleichswerte
    ├─ components/      Bausteine der Oberfläche: Brett, Diagramme, Tabellen
@@ -104,6 +105,7 @@ chess.com ──► store/sync.js ──► store/games.js ──► Datenbank i
 | Eröffnungen ergänzen | `js/data/opening-courses.js` |
 | Endspiel-Lektionen ergänzen | `js/data/endgame-lessons.js` |
 | Spielstärken unter „Spielen“ | `js/training/play-levels.js` |
+| Texte oder die englische Übersetzung ändern | siehe [Sprachen](#sprachen) |
 | Merksätze zu Fehlern ändern | `js/data/mistake-tips.js` |
 | Grenzen für Fehler und Patzer | `js/analysis/mistakes.js` |
 | Grenzen für brillante und großartige Züge | `js/analysis/grades.js` |
@@ -134,6 +136,23 @@ So kommt ein neuer dazu:
 5. Den Look in `js/core/look.js` bei `LOOKS` ergänzen.
 
 Für einen dunklen Look die Kennung oben in `css/looks/dunkel.css` bei `:is(…)` eintragen. Für die schwebende Menüleiste unten kommt die Kennung in `css/dock.css`, der Look gibt ihr nur Farben (`--dock…`). Für ein Brett über die ganze Höhe kommt die Kennung in `css/layout-stage.css`, dazu bei `LOOKS` der Eintrag `stage: true`. Dann klappen auf den Übersichten die Karten erst auf Klick neben der Spalte auf (`js/components/stage.js`). So bleibt jede Seite nur einmal gebaut. Der Look für den ersten Besuch steht in `index.html` im Attribut `data-look`. Wer schon einen gewählt hat, behält ihn.
+
+## Sprachen
+
+Die App gibt es auf Deutsch und Englisch, umschalten kann man unter **Einstellungen → Sprache**. Deutsch ist voreingestellt. Die Wahl merkt sich der Browser, beim Wechsel lädt die Seite neu.
+
+Der deutsche Text steht direkt im Code und ist zugleich der Schlüssel für die Übersetzung:
+
+```js
+t("Nächstes Puzzle ▸")   // Eintrag: "Nächstes Puzzle ▸": "Next puzzle ▸"
+t`Alle ${anzahl} zeigen`  // Eintrag: "Alle {0} zeigen": "Show all {0}"
+t("Fehler##Einzahl")     // gleiches Wort, andere Bedeutung. Was nach ## steht, sieht niemand
+```
+
+- **Neuer Text:** in `t(…)` setzen und die Übersetzung in `js/i18n/` eintragen: Oberfläche in `en-interface.js`, Erklärungen in `en-explain.js`, Endspiele in `en-endgames.js`, Eröffnungskurse in `en-courses.js`.
+- **Deutschen Text ändern:** den Schlüssel in `js/i18n/` genauso ändern. Fehlt eine Übersetzung, erscheint dort der deutsche Text.
+- **Datenbank:** Dort stehen nur deutsche Texte. Übersetzt wird erst beim Anzeigen, sonst bliebe nach dem Umschalten die alte Sprache stehen.
+- Wie `t` genau arbeitet, steht in `js/core/i18n.js`.
 
 ## Die große Stockfish-Datei
 

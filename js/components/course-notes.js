@@ -3,12 +3,13 @@
 // Zeigt den Vergleich mit dem Eröffnungskurs in der Zugliste einer Partie und in der Partienliste.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { figurine } from "../analysis/notation.js";
 import { compareWithCourse } from "../training/course-compare.js";
 
 const RATING_CLASS = { good: "info", inaccuracy: "warn", mistake: "bad" };
 
-const REPLY_TEXT = { good: "war gut", inaccuracy: "war etwas ungenau", mistake: "war ein Fehler" };
+const REPLY_TEXT = { good: t("war gut"), inaccuracy: t("war etwas ungenau"), mistake: t("war ein Fehler") };
 
 /** Farbe der Abweichung. Weicht der Gegner ab oder fehlt die Analyse, bleibt sie neutral. */
 const toneOf = ({ kind, rating }) =>
@@ -17,24 +18,24 @@ const toneOf = ({ kind, rating }) =>
 const lamp = (tone) => el("i", { class: "course-lamp tone-" + tone });
 
 /** „cxd4“ oder „d4 oder d3“. */
-const moveNames = (sans) => sans.map(figurine).join(" oder ");
+const moveNames = (sans) => sans.map(figurine).join(t(" oder "));
 
 /** Kopf der Zugliste: zu welchem Kurs die Partie passt. */
 export function courseHead(comparison) {
   const { kind, course } = comparison;
 
   if (kind === "none") {
-    return el("div", { class: "course-head muted" }, "Zu dieser Eröffnung gibt es keinen Kurs.");
+    return el("div", { class: "course-head muted" }, t("Zu dieser Eröffnung gibt es keinen Kurs."));
   }
 
   return el(
     "div",
     { class: "course-head" },
     kind === "unlearned"
-      ? el("span", { class: "muted" }, `Kurs „${course.name}“ noch nicht gelernt`)
-      : [lamp("good"), el("b", null, "Nach Kurs"), el("span", { class: "muted" }, course.name)],
+      ? el("span", { class: "muted" }, t`Kurs „${course.name}“ noch nicht gelernt`)
+      : [lamp("good"), el("b", null, t("Nach Kurs")), el("span", { class: "muted" }, course.name)],
     kind === "unlearned"
-      ? el("a", { class: "link inline", href: "#/eroeffnungen/" + course.id }, "Zum Kurs")
+      ? el("a", { class: "link inline", href: "#/eroeffnungen/" + course.id }, t("Zum Kurs"))
       : null,
   );
 }
@@ -48,12 +49,12 @@ export function courseSplit(comparison) {
   const title = {
     me:
       rating === "good"
-        ? "Anders als im Kurs, aber gut"
+        ? t("Anders als im Kurs, aber gut")
         : rating === "inaccuracy"
-          ? "Hier bist du abgewichen, etwas ungenau"
-          : "Hier bist du vom Kurs abgewichen",
-    opponent: "Hier ist dein Gegner abgewichen",
-    end: "Hier endet der Kurs, alles gespielt wie gelernt",
+          ? t("Hier bist du abgewichen, etwas ungenau")
+          : t("Hier bist du vom Kurs abgewichen"),
+    opponent: t("Hier ist dein Gegner abgewichen"),
+    end: t("Hier endet der Kurs, alles gespielt wie gelernt"),
   }[kind];
 
   if (!title) {
@@ -69,10 +70,10 @@ export function courseSplit(comparison) {
       : el(
           "div",
           { class: "course-facts" },
-          fact("Kurs", moveNames(expected), "up"),
-          fact(kind === "me" ? "Du" : "Gegner", figurine(played), "course-played"),
+          fact(t("Kurs"), moveNames(expected), "up"),
+          fact(kind === "me" ? t("Du") : t("Gegner"), figurine(played), "course-played"),
           kind === "opponent" && rating
-            ? el("span", { class: "muted" }, `Deine Antwort ${figurine(reply)} ${REPLY_TEXT[rating]}.`)
+            ? el("span", { class: "muted" }, t`Deine Antwort ${figurine(reply)} ${REPLY_TEXT[rating]}.`)
             : null,
           kind === "me"
             ? el(
@@ -81,7 +82,7 @@ export function courseSplit(comparison) {
                   class: "link inline",
                   href: `#/eroeffnungen/${course.id}/${line.id}${comparison.isLineLearned ? "?modus=ueben" : ""}`,
                 },
-                comparison.isLineLearned ? "Variante üben" : "Variante lernen",
+                comparison.isLineLearned ? t("Variante üben") : t("Variante lernen"),
               )
             : null,
         ),
@@ -96,7 +97,7 @@ export function courseLine(comparison) {
   const { kind, ply, ownMoves, rating } = comparison;
 
   if (kind === "none") {
-    return el("div", { class: "course-line muted" }, "Kein Kurs");
+    return el("div", { class: "course-line muted" }, t("Kein Kurs"));
   }
   if (kind === "unlearned") {
     return null;
@@ -105,10 +106,12 @@ export function courseLine(comparison) {
 
   const text = {
     me:
-      rating === "good" ? `Ab Zug ${moveNumber} anders, aber gut` : `Du bist ab Zug ${moveNumber} abgewichen`,
-    opponent: `Gegner weicht in Zug ${moveNumber} ab`,
-    end: "Kurs bis zum Ende gespielt",
-    over: "Bis zum Schluss nach Kurs",
+      rating === "good"
+        ? t`Ab Zug ${moveNumber} anders, aber gut`
+        : t`Du bist ab Zug ${moveNumber} abgewichen`,
+    opponent: t`Gegner weicht in Zug ${moveNumber} ab`,
+    end: t("Kurs bis zum Ende gespielt"),
+    over: t("Bis zum Schluss nach Kurs"),
   }[kind];
 
   return el(

@@ -2,6 +2,7 @@
 //
 // Warteschlange für Stockfish: welche Partie wird als Nächstes analysiert und von wie vielen Instanzen.
 
+import { t } from "../core/i18n.js";
 import { DAY } from "../core/util.js";
 import { dbClear, dbDelete, dbPut, dbPutMany } from "../core/database.js";
 import { ANALYSIS_VERSION, analyzeGame, movesOf, puzzlesFromMistakes } from "../analysis/game-analysis.js";
@@ -220,9 +221,7 @@ let hasLearned = false;
 function learnOnce() {
   if (!hasLearned) {
     hasLearned = true;
-    learnPositions(
-      store.games.filter(isAnalyzed).map((game) => [game, store.analysis.get(game.id)]),
-    );
+    learnPositions(store.games.filter(isAnalyzed).map((game) => [game, store.analysis.get(game.id)]));
   }
 }
 
@@ -309,7 +308,7 @@ async function runWorker(engine) {
         if (engine.broken) {
           throw error;
         }
-        console.warn("Analyse fehlgeschlagen", game.url, error);
+        console.warn(t("Analyse fehlgeschlagen"), game.url, error);
         analysis = { id: game.id, v: ANALYSIS_VERSION, skipped: true, ev: [], mistakes: [] };
       }
 
@@ -350,9 +349,9 @@ async function runWorker(engine) {
     }
 
     store.an.error =
-      engine.kind && error.message.includes("abgestürzt")
-        ? "Stockfish ist abgestürzt. „Weiter“ startet ihn neu."
-        : "Stockfish konnte nicht gestartet werden.";
+      engine.kind && error.message.includes(t("Stockfish ist abgestürzt"))
+        ? t("Stockfish ist abgestürzt. „Weiter“ startet ihn neu.")
+        : t("Stockfish konnte nicht gestartet werden.");
   } finally {
     engine.destroy();
     workers = workers.filter((worker) => worker !== engine);

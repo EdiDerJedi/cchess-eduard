@@ -3,6 +3,7 @@
 // Diagramme als SVG, ohne Bibliothek.
 
 import { el, svg } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { clamp, fmtDate } from "../core/util.js";
 
 /** Liniendiagramm mit Hinweis beim Darüberfahren. Zeichnet sich neu, wenn sich die Breite ändert. */
@@ -10,7 +11,7 @@ export function lineChart(series, options = {}) {
   const chart = el("div", { class: "chart" });
 
   if (series.flatMap((line) => line.points).length < 2) {
-    chart.append(el("div", { class: "empty" }, "Noch zu wenig Daten für ein Diagramm."));
+    chart.append(el("div", { class: "empty" }, t("Noch zu wenig Daten für ein Diagramm.")));
     return chart;
   }
 
@@ -227,7 +228,7 @@ export function wdlBar(stats) {
   if (stats.n) {
     return el(
       "div",
-      { class: "wdl", title: `${stats.win} Siege, ${stats.draw} Remis, ${stats.loss} Niederlagen` },
+      { class: "wdl", title: t`${stats.win} Siege, ${stats.draw} Remis, ${stats.loss} Niederlagen` },
       el("i", { class: "w", style: { width: (100 * stats.win) / stats.n + "%" } }),
       el("i", { class: "d", style: { width: (100 * stats.draw) / stats.n + "%" } }),
       el("i", { class: "l", style: { width: (100 * stats.loss) / stats.n + "%" } }),
@@ -262,7 +263,7 @@ export function ratingChart(points, color) {
 
   if (daily.length < 2) {
     chart.append(
-      el("div", { class: "empty" }, "In diesem Zeitraum gibt es zu wenig Partien für eine Kurve."),
+      el("div", { class: "empty" }, t("In diesem Zeitraum gibt es zu wenig Partien für eine Kurve.")),
     );
     return chart;
   }
@@ -396,7 +397,7 @@ export function ratingChart(points, color) {
           class: "tick",
           style: "font-weight:700",
         },
-        "Hoch",
+        t("Hoch"),
       ),
     );
   }

@@ -7,9 +7,11 @@
 //   meta      Einstellungen und Trainingsstände
 // Erlaubt der Browser kein IndexedDB, landet alles nur im Arbeitsspeicher.
 
+import { t } from "./i18n.js";
+
 const DB_NAME = "schachtrainer";
 const STORES = ["games", "analysis", "puzzles", "meta"];
-const NOT_EMPTY = "Hier sind schon Daten gespeichert. Die Sicherung wurde nicht eingespielt.";
+const NOT_EMPTY = t("Hier sind schon Daten gespeichert. Die Sicherung wurde nicht eingespielt.");
 let dbPromise = null;
 
 /** Ersatzspeicher, falls IndexedDB nicht geht. */
@@ -125,7 +127,7 @@ export async function exportBackup() {
 /** Liest eine Sicherung ein. Vorhandene Einträge mit gleicher ID werden überschrieben. */
 export async function importBackup(backup) {
   if (!backup || backup.app !== "schachtrainer") {
-    throw new Error("Das ist keine Sicherung vom Schach-Trainer.");
+    throw new Error(t("Das ist keine Sicherung vom Schach-Trainer."));
   }
   for (const store of STORES) {
     if (Array.isArray(backup[store])) {
@@ -150,7 +152,7 @@ export async function isDatabaseEmpty() {
  */
 export async function restoreIntoEmpty(backup) {
   if (backup?.app !== "schachtrainer") {
-    throw new Error("Das ist keine Sicherung vom Schach-Trainer.");
+    throw new Error(t("Das ist keine Sicherung vom Schach-Trainer."));
   }
   const db = await openDb();
 

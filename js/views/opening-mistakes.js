@@ -4,12 +4,13 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { HINT_KEY, NEXT_KEY, onKeys } from "../core/shortcuts.js";
 import { turnHead } from "../components/mascot.js";
 import { nowSeconds } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
 import { figurine, lineText } from "../analysis/notation.js";
-import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
+import { MISTAKE_CATEGORIES, mistakeText } from "../analysis/mistakes.js";
 import { trainerEngine } from "../engine/engine.js";
 import { store } from "../store/state.js";
 import { saveOpeningFix } from "../store/progress.js";
@@ -52,8 +53,8 @@ export function renderTrainer(page, rerender, id) {
       el(
         "div",
         { class: "card center" },
-        el("h2", null, "Diesen Fehler gibt es nicht mehr"),
-        el("a", { class: "link", href: "#/fehler" }, "Zu deinen Fehlern"),
+        el("h2", null, t("Diesen Fehler gibt es nicht mehr")),
+        el("a", { class: "link", href: "#/fehler" }, t("Zu deinen Fehlern")),
       ),
     );
     return;
@@ -130,8 +131,8 @@ export function renderTrainer(page, rerender, id) {
       el(
         "div",
         null,
-        el("h1", null, "Eröffnungsfehler trainieren"),
-        el("div", { class: "muted" }, `${game.family} · ${mistake.wrong}-mal falsch gespielt`),
+        el("h1", null, t("Eröffnungsfehler trainieren")),
+        el("div", { class: "muted" }, t`${t(game.family)} · ${mistake.wrong}-mal falsch gespielt`),
       ),
     ),
     el(
@@ -155,7 +156,7 @@ export function renderTrainer(page, rerender, id) {
         line
           .slice(0, state.phase === "replay" ? state.ri : line.length)
           .concat(state.phase === "replay" ? [] : steps.slice(0, state.idx).map((step) => step.san)),
-      ) || el("span", { class: "muted" }, "Grundstellung"),
+      ) || el("span", { class: "muted" }, t("Grundstellung")),
     );
 
     if (state.phase === "replay") {
@@ -166,8 +167,8 @@ export function renderTrainer(page, rerender, id) {
         el(
           "div",
           { class: "card" },
-          el("h2", { style: { margin: 0 } }, "So kam es zu der Stellung"),
-          el("p", { class: "muted" }, "Die Eröffnung läuft bis zu deiner Fehlerstelle."),
+          el("h2", { style: { margin: 0 } }, t("So kam es zu der Stellung")),
+          el("p", { class: "muted" }, t("Die Eröffnung läuft bis zu deiner Fehlerstelle.")),
           playedLine,
           el(
             "button",
@@ -179,7 +180,7 @@ export function renderTrainer(page, rerender, id) {
                 startSolving();
               },
             },
-            "Überspringen",
+            t("Überspringen"),
           ),
         ),
       );
@@ -226,17 +227,17 @@ export function renderTrainer(page, rerender, id) {
           ),
           turnHead(
             mistake.color,
-            isFirst ? "Finde den besseren Zug" : "Und wie geht es weiter?",
+            isFirst ? t("Finde den besseren Zug") : t("Und wie geht es weiter?"),
             isFirst
-              ? "Hier geht deine Eröffnung meistens schief."
-              : "Spiel noch ein paar Züge der besten Fortsetzung.",
+              ? t("Hier geht deine Eröffnung meistens schief.")
+              : t("Spiel noch ein paar Züge der besten Fortsetzung."),
           ),
           isFirst && repeat ? el("div", { class: "note" }, REPEAT_LABEL) : null,
           isFirst
             ? el(
                 "div",
                 { class: "msg bad" },
-                `Dein Fehler: ${wrongText} (roter Pfeil), ${mistake.wrong}-mal gespielt.`,
+                t`Dein Fehler: ${wrongText} (roter Pfeil), ${mistake.wrong}-mal gespielt.`,
               )
             : null,
           state.msg ? el("div", { class: "msg " + state.msg.cls }, state.msg.text) : null,
@@ -257,7 +258,7 @@ export function renderTrainer(page, rerender, id) {
                   draw();
                 },
               },
-              state.hints ? "Noch ein Hinweis" : "Hinweis geben",
+              state.hints ? t("Noch ein Hinweis") : t("Hinweis geben"),
             ),
             el(
               "button",
@@ -272,7 +273,7 @@ export function renderTrainer(page, rerender, id) {
                   draw();
                 },
               },
-              "Lösen",
+              t("Lösen"),
             ),
           ),
         ),
@@ -307,29 +308,29 @@ export function renderTrainer(page, rerender, id) {
           "h2",
           null,
           isClean
-            ? "✓ Richtig gespielt!"
-            : `Geschafft, mit ${state.errors} ${state.errors === 1 ? "Fehler" : "Fehlern"}`,
+            ? t("✓ Richtig gespielt!")
+            : t`Geschafft, mit ${state.errors} ${state.errors === 1 ? t("Fehler##Einzahl") : t("Fehlern")}`,
         ),
         el(
           "div",
           { class: "solution" },
-          "Richtig ist: ",
+          t("Richtig ist: "),
           el("b", null, lineText(mistake.fen, [mistake.best], 1)),
         ),
         el(
           "div",
           { class: "mist-head" },
           el("b", null, MISTAKE_CATEGORIES[original.cat].label),
-          el("span", { class: "muted small" }, `Dein Zug: ${wrongText}`),
+          el("span", { class: "muted small" }, t`Dein Zug: ${wrongText}`),
         ),
         explanation
           ? whyBox(explanation, { play, arrows: false })
           : [
-              el("p", null, original.text),
+              el("p", null, mistakeText(original)),
               el(
                 "div",
                 { class: "line" },
-                el("span", { class: "muted small" }, "Beste Fortsetzung: "),
+                el("span", { class: "muted small" }, t("Beste Fortsetzung: ")),
                 lineText(mistake.fen, mistake.sample.pv, 7),
               ),
             ],
@@ -337,8 +338,8 @@ export function renderTrainer(page, rerender, id) {
           "p",
           { class: "muted small" },
           state.revealed
-            ? "Bleibt im Stapel, bis du die Züge selbst findest."
-            : `${solvedText(fixProgress(mistake.id))} Passiert dir der Fehler in einer Partie wieder, liegt sie sofort wieder drin.`,
+            ? t("Bleibt im Stapel, bis du die Züge selbst findest.")
+            : t`${solvedText(fixProgress(mistake.id))} Passiert dir der Fehler in einer Partie wieder, liegt sie sofort wieder drin.`,
         ),
         el(
           "div",
@@ -347,14 +348,14 @@ export function renderTrainer(page, rerender, id) {
             ? el(
                 "a",
                 { class: "btn", ...NEXT_KEY, href: "#/fehler/eroeffnung/" + nextMistake.id },
-                "Nächster Fehler ▸",
+                t("Nächster Fehler ▸"),
               )
             : null,
-          el("button", { class: hasNext ? "btn ghost" : "btn", onclick: rerender }, "Nochmal"),
+          el("button", { class: hasNext ? "btn ghost" : "btn", onclick: rerender }, t("Nochmal")),
           el(
             "a",
             { class: "btn ghost", href: `#/partie/${encodeURIComponent(game.id)}?ply=${original.ply}` },
-            "Partie ansehen",
+            t("Partie ansehen"),
           ),
         ),
       ),
@@ -424,7 +425,7 @@ export function renderTrainer(page, rerender, id) {
 
     if (!(state.idx === 0 && mistake.wrongMoves[lastMove])) {
       state.busy = true;
-      state.msg = { cls: "info", text: "Stockfish prüft deinen Zug …" };
+      state.msg = { cls: "info", text: t("Stockfish prüft deinen Zug …") };
       const chessAfter = new Chess(step.before);
 
       chessAfter.move(move);
@@ -456,8 +457,8 @@ export function renderTrainer(page, rerender, id) {
       cls: "bad",
       text:
         state.idx === 0 && mistake.wrongMoves[lastMove]
-          ? "Genau diesen Zug spielst du in deinen Partien. Es gibt einen besseren."
-          : "Das ist nicht der beste Zug. Versuch es noch einmal.",
+          ? t("Genau diesen Zug spielst du in deinen Partien. Es gibt einen besseren.")
+          : t("Das ist nicht der beste Zug. Versuch es noch einmal."),
     };
 
     draw();

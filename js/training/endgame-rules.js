@@ -2,6 +2,7 @@
 //
 // Regeln einer Endspiel-Übung: Wann ist sie geschafft, wann verspielt, und was sagt die App dazu?
 
+import { t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 import { figurine, winPercent } from "../analysis/notation.js";
 import { store } from "../store/state.js";
@@ -43,10 +44,10 @@ export function buildRound(lesson) {
 }
 
 export const GOAL_TEXTS = {
-  matt: ["Setz den König matt.", "Matt gesetzt"],
-  dame: ["Bring den Bauern durch.", "Umgewandelt"],
-  gewinn: ["Gewinn die Stellung.", "Gewonnen"],
-  remis: ["Halte das Remis.", "Remis gehalten"],
+  matt: [t("Setz den König matt."), t("Matt gesetzt")],
+  dame: [t("Bring den Bauern durch."), t("Umgewandelt")],
+  gewinn: [t("Gewinn die Stellung."), t("Gewonnen")],
+  remis: [t("Halte das Remis."), t("Remis gehalten")],
 };
 
 /** Hat diese Farbe nur noch den König? */
@@ -66,7 +67,7 @@ export function lessonRules(lesson, position) {
   const exact = !!probePawnEndgame(new Chess(position.fen));
   const depth = Math.max(14, Math.min(18, store.settings.depth));
   const seenPositions = new Set();
-  const lostTexts = { dame: "Gewinn", matt: "Gewinn", gewinn: "Gewinn" };
+  const lostTexts = { dame: t("Gewinn"), matt: t("Gewinn"), gewinn: t("Gewinn") };
 
   /** Ist die Übung durch Matt oder Remis zu Ende? */
   function terminal(chess, state) {
@@ -74,32 +75,34 @@ export function lessonRules(lesson, position) {
       if (chess.turn() === me) {
         return {
           win: false,
-          title: "Matt gesetzt worden",
-          text: "Das ist verloren. Nimm den letzten Zug zurück oder fang neu an.",
+          title: t("Matt gesetzt worden"),
+          text: t("Das ist verloren. Nimm den letzten Zug zurück oder fang neu an."),
           undo: true,
         };
       }
-      return { win: true, title: "✓ Schachmatt!", text: mateText(lesson, position, state) };
+      return { win: true, title: t("✓ Schachmatt!"), text: mateText(lesson, position, state) };
     }
 
     if (chess.isDraw()) {
       if (isDraw) {
         return {
           win: true,
-          title: "✓ Remis gehalten",
+          title: t("✓ Remis gehalten"),
           text: chess.isStalemate()
-            ? "Patt. Genau das war das Ziel."
+            ? t("Patt. Genau das war das Ziel.")
             : chess.isInsufficientMaterial()
-              ? "Der Bauer ist weg, damit kann niemand mehr gewinnen."
-              : "Dreimal dieselbe Stellung: Weiß kommt nicht weiter.",
+              ? t("Der Bauer ist weg, damit kann niemand mehr gewinnen.")
+              : t("Dreimal dieselbe Stellung: Weiß kommt nicht weiter."),
         };
       }
 
       if (chess.isStalemate()) {
         return {
           win: false,
-          title: "Patt, nur remis",
-          text: "Der König hat kein Feld mehr, steht aber nicht im Schach. Lass ihm immer ein Feld oder gib Schach.",
+          title: t("Patt, nur remis"),
+          text: t(
+            "Der König hat kein Feld mehr, steht aber nicht im Schach. Lass ihm immer ein Feld oder gib Schach.",
+          ),
           undo: true,
         };
       }
@@ -107,18 +110,18 @@ export function lessonRules(lesson, position) {
       if (chess.isInsufficientMaterial()) {
         return {
           win: false,
-          title: "Nur remis",
-          text: "Deine entscheidende Figur ist weg. Allein mit dem König kannst du nicht gewinnen.",
+          title: t("Nur remis"),
+          text: t("Deine entscheidende Figur ist weg. Allein mit dem König kannst du nicht gewinnen."),
           undo: true,
         };
       }
 
       return {
         win: false,
-        title: "Remis",
+        title: t("Remis"),
         text: chess.isThreefoldRepetition()
-          ? "Dreimal dieselbe Stellung. Such einen neuen Plan, statt Züge zu wiederholen."
-          : "50 Züge ohne Schlagen oder Bauernzug: remis.",
+          ? t("Dreimal dieselbe Stellung. Such einen neuen Plan, statt Züge zu wiederholen.")
+          : t("50 Züge ohne Schlagen oder Bauernzug: remis."),
         undo: true,
       };
     }
@@ -150,34 +153,34 @@ export function lessonRules(lesson, position) {
     const inOpposition = (fileDiff === 0 && rankDiff === 2) || (rankDiff === 0 && fileDiff === 2);
 
     if (bestReply.takes) {
-      return `Der König schlägt den Bauern auf ${reply.to}.`;
+      return t`Der König schlägt den Bauern auf ${reply.to}.`;
     }
 
     if (isDraw) {
       if (bestReply.pawn) {
-        return `Weiß antwortet ${san} und der Bauer läuft durch.`;
+        return t`Weiß antwortet ${san} und der Bauer läuft durch.`;
       }
       if (inOpposition) {
-        return `Weiß antwortet ${san}. Die Könige stehen sich gegenüber und du musst weichen.`;
+        return t`Weiß antwortet ${san}. Die Könige stehen sich gegenüber und du musst weichen.`;
       }
-      return `Weiß antwortet ${san} und kommt an dir vorbei.`;
+      return t`Weiß antwortet ${san} und kommt an dir vorbei.`;
     }
 
     if (lesson.id === "quadrat") {
       if (lastMove.piece === "p") {
-        return `Schwarz antwortet ${san} und holt den Bauern ein.`;
+        return t`Schwarz antwortet ${san} und holt den Bauern ein.`;
       }
-      return `Schwarz antwortet ${san} und kommt ins Quadrat.`;
+      return t`Schwarz antwortet ${san} und kommt ins Quadrat.`;
     }
 
     if (inOpposition) {
-      return `Schwarz antwortet ${san}. Die Könige stehen sich gegenüber und du bist am Zug, also musst du weichen.`;
+      return t`Schwarz antwortet ${san}. Die Könige stehen sich gegenüber und du bist am Zug, also musst du weichen.`;
     }
     if (keySquares(chess).includes(findPiece(chess, me, "k"))) {
-      return `Schwarz antwortet ${san} und hält stand.`;
+      return t`Schwarz antwortet ${san} und hält stand.`;
     }
 
-    return `Schwarz antwortet ${san}, und dein König kommt auf kein Schlüsselfeld mehr.`;
+    return t`Schwarz antwortet ${san}, und dein König kommt auf kein Schlüsselfeld mehr.`;
   }
 
   /** Zug des Gegners, aus der Tabelle oder von Stockfish. */
@@ -215,8 +218,8 @@ export function lessonRules(lesson, position) {
         if (probe?.win) {
           return {
             win: false,
-            title: "Jetzt gewinnt Weiß",
-            text: `${figurine(move.san)} war der falsche Zug. ${refutation(chess, move)}`,
+            title: t("Jetzt gewinnt Weiß"),
+            text: t`${figurine(move.san)} war der falsche Zug. ${refutation(chess, move)}`,
             undo: true,
           };
         }
@@ -227,19 +230,23 @@ export function lessonRules(lesson, position) {
         if (chess.moves({ verbose: true }).some((item) => item.captured && item.to === move.to)) {
           return {
             win: false,
-            title: "Die neue Figur geht verloren",
-            text: "Der König schlägt sie sofort. Dein König muss das Umwandlungsfeld bewachen.",
+            title: t("Die neue Figur geht verloren"),
+            text: t("Der König schlägt sie sofort. Dein König muss das Umwandlungsfeld bewachen."),
             undo: true,
           };
         }
-        return { win: true, title: "✓ Umgewandelt!", text: "Der Bauer ist durch. Der Rest ist Mattsetzen." };
+        return {
+          win: true,
+          title: t("✓ Umgewandelt!"),
+          text: t("Der Bauer ist durch. Der Rest ist Mattsetzen."),
+        };
       }
 
       if (probe && !probe.win) {
         return {
           win: false,
-          title: "Der Gewinn ist weg",
-          text: `Nach ${figurine(move.san)} ist es remis. ${refutation(chess, move)}`,
+          title: t("Der Gewinn ist weg"),
+          text: t`Nach ${figurine(move.san)} ist es remis. ${refutation(chess, move)}`,
           undo: true,
         };
       }
@@ -254,8 +261,8 @@ export function lessonRules(lesson, position) {
       if (chance < 22) {
         return {
           win: false,
-          title: "Jetzt ist es verloren",
-          text: `Nach ${figurine(move.san)} gewinnt dein Gegner. Nimm den Zug zurück und denk an die Merksätze.`,
+          title: t("Jetzt ist es verloren"),
+          text: t`Nach ${figurine(move.san)} gewinnt dein Gegner. Nimm den Zug zurück und denk an die Merksätze.`,
           undo: true,
         };
       }
@@ -265,8 +272,8 @@ export function lessonRules(lesson, position) {
     if (chance < 70) {
       return {
         win: false,
-        title: `Der ${lostTexts[goal]} ist weg`,
-        text: `Nach ${figurine(move.san)} reicht es nicht mehr zum Sieg. Nimm den Zug zurück und such etwas Besseres.`,
+        title: t`Der ${lostTexts[goal]} ist weg`,
+        text: t`Nach ${figurine(move.san)} reicht es nicht mehr zum Sieg. Nimm den Zug zurück und such etwas Besseres.`,
         undo: true,
       };
     }
@@ -274,16 +281,16 @@ export function lessonRules(lesson, position) {
     if (goal !== "matt" && isDecided && state.promoted) {
       return {
         win: true,
-        title: "✓ Geschafft!",
-        text: "Der Bauer ist umgewandelt und die Stellung ist entschieden. Der Rest ist Mattsetzen.",
+        title: t("✓ Geschafft!"),
+        text: t("Der Bauer ist umgewandelt und die Stellung ist entschieden. Der Rest ist Mattsetzen."),
       };
     }
 
     if (goal === "gewinn" && isDecided && hasLoneKing(chess, color) && chance > 97) {
       return {
         win: true,
-        title: "✓ Gewonnen!",
-        text: "Der gegnerische König steht allein da. Der Rest ist Technik.",
+        title: t("✓ Gewonnen!"),
+        text: t("Der gegnerische König steht allein da. Der Rest ist Technik."),
       };
     }
 
@@ -292,8 +299,8 @@ export function lessonRules(lesson, position) {
 
   const held = () => ({
     win: true,
-    title: "✓ Remis gehalten",
-    text: "Dein Gegner kommt nicht weiter. So hältst du die Stellung auch in einer echten Partie.",
+    title: t("✓ Remis gehalten"),
+    text: t("Dein Gegner kommt nicht weiter. So hältst du die Stellung auch in einer echten Partie."),
   });
 
   /** Bester Zug. Hält nur einer das Ergebnis, kommt er direkt aus der Tabelle. */
@@ -315,10 +322,10 @@ function mateText(lesson, position, state) {
 
   if (position.best) {
     if (moves <= position.best) {
-      return `Matt in ${moves} Zügen. Schneller geht es nicht.`;
+      return t`Matt in ${moves} Zügen. Schneller geht es nicht.`;
     }
-    return `Matt in ${moves} Zügen. Der schnellste Weg sind ${position.best}${moves <= position.best * 2 ? ", das war zügig." : ". In einer echten Partie hast du 50 Züge Zeit."}`;
+    return t`Matt in ${moves} Zügen. Der schnellste Weg sind ${position.best}${moves <= position.best * 2 ? t(", das war zügig.") : t(". In einer echten Partie hast du 50 Züge Zeit.")}`;
   }
 
-  return `Matt in ${moves} Zügen.`;
+  return t`Matt in ${moves} Zügen.`;
 }

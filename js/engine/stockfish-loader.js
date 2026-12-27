@@ -9,6 +9,8 @@
 // Der Browser behält sie danach, sie wird also nur einmal heruntergeladen.
 // Klappt sie nicht (kein Netz, zu wenig Arbeitsspeicher), bleibt es einfach bei Lite.
 
+import { t } from "../core/i18n.js";
+
 /**
  * Adresse der großen Datei. unpkg.com liefert die Dateien des npm-Pakets "stockfish" aus, das ist
  * Stockfish.js von https://github.com/nmrugg/stockfish.js.
@@ -41,7 +43,7 @@ const FULL_SOURCES = [
 /** false, wenn es hier nur Lite gibt. Dann verschwindet auch die Auswahl in den Einstellungen. */
 export const fullEngineAvailable = FULL_SOURCES.length > 0;
 
-export const ENGINE_LABELS = { voll: "volle Version", lite: "Lite-Version" };
+export const ENGINE_LABELS = { voll: t("volle Version"), lite: t("Lite-Version") };
 
 /** Zuletzt gewählte Version aus localStorage. */
 const savedChoice = () => {
@@ -197,7 +199,7 @@ async function download(url) {
     return compile(withProgress(await fetchFile(url, options)));
   }
 
-  return (await readStored()) ?? Promise.reject(new Error("Die geladene Datei ist beschädigt."));
+  return (await readStored()) ?? Promise.reject(new Error(t("Die geladene Datei ist beschädigt.")));
 }
 
 /** Holt die volle Version: erst aus dem Speicher des Browsers, dann aus dem Netz. */
@@ -235,7 +237,7 @@ if (engineInfo.kind === "voll") {
     },
     (error) => {
       console.warn("Volle Version:", error);
-      fallBackToLite("Die volle Version konnte nicht geladen werden.");
+      fallBackToLite(t("Die volle Version konnte nicht geladen werden."));
     },
   );
 }

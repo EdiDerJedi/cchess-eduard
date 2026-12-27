@@ -3,6 +3,7 @@
 // Seite „Eröffnungen“: Kurse, Varianten lernen und üben.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { HINT_KEY, NEXT_KEY } from "../core/shortcuts.js";
 import { DAY, fmtDate, fmtPercent, nowSeconds } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
@@ -23,16 +24,16 @@ const lineProgress = (key) => store.openings[key] || { level: 0, due: 0, runs: 0
 function lineStatus(key) {
   const progress = lineProgress(key);
   if (!progress.learned && !progress.runs) {
-    return { cls: "new", label: "Neu" };
+    return { cls: "new", label: t("Neu") };
   }
   if (progress.level === 0) {
-    return { cls: "due", label: "Noch üben" };
+    return { cls: "due", label: t("Noch üben") };
   }
   if (progress.due <= nowSeconds()) {
-    return { cls: "due", label: "Wiederholen" };
+    return { cls: "due", label: t("Wiederholen") };
   }
 
-  return { cls: "ok", label: "★".repeat(Math.min(progress.level, 5)) + " sitzt" };
+  return { cls: "ok", label: "★".repeat(Math.min(progress.level, 5)) + t(" sitzt") };
 }
 
 const gamesOfCourse = (course) =>
@@ -63,11 +64,11 @@ function renderCourses(page) {
       el(
         "div",
         null,
-        el("div", { class: "title-row" }, el("h1", null, "Eröffnungen"), example.button),
+        el("div", { class: "title-row" }, el("h1", null, t("Eröffnungen")), example.button),
         el(
           "div",
           { class: "muted" },
-          "Lerne deine Eröffnungen Variante für Variante: erst mit Pfeilen, dann aus dem Kopf.",
+          t("Lerne deine Eröffnungen Variante für Variante: erst mit Pfeilen, dann aus dem Kopf."),
         ),
       ),
     ),
@@ -83,7 +84,7 @@ function renderCourses(page) {
       el(
         "div",
         { class: "card" },
-        el("h3", null, "Im Eröffnungstrainer falsch gespielt"),
+        el("h3", null, t("Im Eröffnungstrainer falsch gespielt")),
         trainerErr.slice(0, 8).map(([value, label]) => {
           const [lineKey, stepIndex] = value.split("#");
           const [courseId, lineId] = lineKey.split("/");
@@ -106,14 +107,14 @@ function renderCourses(page) {
               el(
                 "div",
                 { class: "muted small" },
-                `Zug ${Math.floor(+stepIndex / 2) + 1}: richtig ist ${figurine(step.san)}. ${step.note}`,
+                t`Zug ${Math.floor(+stepIndex / 2) + 1}: richtig ist ${figurine(step.san)}. ${step.note}`,
               ),
             ),
             el("span"),
             el(
               "a",
               { class: "btn ghost", href: `#/eroeffnungen/${courseId}/${lineId}?modus=ueben` },
-              "Variante üben",
+              t("Variante üben"),
             ),
           );
         }),
@@ -121,7 +122,7 @@ function renderCourses(page) {
     );
   }
 
-  page.append(el("h2", null, "Kurse"));
+  page.append(el("h2", null, t("Kurse")));
   const ranked = courses()
     .map((course) => ({ c: course, rec: summary(gamesOfCourse(course)) }))
     .sort((a, b) => b.rec.n - a.rec.n);
@@ -152,17 +153,17 @@ function renderCourses(page) {
               "div",
               { class: "course-side" },
               el("span", { class: "colorpip " + course.side }),
-              course.side === "w" ? "Mit Weiß" : "Mit Schwarz",
+              course.side === "w" ? t("Mit Weiß") : t("Mit Schwarz"),
             ),
             el("h3", null, course.name),
             el(
               "div",
               { class: "muted small" },
               rec.n >= 3
-                ? `${rec.n} Partien gespielt · Winrate ${fmtPercent(rec.winrate)}`
+                ? t`${rec.n} Partien gespielt · Winrate ${fmtPercent(rec.winrate)}`
                 : rec.n
-                  ? `${rec.n} ${rec.n === 1 ? "Partie" : "Partien"} gespielt`
-                  : "Noch nicht gespielt",
+                  ? t`${rec.n} ${rec.n === 1 ? t("Partie") : t("Partien##Anzahl")} gespielt`
+                  : t("Noch nicht gespielt"),
             ),
             el(
               "div",
@@ -172,8 +173,8 @@ function renderCourses(page) {
             el(
               "div",
               { class: "small" },
-              `${learnedCount} von ${course.lines.length} Varianten sitzen`,
-              dueCount ? el("span", { class: "duechip" }, `${dueCount} fällig`) : null,
+              t`${learnedCount} von ${course.lines.length} Varianten sitzen`,
+              dueCount ? el("span", { class: "duechip" }, t`${dueCount} fällig`) : null,
             ),
           ),
         );
@@ -199,11 +200,11 @@ function renderCourse(page, course) {
           "div",
           { class: "muted" },
           el("span", { class: "colorpip " + course.side }),
-          course.side === "w" ? "Mit Weiß" : "Mit Schwarz",
-          totals.n >= 3 ? ` · ${totals.n} Partien, Winrate ${fmtPercent(totals.winrate)}` : "",
+          course.side === "w" ? t("Mit Weiß") : t("Mit Schwarz"),
+          totals.n >= 3 ? t` · ${totals.n} Partien, Winrate ${fmtPercent(totals.winrate)}` : "",
         ),
       ),
-      el("a", { class: "btn ghost", href: "#/eroeffnungen" }, "Alle Eröffnungen"),
+      el("a", { class: "btn ghost", href: "#/eroeffnungen" }, t("Alle Eröffnungen")),
     ),
   );
 
@@ -219,9 +220,9 @@ function renderCourse(page, course) {
               class: "btn",
               href: `#/eroeffnungen/${course.id}/${nextOpen.id}${lineProgress(nextOpen.key).learned ? "?modus=ueben" : ""}`,
             },
-            lineProgress(nextOpen.key).learned ? "Weiter üben ▸" : "Weiter lernen ▸",
+            lineProgress(nextOpen.key).learned ? t("Weiter üben ▸") : t("Weiter lernen ▸"),
           )
-        : el("span", { class: "up" }, "Alle Varianten sitzen. Wiederholungen werden automatisch fällig."),
+        : el("span", { class: "up" }, t("Alle Varianten sitzen. Wiederholungen werden automatisch fällig.")),
     ),
   );
 
@@ -229,7 +230,7 @@ function renderCourse(page, course) {
     el(
       "div",
       { class: "card" },
-      el("h3", null, "Varianten"),
+      el("h3", null, t("Varianten")),
       course.lines.map((line, index) => {
         const status = lineStatus(line.key);
         const progress = lineProgress(line.key);
@@ -257,20 +258,20 @@ function renderCourse(page, course) {
             { class: "lstat " + status.cls },
             status.label,
             status.cls === "ok"
-              ? el("span", { class: "muted small" }, ` bis ${fmtDate(progress.due).slice(0, 6)}`)
+              ? el("span", { class: "muted small" }, t` bis ${fmtDate(progress.due).slice(0, 6)}`)
               : null,
           ),
           el(
             "div",
             { class: "row" },
-            el("a", { class: "btn ghost", href: `#/eroeffnungen/${course.id}/${line.id}` }, "Lernen"),
+            el("a", { class: "btn ghost", href: `#/eroeffnungen/${course.id}/${line.id}` }, t("Lernen")),
             el(
               "a",
               {
                 class: "btn" + (progress.learned ? "" : " ghost"),
                 href: `#/eroeffnungen/${course.id}/${line.id}?modus=ueben`,
               },
-              "Üben",
+              t("Üben"),
             ),
           ),
         );
@@ -310,10 +311,10 @@ function renderLine(page, course, line, mode, rerender) {
         el(
           "div",
           { class: "muted" },
-          `${course.name} · ${mode === "learn" ? "Lernen mit Pfeilen" : "Üben aus dem Kopf"}`,
+          `${course.name} · ${mode === "learn" ? t("Lernen mit Pfeilen") : t("Üben aus dem Kopf")}`,
         ),
       ),
-      el("a", { class: "btn ghost", href: "#/eroeffnungen/" + course.id }, "Zurück zum Kurs"),
+      el("a", { class: "btn ghost", href: "#/eroeffnungen/" + course.id }, t("Zurück zum Kurs")),
     ),
     el(
       "div",
@@ -361,7 +362,7 @@ function renderLine(page, course, line, mode, rerender) {
             .slice(0, state.idx)
             .map((step, index) => (index % 2 ? "" : index / 2 + 1 + ". ") + figurine(step.san))
             .join(" ")
-        : el("span", { class: "muted" }, "Grundstellung"),
+        : el("span", { class: "muted" }, t("Grundstellung")),
     );
 
     if (state.done) {
@@ -377,19 +378,19 @@ function renderLine(page, course, line, mode, rerender) {
             "h2",
             null,
             mode === "learn"
-              ? "Variante durchgespielt"
+              ? t("Variante durchgespielt")
               : isClean
-                ? "✓ Fehlerfrei!"
-                : `Geschafft, mit ${state.errors} ${state.errors === 1 ? "Fehler" : "Fehlern"}`,
+                ? t("✓ Fehlerfrei!")
+                : t`Geschafft, mit ${state.errors} ${state.errors === 1 ? t("Fehler##Einzahl") : t("Fehlern")}`,
           ),
           el(
             "p",
             null,
             mode === "learn"
-              ? "Jetzt ohne Pfeile: Spiel die Variante aus dem Kopf nach."
+              ? t("Jetzt ohne Pfeile: Spiel die Variante aus dem Kopf nach.")
               : isClean
-                ? `Die Variante sitzt. Sie kommt ${progress.level <= 1 ? "morgen" : "in " + REVIEW_DAYS[progress.level - 1] + " Tagen"} zur Wiederholung.`
-                : "Spiel sie gleich noch einmal, bis sie ohne Fehler klappt.",
+                ? t`Die Variante sitzt. Sie kommt ${progress.level <= 1 ? t("morgen") : t("in ") + REVIEW_DAYS[progress.level - 1] + t(" Tagen")} zur Wiederholung.`
+                : t("Spiel sie gleich noch einmal, bis sie ohne Fehler klappt."),
           ),
           playedLine,
           el(
@@ -399,7 +400,7 @@ function renderLine(page, course, line, mode, rerender) {
               ? el(
                   "a",
                   { class: "btn", ...NEXT_KEY, href: `#/eroeffnungen/${course.id}/${line.id}?modus=ueben` },
-                  "Jetzt üben ▸",
+                  t("Jetzt üben ▸"),
                 )
               : isClean
                 ? nextCourseLine
@@ -410,14 +411,14 @@ function renderLine(page, course, line, mode, rerender) {
                         ...NEXT_KEY,
                         href: `#/eroeffnungen/${course.id}/${nextCourseLine.id}${lineProgress(nextCourseLine.key).learned ? "?modus=ueben" : ""}`,
                       },
-                      "Nächste Variante ▸",
+                      t("Nächste Variante ▸"),
                     )
                   : null
-                : el("button", { class: "btn", ...NEXT_KEY, onclick: rerender }, "Nochmal ▸"),
+                : el("button", { class: "btn", ...NEXT_KEY, onclick: rerender }, t("Nochmal ▸")),
             mode === "practice" && isClean
-              ? el("button", { class: "btn ghost", onclick: rerender }, "Nochmal")
+              ? el("button", { class: "btn ghost", onclick: rerender }, t("Nochmal"))
               : null,
-            el("a", { class: "btn ghost", href: "#/eroeffnungen/" + course.id }, "Zum Kurs"),
+            el("a", { class: "btn ghost", href: "#/eroeffnungen/" + course.id }, t("Zum Kurs")),
           ),
         ),
       );
@@ -434,11 +435,11 @@ function renderLine(page, course, line, mode, rerender) {
         movable
           ? turnHead(
               course.side,
-              state.show ? `Spiele ${figurine(step.san)}` : "Dein Zug",
-              state.show ? "Zieh die Figur entlang des Pfeils." : "Wie geht die Variante weiter?",
+              state.show ? t`Spiele ${figurine(step.san)}` : t("Dein Zug"),
+              state.show ? t("Zieh die Figur entlang des Pfeils.") : t("Wie geht die Variante weiter?"),
               state.msg ? "oh" : "froh",
             )
-          : el("div", { class: "muted" }, "Der Gegner zieht …"),
+          : el("div", { class: "muted" }, t("Der Gegner zieht …")),
         movable && state.show && step.note ? el("div", { class: "note" }, step.note) : null,
         !state.show && lastOwnStep?.note && state.idx > 0
           ? el(
@@ -466,7 +467,7 @@ function renderLine(page, course, line, mode, rerender) {
                     draw();
                   },
                 },
-                "Hinweis geben",
+                t("Hinweis geben"),
               ),
               el(
                 "button",
@@ -479,7 +480,7 @@ function renderLine(page, course, line, mode, rerender) {
                     draw();
                   },
                 },
-                "Lösen",
+                t("Lösen"),
               ),
             )
           : null,
@@ -538,14 +539,14 @@ function renderLine(page, course, line, mode, rerender) {
 
         state.msg =
           state.wrongHere >= 2
-            ? "Das war es nicht. Der Pfeil zeigt den richtigen Zug."
-            : "Das ist nicht der Zug aus dieser Variante. Versuch es noch einmal.";
+            ? t("Das war es nicht. Der Pfeil zeigt den richtigen Zug.")
+            : t("Das ist nicht der Zug aus dieser Variante. Versuch es noch einmal.");
 
         if (state.wrongHere >= 2) {
           state.show = true;
         }
       } else {
-        state.msg = "Spiel bitte den Zug, den der Pfeil zeigt.";
+        state.msg = t("Spiel bitte den Zug, den der Pfeil zeigt.");
       }
 
       draw();

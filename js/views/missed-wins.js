@@ -3,6 +3,7 @@
 // Übung zu „Verpasste Siege“ unter „Fehler“: Gewinnstellungen gegen Stockfish zu Ende spielen.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { NEXT_KEY } from "../core/shortcuts.js";
 import { fmtDate } from "../core/util.js";
 import { figurine, winPercent } from "../analysis/notation.js";
@@ -25,8 +26,8 @@ export function renderTrainer(page, rerender, id) {
       el(
         "div",
         { class: "card center" },
-        el("h2", null, "Stellung nicht gefunden"),
-        el("a", { class: "link", href: "#/fehler" }, "Zu deinen Fehlern"),
+        el("h2", null, t("Stellung nicht gefunden")),
+        el("a", { class: "link", href: "#/fehler" }, t("Zu deinen Fehlern")),
       ),
     );
     return;
@@ -43,7 +44,7 @@ export function renderTrainer(page, rerender, id) {
       return el(
         "a",
         { class: "btn", ...NEXT_KEY, href: "#/fehler/siege/" + encodeURIComponent(win.id) },
-        "Nächste Stellung ▸",
+        t("Nächste Stellung ▸"),
       );
     }
 
@@ -62,8 +63,8 @@ export function renderTrainer(page, rerender, id) {
     head: (state) =>
       turnHead(
         color,
-        state.busy ? "Stockfish überlegt …" : "Du bist am Zug",
-        `Du stehst auf Gewinn (${formatEvalFor(state.ev, color)}). Bring die Partie nach Hause.`,
+        state.busy ? t("Stockfish überlegt …") : t("Du bist am Zug"),
+        t`Du stehst auf Gewinn (${formatEvalFor(state.ev, color)}). Bring die Partie nach Hause.`,
         state.busy ? "denkt" : "froh",
       ),
     note: () => [
@@ -71,7 +72,7 @@ export function renderTrainer(page, rerender, id) {
       el(
         "div",
         { class: "note dim" },
-        `In der Partie hast du hier ${game.result === "loss" ? "noch verloren" : "nur remis gespielt"} (${REASON_LABELS[game.reason] || game.reason}).`,
+        t`In der Partie hast du hier ${game.result === "loss" ? t("noch verloren") : t("nur remis gespielt")} (${REASON_LABELS[game.reason] || game.reason}).`,
       ),
     ],
     terminal(chess) {
@@ -79,19 +80,25 @@ export function renderTrainer(page, rerender, id) {
         if (chess.turn() === color) {
           return {
             win: false,
-            title: "Matt gesetzt worden",
-            text: "Stockfish hat dich mattgesetzt. Nimm den letzten Zug zurück oder fang neu an.",
+            title: t("Matt gesetzt worden"),
+            text: t("Stockfish hat dich mattgesetzt. Nimm den letzten Zug zurück oder fang neu an."),
             undo: true,
           };
         }
-        return { win: true, title: "✓ Schachmatt!", text: "Du hast die Gewinnstellung diesmal verwertet." };
+        return {
+          win: true,
+          title: t("✓ Schachmatt!"),
+          text: t("Du hast die Gewinnstellung diesmal verwertet."),
+        };
       }
 
       if (chess.isStalemate()) {
         return {
           win: false,
-          title: "Patt, nur remis",
-          text: "Der Gegner hat keinen Zug mehr, steht aber nicht im Schach. Lass ihm immer ein Feld oder gib Schach.",
+          title: t("Patt, nur remis"),
+          text: t(
+            "Der Gegner hat keinen Zug mehr, steht aber nicht im Schach. Lass ihm immer ein Feld oder gib Schach.",
+          ),
           undo: true,
         };
       }
@@ -99,10 +106,10 @@ export function renderTrainer(page, rerender, id) {
       if (chess.isDraw()) {
         return {
           win: false,
-          title: "Remis",
+          title: t("Remis"),
           text: chess.isThreefoldRepetition()
-            ? "Dreimal dieselbe Stellung. Such dir einen neuen Plan statt Züge zu wiederholen."
-            : "Die Partie ist remis.",
+            ? t("Dreimal dieselbe Stellung. Such dir einen neuen Plan statt Züge zu wiederholen.")
+            : t("Die Partie ist remis."),
           undo: true,
         };
       }
@@ -113,8 +120,8 @@ export function renderTrainer(page, rerender, id) {
       if (winPercent(evals, color) < 60) {
         return {
           win: false,
-          title: "Vorteil verspielt",
-          text: `Nach ${figurine(move.san)} steht es nur noch ${formatEvalFor(evals, color)}. Nimm den Zug zurück und such etwas Besseres.`,
+          title: t("Vorteil verspielt"),
+          text: t`Nach ${figurine(move.san)} steht es nur noch ${formatEvalFor(evals, color)}. Nimm den Zug zurück und such etwas Besseres.`,
           undo: true,
         };
       }
@@ -124,8 +131,8 @@ export function renderTrainer(page, rerender, id) {
           win: true,
           resign: true,
           best,
-          title: "✓ Stockfish gibt auf",
-          text: `Die Stellung ist für deinen Gegner hoffnungslos (${formatEvalFor(evals, color)}). Du hast den Gewinn verwertet.`,
+          title: t("✓ Stockfish gibt auf"),
+          text: t`Die Stellung ist für deinen Gegner hoffnungslos (${formatEvalFor(evals, color)}). Du hast den Gewinn verwertet.`,
         };
       }
 
@@ -136,7 +143,7 @@ export function renderTrainer(page, rerender, id) {
         return el(
           "p",
           { class: "muted small" },
-          `${state.helped ? "Mit Hilfe" : "Ohne Hilfe"} gewonnen. ${solvedText(winProgress(game.id))}`,
+          t`${state.helped ? t("Mit Hilfe") : t("Ohne Hilfe")} gewonnen. ${solvedText(winProgress(game.id))}`,
         );
       }
       return null;
@@ -145,13 +152,13 @@ export function renderTrainer(page, rerender, id) {
       el(
         "button",
         { class: "btn" + (outcome.win || outcome.undo ? " ghost" : ""), onclick: rerender },
-        "⟲ Nochmal von vorn",
+        t("⟲ Nochmal von vorn"),
       ),
       outcome.win ? nextButton() : null,
       el(
         "a",
         { class: "btn ghost", href: `#/partie/${encodeURIComponent(game.id)}?ply=${position.ply}` },
-        "Partie ansehen",
+        t("Partie ansehen"),
       ),
     ],
     async onEnd(outcome, state) {
@@ -186,11 +193,11 @@ export function renderTrainer(page, rerender, id) {
       el(
         "div",
         null,
-        el("h1", null, "Gewinn verwerten"),
+        el("h1", null, t("Gewinn verwerten")),
         el(
           "div",
           { class: "muted" },
-          `Deine Partie gegen ${game.opp} vom ${fmtDate(game.end)} · ab Zug ${Math.floor(position.ply / 2) + 1}`,
+          t`Deine Partie gegen ${game.opp} vom ${fmtDate(game.end)} · ab Zug ${Math.floor(position.ply / 2) + 1}`,
         ),
       ),
     ),

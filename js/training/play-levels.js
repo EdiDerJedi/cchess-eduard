@@ -11,15 +11,17 @@
 // Die Werte für spread stammen aus Testpartien gegen UCI_Elo 1320 und 1600. Die Zahlen gelten also für
 // Computergegner, ein Mensch mit derselben Zahl auf chess.com kann stärker oder schwächer sein.
 
+import { t } from "../core/i18n.js";
+
 export const LEVELS = [
-  { elo: 400, name: "Anfänger", spread: 230 },
-  { elo: 800, name: "Einsteiger", spread: 140 },
-  { elo: 1200, name: "Hobbyspieler", spread: 85 },
-  { elo: 1600, name: "Vereinsspieler", limited: true },
-  { elo: 2000, name: "Starker Vereinsspieler", limited: true },
-  { elo: 2400, name: "Meister", limited: true },
-  { elo: 2800, name: "Weltklasse", limited: true },
-  { elo: 3200, name: "Volle Stärke" },
+  { elo: 400, name: t("Anfänger"), spread: 230 },
+  { elo: 800, name: t("Einsteiger"), spread: 140 },
+  { elo: 1200, name: t("Hobbyspieler"), spread: 85 },
+  { elo: 1600, name: t("Vereinsspieler"), limited: true },
+  { elo: 2000, name: t("Starker Vereinsspieler"), limited: true },
+  { elo: 2400, name: t("Meister"), limited: true },
+  { elo: 2800, name: t("Weltklasse"), limited: true },
+  { elo: 3200, name: t("Volle Stärke") },
 ];
 
 /** Rechentiefe der Stufen mit spread. Eine andere Tiefe verändert die Spielstärke. */

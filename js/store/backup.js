@@ -3,6 +3,7 @@
 // Sicherung als Datei speichern und wieder einlesen.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { exportBackup, importBackup } from "../core/database.js";
 import { emit } from "./state.js";
 import { loadAll } from "./games.js";
@@ -30,7 +31,7 @@ async function loadBackupFile(file) {
   try {
     backup = JSON.parse(await file.text());
   } catch {
-    throw new Error("Die Datei konnte nicht gelesen werden.");
+    throw new Error(t("Die Datei konnte nicht gelesen werden."));
   }
 
   await importBackup(backup);

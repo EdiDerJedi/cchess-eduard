@@ -3,11 +3,13 @@
 // Seite „Brillante Züge“.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { fmtDate, TIME_CLASSES } from "../core/util.js";
 import { dbPut } from "../core/database.js";
 import { GRADE_COLORS, gradeIcon } from "../core/icons.js";
 import { figurine } from "../analysis/notation.js";
 import { movesOf } from "../analysis/game-analysis.js";
+import { RESULT_LABELS } from "../components/game-table.js";
 import { store } from "../store/state.js";
 import { progress } from "../store/analysis-queue.js";
 import { brilliantJob } from "../store/background-jobs.js";
@@ -71,7 +73,7 @@ function textFor({ a: analysis, b: sacrifice }, move) {
       evAfter: analysis.ev[sacrifice.ply + 1],
     });
   } catch {
-    return `Mit ${figurine(move.san)} opferst du eine Figur, und es war der beste Zug in der Stellung.`;
+    return t`Mit ${figurine(move.san)} opferst du eine Figur, und es war der beste Zug in der Stellung.`;
   }
 }
 
@@ -87,11 +89,11 @@ export function render(page, rerender) {
       el(
         "div",
         null,
-        el("h1", null, "Brillante Züge"),
+        el("h1", null, t("Brillante Züge")),
         el(
           "div",
           { class: "muted" },
-          `Züge, mit denen du eine Figur opferst und die trotzdem der beste Zug waren · ${analysisProgress.done} von ${analysisProgress.total} Partien analysiert`,
+          t`Züge, mit denen du eine Figur opferst und die trotzdem der beste Zug waren · ${analysisProgress.done} von ${analysisProgress.total} Partien analysiert`,
         ),
       ),
     ),
@@ -104,19 +106,19 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "tile static" },
-        el("div", { class: "tile-label" }, "Brillante Züge"),
+        el("div", { class: "tile-label" }, t("Brillante Züge")),
         el("div", { class: "big" }, entries.length),
       ),
       el(
         "div",
         { class: "tile static" },
-        el("div", { class: "tile-label" }, "Partien mit brillantem Zug"),
+        el("div", { class: "tile-label" }, t("Partien mit brillantem Zug")),
         el("div", { class: "big" }, new Set(entries.map((entry) => entry.g.id)).size),
       ),
       el(
         "div",
         { class: "tile static" },
-        el("div", { class: "tile-label" }, "Davon gewonnen"),
+        el("div", { class: "tile-label" }, t("Davon gewonnen")),
         el(
           "div",
           { class: "big" },
@@ -134,7 +136,7 @@ export function render(page, rerender) {
         el(
           "span",
           { class: "muted" },
-          `Deine bisherigen Partien werden noch durchsucht (${brilliantJob.left} offen). Die Liste füllt sich von selbst.`,
+          t`Deine bisherigen Partien werden noch durchsucht (${brilliantJob.left} offen). Die Liste füllt sich von selbst.`,
         ),
       ),
     );
@@ -145,11 +147,13 @@ export function render(page, rerender) {
       el(
         "div",
         { class: "card center" },
-        el("h2", null, "Noch kein brillanter Zug gefunden"),
+        el("h2", null, t("Noch kein brillanter Zug gefunden")),
         el(
           "p",
           { class: "muted" },
-          "Brillante Züge sind selten. Sobald du in einer analysierten Partie einen spielst, erscheint er hier. Neue Partien kommen automatisch dazu.",
+          t(
+            "Brillante Züge sind selten. Sobald du in einer analysierten Partie einen spielst, erscheint er hier. Neue Partien kommen automatisch dazu.",
+          ),
         ),
       ),
     );
@@ -200,28 +204,28 @@ export function render(page, rerender) {
                 "span",
                 { class: "muted small" },
                 el("span", { class: "colorpip " + game.color }),
-                `gegen ${game.opp}${game.oppRating ? ` (${game.oppRating})` : ""} · ${fmtDate(game.end)} · ${TIME_CLASSES[game.tc] || game.tc}`,
+                t`gegen ${game.opp}${game.oppRating ? ` (${game.oppRating})` : ""} · ${fmtDate(game.end)} · ${TIME_CLASSES[game.tc] || game.tc}`,
               ),
               el(
                 "span",
                 { class: "res " + game.result, style: { marginLeft: "auto" } },
-                { win: "S", draw: "R", loss: "N" }[game.result],
+                RESULT_LABELS[game.result][0],
               ),
             ),
-            el("div", { class: "muted small" }, game.opening),
+            el("div", { class: "muted small" }, t(game.opening)),
             el(
               "p",
               { style: { margin: "4px 0" } },
               textFor(item, move),
               needsLine(item)
-                ? el("span", { class: "muted" }, " Stockfish rechnet gerade die genaue Zugfolge aus …")
+                ? el("span", { class: "muted" }, t(" Stockfish rechnet gerade die genaue Zugfolge aus …"))
                 : null,
             ),
           ),
           el(
             "a",
             { class: "btn", href: `#/partie/${encodeURIComponent(game.id)}?ply=${sacrifice.ply}` },
-            "In der Partie ansehen",
+            t("In der Partie ansehen"),
           ),
         );
       }),
@@ -239,7 +243,7 @@ export function render(page, rerender) {
             rerender();
           },
         },
-        "Mehr laden",
+        t("Mehr laden"),
       ),
     );
   }

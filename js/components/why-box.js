@@ -3,6 +3,7 @@
 // Zeigt die Erklärung zu einem Fehler an: zuerst das Problem und der bessere Zug, der Rest auf Klick.
 
 import { el, svg } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { lessonById } from "../training/endgame-progress.js";
 import { more } from "./more.js";
 
@@ -78,7 +79,7 @@ export function whyBox(
                 ? el(
                     "button",
                     { class: "link inline", onclick: () => play(line, title, SECTION_COLORS[kind]) },
-                    "Zeigen ▸",
+                    t("Zeigen ▸"),
                   )
                 : null,
             )
@@ -93,10 +94,10 @@ export function whyBox(
   const odds = el(
     "div",
     { class: "why-odds" },
-    "Deine Gewinnchance ",
-    el("b", null, `${before} %`),
+    t("Deine Gewinnchance "),
+    el("b", null, t`${before} %`),
     " → ",
-    el("b", { class: after < before ? "down" : "up" }, `${after} %`),
+    el("b", { class: after < before ? "down" : "up" }, t`${after} %`),
   );
 
   const details = [
@@ -105,7 +106,7 @@ export function whyBox(
       explanation.titles.threat,
       explanation.threat,
       explanation.threatLine,
-      showArrows && explanation.threatLine ? (me ? "roter Pfeil" : "blauer Pfeil") : null,
+      showArrows && explanation.threatLine ? (me ? t("roter Pfeil") : t("blauer Pfeil")) : null,
     ),
     explanation.tip || lesson
       ? el(
@@ -115,13 +116,13 @@ export function whyBox(
           el(
             "div",
             null,
-            el("h4", null, "Merke"),
+            el("h4", null, t("Merke")),
             explanation.tip ? el("p", null, explanation.tip) : null,
             lesson
               ? el(
                   "a",
                   { class: "link inline", href: "#/training/endspiele/" + lesson.id },
-                  `Passende Lektion: ${lesson.name} ▸`,
+                  t`Passende Lektion: ${lesson.name} ▸`,
                 )
               : null,
           ),
@@ -133,14 +134,14 @@ export function whyBox(
     "div",
     { class: "why" },
     odds,
-    section("problem", me ? "Das Problem" : "Der Fehler", explanation.problem),
+    section("problem", me ? t("Das Problem") : t("Der Fehler"), explanation.problem),
     section(
       "better",
-      "Besser war",
+      t("Besser war"),
       explanation.better,
       showBetterLine ? explanation.betterLine : null,
-      showArrows && explanation.betterLine ? "grüner Pfeil" : null,
+      showArrows && explanation.betterLine ? t("grüner Pfeil") : null,
     ),
-    details.length ? more("warum", "Genauer erklären", details) : null,
+    details.length ? more("warum", t("Genauer erklären"), details) : null,
   );
 }

@@ -2,6 +2,7 @@
 //
 // Beschreibt in Sätzen, was ein Zug bewirkt oder welchen Schaden er anrichtet.
 
+import { t } from "../core/i18n.js";
 import { Chess } from "../vendor/chess.js";
 import { capitalize } from "../core/util.js";
 import { figurine, parseUci, PIECE_VALUE } from "../analysis/notation.js";
@@ -36,10 +37,10 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
 
   const theirs = (type, gramCase) => names.p(type, opponent, gramCase);
   const mine = (type, gramCase) => names.p(type, color, gramCase);
-  const canText = isMe ? "Der Gegner kann" : "Du kannst";
+  const canText = isMe ? t("Der Gegner kann") : t("Du kannst");
 
   if (facts.mate) {
-    add("mate", `${san} ist matt. ${matePatternText(after, move, names)}`.trim());
+    add("mate", t`${san} ist matt. ${matePatternText(after, move, names)}`.trim());
     return motifs;
   }
 
@@ -52,7 +53,7 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
   if (facts.promotion) {
     add(
       "promotion",
-      `${san} holt ${pieceText(facts.promotion, "acc", "ein").replace("eine ", "eine neue ").replace("einen ", "einen neuen ")}.`,
+      t`${san} holt ${pieceText(facts.promotion, "acc", "ein").replace("eine ", "eine neue ").replace("einen ", "einen neuen ")}.`,
     );
   }
 
@@ -60,50 +61,50 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
   const capture = facts.capture;
 
   if (capture) {
-    const targetText = `${theirs(capture.type, "acc")} auf ${capture.sq}`;
+    const targetText = t`${theirs(capture.type, "acc")} auf ${capture.sq}`;
     if (capture.back) {
-      add("recapture", `${san} schlägt zurück.`);
+      add("recapture", t`${san} schlägt zurück.`);
     } else if (brief && (isSafe || PIECE_VALUE[move.piece] < PIECE_VALUE[capture.type])) {
-      add("free", `${san} schlägt ${targetText}.`);
+      add("free", t`${san} schlägt ${targetText}.`);
     } else if (!capture.guards) {
-      add("free", `${san} schlägt ${targetText}. ${capitalize(pronoun(capture.type))} war nicht gedeckt.`);
+      add("free", t`${san} schlägt ${targetText}. ${capitalize(pronoun(capture.type))} war nicht gedeckt.`);
     } else if (isSafe) {
       const situation = captureSituation(facts.before, capture.sq, move.from + move.to);
       add(
         "free",
-        `${san} schlägt ${targetText}. ${situation && ["king", "pinned", "count"].includes(situation.kind) ? defenceSentence(situation, names, true) : "Zurückschlagen lohnt sich nicht."}`,
+        t`${san} schlägt ${targetText}. ${situation && ["king", "pinned", "count"].includes(situation.kind) ? defenceSentence(situation, names, true) : t("Zurückschlagen lohnt sich nicht.")}`,
       );
     } else {
       if (PIECE_VALUE[move.piece] < PIECE_VALUE[capture.type]) {
         add(
           "goodtrade",
-          `${san} schlägt ${targetText}. Auch wenn ${isMe ? "der Gegner zurückschlägt" : "du zurückschlägst"}, ist das ein gutes Geschäft: ${capitalize(pieceText(capture.type, "nom", "ein"))} ist mehr wert als ${pieceText(move.piece, "nom", "ein")}.`,
+          t`${san} schlägt ${targetText}. Auch wenn ${isMe ? t("der Gegner zurückschlägt") : t("du zurückschlägst")}, ist das ein gutes Geschäft: ${capitalize(pieceText(capture.type, "nom", "ein"))} ist mehr wert als ${pieceText(move.piece, "nom", "ein")}.`,
         );
       } else if (capture.same) {
         add(
           "exchange",
           capture.type === move.piece
-            ? `${san} tauscht die ${capture.type === "p" ? "Bauern" : capture.type === "q" ? "Damen" : capture.type === "r" ? "Türme" : capture.type === "n" ? "Springer" : "Läufer"}.`
-            : `${san} tauscht ${mine(move.piece, "acc")} gegen ${theirs(capture.type, "acc")}.`,
+            ? t`${san} tauscht die ${capture.type === "p" ? t("Bauern##Mehrzahl") : capture.type === "q" ? t("Damen##Mehrzahl") : capture.type === "r" ? t("Türme##Mehrzahl") : capture.type === "n" ? t("Springer##Mehrzahl") : t("Läufer##Mehrzahl")}.`
+            : t`${san} tauscht ${mine(move.piece, "acc")} gegen ${theirs(capture.type, "acc")}.`,
         );
       } else {
         add(
           "sac",
-          `${san} schlägt ${targetText} und gibt dafür ${mine(move.piece, "acc")}.${facts.wasHanging?.some((target) => target.sq === move.from) ? ` Auf ${move.from} war ${pronoun(move.piece)} ohnehin angegriffen.` : ""}`,
+          t`${san} schlägt ${targetText} und gibt dafür ${mine(move.piece, "acc")}.${facts.wasHanging?.some((target) => target.sq === move.from) ? t` Auf ${move.from} war ${pronoun(move.piece)} ohnehin angegriffen.` : ""}`,
         );
       }
     }
   }
 
   if (facts.evades === "blocks") {
-    add("evade", `${san} stellt sich dazwischen und wehrt das Schach ab.`);
+    add("evade", t`${san} stellt sich dazwischen und wehrt das Schach ab.`);
   }
 
   // Taktische Motive
   if (facts.undermines && isSafe) {
     add(
       "undermine",
-      `${san} beseitigt den Verteidiger ${pieceGenitive(facts.undermines.type, opponent === names.u)} auf ${facts.undermines.sq}.`,
+      t`${san} beseitigt den Verteidiger ${pieceGenitive(facts.undermines.type, opponent === names.u)} auf ${facts.undermines.sq}.`,
     );
   }
 
@@ -118,12 +119,12 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
     if (withKing) {
       add(
         "fork",
-        `${san} gibt Schach und greift gleichzeitig ${listText(fork, "acc")} an.${fork.some((item) => isRecapturedOn(item.sq)) ? ` ${isMe ? "Der Gegner muss" : "Du musst"} erst das Schach abwehren, danach fällt ${names.p(fork.find((item) => isRecapturedOn(item.sq)).type, opponent)}.` : ""}`,
+        t`${san} gibt Schach und greift gleichzeitig ${listText(fork, "acc")} an.${fork.some((item) => isRecapturedOn(item.sq)) ? t` ${isMe ? t("Der Gegner muss") : t("Du musst")} erst das Schach abwehren, danach fällt ${names.p(fork.find((item) => isRecapturedOn(item.sq)).type, opponent)}.` : ""}`,
       );
     } else {
       add(
         "fork",
-        `${san} ist eine Gabel: ${capitalize(listText(fork, "nom"))} sind gleichzeitig angegriffen.${fork.some((item) => isRecapturedOn(item.sq)) ? ` ${canText} nur eine Figur retten.` : ""}`,
+        t`${san} ist eine Gabel: ${capitalize(listText(fork, "nom"))} sind gleichzeitig angegriffen.${fork.some((item) => isRecapturedOn(item.sq)) ? t` ${canText} nur eine Figur retten.` : ""}`,
       );
     }
   }
@@ -135,7 +136,7 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
     if (discovered.target.type === "k") {
       add(
         "discovered",
-        `${san} ist ein Abzugsschach: ${capitalize(names.at(discovered.by))} gibt jetzt über ${lineWithArticle(lineText)} Schach.`,
+        t`${san} ist ein Abzugsschach: ${capitalize(names.at(discovered.by))} gibt jetzt über ${lineWithArticle(lineText)} Schach.`,
       );
     } else if (
       isRecapturedOn(discovered.target.square) ||
@@ -143,7 +144,7 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
     ) {
       add(
         "discovered",
-        `${san} macht ${lineWithArticle(lineText)} frei: ${capitalize(names.at(discovered.by))} greift jetzt ${names.at(discovered.target, "acc")} an.`,
+        t`${san} macht ${lineWithArticle(lineText)} frei: ${capitalize(names.at(discovered.by))} greift jetzt ${names.at(discovered.target, "acc")} an.`,
       );
     }
   }
@@ -159,7 +160,7 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
   if (facts.trapped && isSafe && !(pinsPiece && facts.line.front.sq === facts.trapped.sq)) {
     add(
       "trapped",
-      `${san} greift ${names.at(
+      t`${san} greift ${names.at(
         { ...facts.trapped, color: opponent },
         "acc",
       )} an, und ${pronoun(facts.trapped.type)} hat kein sicheres Feld mehr.`,
@@ -171,18 +172,18 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
     if (kind === "pin") {
       add(
         "pin",
-        `${san} fesselt ${names.at(front, "acc")}. Dahinter steht ${names.at(back)}${back.type === "k" ? `, darum darf ${pronoun(front.type)} nicht wegziehen` : ""}.`,
+        t`${san} fesselt ${names.at(front, "acc")}. Dahinter steht ${names.at(back)}${back.type === "k" ? t`, darum darf ${pronoun(front.type)} nicht wegziehen` : ""}.`,
       );
     } else {
       add(
         "skewer",
-        `${san} ist ein Spieß: ${capitalize(names.at(front))} muss weg, und dahinter steht ${names.at(back)}.`,
+        t`${san} ist ein Spieß: ${capitalize(names.at(front))} muss weg, und dahinter steht ${names.at(back)}.`,
       );
     }
   }
 
   if (facts.mateThreat && isSafe) {
-    add("mateThreat", `${san} droht Matt mit ${figurine(facts.mateThreat.san)}.`);
+    add("mateThreat", t`${san} droht Matt mit ${figurine(facts.mateThreat.san)}.`);
   }
 
   // Klarer Figurengewinn: Mehr muss man nicht sagen
@@ -194,13 +195,13 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
     return motifs;
   }
 
-  if (facts.check && !motifs.some((motif) => /Schach|Abzug/.test(motif.t))) {
-    add("check", `${san} gibt Schach.`);
+  if (facts.check && !motifs.some((motif) => /Schach|Abzug|check/.test(motif.t))) {
+    add("check", t`${san} gibt Schach.`);
   }
 
   // Verteidigung
   if (facts.stopsMate) {
-    add("stopsMate", `${san} verhindert das Matt durch ${figurine(facts.stopsMate.san)}.`);
+    add("stopsMate", t`${san} verhindert das Matt durch ${figurine(facts.stopsMate.san)}.`);
   }
 
   if (facts.saves && facts.evades !== "blocks") {
@@ -208,7 +209,7 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
       !capture && after.attackers(move.to, opponent).length && after.attackers(move.to, color).length;
     add(
       "saves",
-      `${san} bringt ${mine(facts.saves.type, "acc")} in Sicherheit. Auf ${facts.saves.sq} war ${pronoun(facts.saves.type)} angegriffen${isCovered ? `, auf ${move.to} ist ${pronoun(facts.saves.type)} gedeckt` : ""}.`,
+      t`${san} bringt ${mine(facts.saves.type, "acc")} in Sicherheit. Auf ${facts.saves.sq} war ${pronoun(facts.saves.type)} angegriffen${isCovered ? t`, auf ${move.to} ist ${pronoun(facts.saves.type)} gedeckt` : ""}.`,
     );
   }
 
@@ -216,12 +217,12 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
     const targetName = names.at({ ...guard, color }, "acc");
     if (guard.how === "takes") {
       if (PIECE_VALUE[guard.type] >= 3) {
-        add("guards", `${san} schlägt die Figur, die ${targetName} angegriffen hat.`);
+        add("guards", t`${san} schlägt die Figur, die ${targetName} angegriffen hat.`);
       }
     } else if (guard.how === "defends") {
-      add("guards", `${san} deckt ${targetName}.`);
+      add("guards", t`${san} deckt ${targetName}.`);
     } else if (guard.how === "blocks") {
-      add("guards", `${san} stellt sich dazwischen und schützt ${targetName}.`);
+      add("guards", t`${san} stellt sich dazwischen und schützt ${targetName}.`);
     }
   }
 
@@ -230,11 +231,11 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
     const win = (facts.wins || []).filter((win) => after.attackers(win.sq, color).includes(move.to))[0];
     if (!facts.trapped && !motifs.some((motif) => motif.k === "pin" || motif.k === "skewer")) {
       if (win) {
-        add("attack", `${san} greift ${names.at({ ...win, color: opponent }, "acc")} an.`);
+        add("attack", t`${san} greift ${names.at({ ...win, color: opponent }, "acc")} an.`);
       } else if (facts.attacks?.length) {
         const attack = [...facts.attacks].sort((a, b) => PIECE_VALUE[b.type] - PIECE_VALUE[a.type])[0];
         if (PIECE_VALUE[attack.type] >= 3 && attack.square !== facts.offers?.square) {
-          add("attack", `${san} greift ${names.at(attack, "acc")} an.`);
+          add("attack", t`${san} greift ${names.at(attack, "acc")} an.`);
         }
       }
     }
@@ -243,7 +244,7 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
   if (facts.offers) {
     add(
       "offer",
-      `${san} bietet den Abtausch ${move.piece === "q" ? "der Damen" : move.piece === "r" ? "der Türme" : facts.offers.type === move.piece ? (move.piece === "n" ? "der Springer" : "der Läufer") : `gegen ${names.at(facts.offers, "acc")}`} an.`,
+      t`${san} bietet den Abtausch ${move.piece === "q" ? t("der Damen") : move.piece === "r" ? t("der Türme") : facts.offers.type === move.piece ? (move.piece === "n" ? t("der Springer##Mehrzahl") : t("der Läufer##Mehrzahl")) : t`gegen ${names.at(facts.offers, "acc")}`} an.`,
     );
   }
 
@@ -251,53 +252,56 @@ export function describeMove(facts, names, line = [], { brief = false } = {}) {
   if (facts.castle) {
     add(
       "castle",
-      `Die ${facts.castle === "kurz" ? "kurze" : "lange"} Rochade bringt ${mine("k", "acc")} in Sicherheit und den Turm ins Spiel.`,
+      t`Die ${facts.castle === "kurz" ? t("kurze") : t("lange")} Rochade bringt ${mine("k", "acc")} in Sicherheit und den Turm ins Spiel.`,
     );
   }
 
   if (facts.trade) {
     add(
       "trade",
-      `${isMe ? "Du hast" : "Der Gegner hat"} mehr Material. Jeder Abtausch macht den Gewinn leichter.`,
+      t`${isMe ? t("Du hast") : t("Der Gegner hat")} mehr Material. Jeder Abtausch macht den Gewinn leichter.`,
     );
   }
 
   if (facts.passedPawn) {
-    add("passed", move.captured ? `${san} schafft einen Freibauern.` : `${san} schiebt den Freibauern vor.`);
+    add(
+      "passed",
+      move.captured ? t`${san} schafft einen Freibauern.` : t`${san} schiebt den Freibauern vor.`,
+    );
   }
 
   if (facts.seventh) {
     add(
       "seventh",
-      `${san} bringt ${mine(move.piece, "acc")} auf die ${color === "w" ? "7." : "2."} Reihe. Dort greift ${pronoun(move.piece)} die Bauern an und engt den König ein.`,
+      t`${san} bringt ${mine(move.piece, "acc")} auf die ${color === "w" ? t("7.") : t("2.")} Reihe. Dort greift ${pronoun(move.piece)} die Bauern an und engt den König ein.`,
     );
   }
 
   if (facts.openFile) {
-    add("openFile", `${san} stellt den Turm auf die ${facts.openFile} ${move.to[0]}-Linie.`);
+    add("openFile", t`${san} stellt den Turm auf die ${t(facts.openFile)} ${move.to[0]}-Linie.`);
   }
   if (facts.develops) {
-    add("develops", `${san} bringt ${pieceText(move.piece, "acc", "ein")} ins Spiel.`);
+    add("develops", t`${san} bringt ${pieceText(move.piece, "acc", "ein")} ins Spiel.`);
   }
 
   if (facts.centre) {
     add(
       "centre",
-      `${san} ${/^[de][45]$/.test(move.to) ? "besetzt" : "kämpft um"} das Zentrum${facts.freesToo ? ` und macht den Weg für den Läufer auf ${facts.freesToo} frei` : ""}.`,
+      t`${san} ${/^[de][45]$/.test(move.to) ? t("besetzt") : t("kämpft um")} das Zentrum${facts.freesToo ? t` und macht den Weg für den Läufer auf ${facts.freesToo} frei` : ""}.`,
     );
   }
 
   if (facts.frees) {
-    add("frees", `${san} macht den Weg für den Läufer auf ${facts.frees} frei.`);
+    add("frees", t`${san} macht den Weg für den Läufer auf ${facts.frees} frei.`);
   }
   if (facts.luft) {
-    add("luft", `${san} gibt ${mine("k", "dat")} ein Fluchtfeld.`);
+    add("luft", t`${san} gibt ${mine("k", "dat")} ein Fluchtfeld.`);
   }
 
   if (facts.kingUp && !facts.evades) {
     add(
       "kingUp",
-      `${san} bringt ${mine("k", "acc")} nach vorn. Im Endspiel ist ${pronoun("k")} eine starke Figur.`,
+      t`${san} bringt ${mine("k", "acc")} nach vorn. Im Endspiel ist ${pronoun("k")} eine starke Figur.`,
     );
   }
 
@@ -316,7 +320,7 @@ export function matePatternText(chess, move, names, atEnd = false) {
   if (isAdjacent && attackers.includes(move.to)) {
     const pieces = piecesOn(chess, chess.attackers(move.to, move.color));
     if (pieces.length) {
-      return `${atEnd ? `Am Ende kann ${king}` : `${capitalize(king)} kann`} ${pieceText(chess.get(move.to).type, "acc")} auf ${move.to} nicht schlagen, weil ${names.at(pieces[0])} ${pronounAcc(chess.get(move.to).type)} deckt.`;
+      return t`${atEnd ? t`Am Ende kann ${king}` : t`${capitalize(king)} kann`} ${pieceText(chess.get(move.to).type, "acc")} auf ${move.to} nicht schlagen, weil ${names.at(pieces[0])} ${pronounAcc(chess.get(move.to).type)} deckt.`;
     }
   }
 
@@ -338,7 +342,7 @@ export function matePatternText(chess, move, names, atEnd = false) {
     chess.get(move.to)?.type === "n" &&
     escapeSquares.every((square) => chess.get(square)?.color === piece.color)
   ) {
-    return `${atEnd ? "Am Ende ist es" : "Das ist"} ein ersticktes Matt: Die eigenen Figuren nehmen ${names.p("k", piece.color, "dat")} alle Fluchtfelder.`;
+    return t`${atEnd ? t("Am Ende ist es") : t("Das ist")} ein ersticktes Matt: Die eigenen Figuren nehmen ${names.p("k", piece.color, "dat")} alle Fluchtfelder.`;
   }
 
   const backRank = piece.color === "w" ? "1" : "8";
@@ -352,7 +356,7 @@ export function matePatternText(chess, move, names, atEnd = false) {
     offBackRank.filter((item) => chess.get(item)?.type === "p" && chess.get(item).color === piece.color)
       .length >= 2
   ) {
-    return `${atEnd ? "Am Ende ist es" : "Das ist"} ein Grundreihenmatt: Die eigenen Bauern versperren ${names.p("k", piece.color, "dat")} den Weg.`;
+    return t`${atEnd ? t("Am Ende ist es") : t("Das ist")} ein Grundreihenmatt: Die eigenen Bauern versperren ${names.p("k", piece.color, "dat")} den Weg.`;
   }
 
   return "";
@@ -393,7 +397,7 @@ export function explainLostPiece({ before, after, move, re: reply, T: names, me:
 
   if (victim.sq === move.to) {
     return result(
-      `${capitalize(names.at(victim))} wird ${names.von(situation.by)} angegriffen. ${defence}`,
+      t`${capitalize(names.at(victim))} wird ${names.von(situation.by)} angegriffen. ${defence}`,
       "hungMoved",
     );
   }
@@ -405,7 +409,7 @@ export function explainLostPiece({ before, after, move, re: reply, T: names, me:
       ? { ...before.get(reply.mv.from), sq: reply.mv.from }
       : piecesOn(before, earlier.by)[0];
     return result(
-      `${capitalize(names.at(victim))} war schon vor ${isMe ? "deinem Zug" : "diesem Zug"} ${names.von(attacker)} angegriffen. ${defence} ${san} ändert daran nichts.`,
+      t`${capitalize(names.at(victim))} war schon vor ${isMe ? t("deinem Zug") : t("diesem Zug")} ${names.von(attacker)} angegriffen. ${defence} ${san} ändert daran nichts.`,
       "threatIgnored",
     );
   }
@@ -415,7 +419,7 @@ export function explainLostPiece({ before, after, move, re: reply, T: names, me:
     !after.attackers(victim.sq, color).includes(move.to)
   ) {
     return result(
-      `${capitalize(names.p(move.piece, color))} auf ${move.from} hat ${names.at(victim, "acc")} gedeckt. Nach ${san} fehlt diese Deckung.`,
+      t`${capitalize(names.p(move.piece, color))} auf ${move.from} hat ${names.at(victim, "acc")} gedeckt. Nach ${san} fehlt diese Deckung.`,
       "hungOther",
     );
   }
@@ -426,7 +430,7 @@ export function explainLostPiece({ before, after, move, re: reply, T: names, me:
 
   if (lineSquares) {
     return result(
-      `${san} öffnet ${lineWithArticle(lineSquares)}. Jetzt greift ${names.at(situation.by)} ${names.at(victim, "acc")} an.`,
+      t`${san} öffnet ${lineWithArticle(lineSquares)}. Jetzt greift ${names.at(situation.by)} ${names.at(victim, "acc")} an.`,
       "hungOther",
     );
   }
@@ -437,13 +441,13 @@ export function explainLostPiece({ before, after, move, re: reply, T: names, me:
 
   if (piece) {
     return result(
-      `${san} stellt sich zwischen ${names.at(piece, "acc")} und ${names.at(victim, "acc")}. Damit ist die Deckung weg.`,
+      t`${san} stellt sich zwischen ${names.at(piece, "acc")} und ${names.at(victim, "acc")}. Damit ist die Deckung weg.`,
       "hungOther",
     );
   }
 
   return result(
-    `${capitalize(names.at(victim))} wird ${names.von(situation.by)} angegriffen. ${defence}`,
+    t`${capitalize(names.at(victim))} wird ${names.von(situation.by)} angegriffen. ${defence}`,
     "tacticAllowed",
   );
 }
@@ -458,10 +462,10 @@ export function explainAllowedThreat({ before, after, move, re: reply, T: names,
   const lineSquares = lineName(replyMove.from, replyMove.to);
 
   if (sameThreat) {
-    return `Die Gefahr war schon vorher da: ${sameThreat} drohte bereits, und ${san} tut nichts dagegen.`;
+    return t`Die Gefahr war schon vorher da: ${sameThreat} drohte bereits, und ${san} tut nichts dagegen.`;
   }
   if (lineSquares && isBetween(replyMove.from, replyMove.to, from)) {
-    return `${san} macht ${lineWithArticle(lineSquares)} frei. Darüber kommt jetzt ${names.at(piece)} ins Spiel.`;
+    return t`${san} macht ${lineWithArticle(lineSquares)} frei. Darüber kommt jetzt ${names.at(piece)} ins Spiel.`;
   }
 
   if (
@@ -469,7 +473,7 @@ export function explainAllowedThreat({ before, after, move, re: reply, T: names,
     before.attackers(replyMove.to, color).includes(from) &&
     !after.attackers(replyMove.to, color).includes(move.to)
   ) {
-    return `Vorher hat ${names.at({
+    return t`Vorher hat ${names.at({
       type: move.piece,
       color,
       sq: from,
@@ -480,7 +484,7 @@ export function explainAllowedThreat({ before, after, move, re: reply, T: names,
   const otherTarget = reply.fork?.find((target) => target.sq !== move.to);
 
   if (movedTarget && otherTarget) {
-    return `Auf ${move.to} steht ${names.p(movedTarget.type, color)} so, dass ${pronoun(movedTarget.type)} zusammen mit ${names.at(
+    return t`Auf ${move.to} steht ${names.p(movedTarget.type, color)} so, dass ${pronoun(movedTarget.type)} zusammen mit ${names.at(
       { ...otherTarget, color },
       "dat",
     )} angegriffen werden kann.`;
@@ -513,7 +517,7 @@ export function explainPositional({
   const forUser = (me, opponent) => (isMe ? me : opponent);
   const direction = color === "w" ? 1 : -1;
   const minorsText =
-    undeveloped === 1 ? "eine Leichtfigur steht" : `${NUMBER_WORDS[undeveloped]} Leichtfiguren stehen`;
+    undeveloped === 1 ? t("eine Leichtfigur steht") : t`${t(NUMBER_WORDS[undeveloped])} Leichtfiguren stehen`;
   const kingSquare = piecesOf(before, color).find((piece) => piece.type === "k").square;
 
   // Rochaderecht verloren
@@ -525,21 +529,21 @@ export function explainPositional({
     !isEndgame
   ) {
     reasons.push(
-      `${san} kostet ${forUser("dich", "den Gegner")} das Recht zu rochieren. ${capitalize(names.p("k", color))} bleibt in der Mitte.`,
+      t`${san} kostet ${forUser(t("dich"), t("den Gegner"))} das Recht zu rochieren. ${capitalize(names.p("k", color))} bleibt in der Mitte.`,
     );
   }
 
   // Dame zu früh unterwegs
   if (move.piece === "q" && moveNumber <= 8 && undeveloped >= 2 && !move.captured) {
     reasons.push(
-      `Die Dame kommt sehr früh heraus und kann angegriffen werden, ${minorsText} noch auf den Startfeldern.`,
+      t`Die Dame kommt sehr früh heraus und kann angegriffen werden, ${minorsText} noch auf den Startfeldern.`,
     );
   }
 
   // Bauern vor dem König gelockert
   if (move.piece === "p" && /^f[27]$/.test(move.from) && /^[eg][18]$/.test(kingSquare) && moveNumber <= 20) {
     reasons.push(
-      `Der f-Bauer schützt ${names.p("k", color, "acc")}. Nach ${san} ist der Weg zu ihm offener.`,
+      t`Der f-Bauer schützt ${names.p("k", color, "acc")}. Nach ${san} ist der Weg zu ihm offener.`,
     );
   }
 
@@ -550,7 +554,7 @@ export function explainPositional({
     !isEndgame &&
     move.to[1] !== (color === "w" ? "3" : "6")
   ) {
-    reasons.push(`${san} lockert die Bauern vor ${names.p("k", color, "dat")}.`);
+    reasons.push(t`${san} lockert die Bauern vor ${names.p("k", color, "dat")}.`);
   }
 
   if (
@@ -562,7 +566,7 @@ export function explainPositional({
     canCastle(castlingAfter)
   ) {
     reasons.push(
-      `${san} lockert die Bauern, hinter denen ${names.p("k", color)} nach der Rochade stehen soll.`,
+      t`${san} lockert die Bauern, hinter denen ${names.p("k", color)} nach der Rochade stehen soll.`,
     );
   }
 
@@ -574,7 +578,7 @@ export function explainPositional({
     !move.captured
   ) {
     reasons.push(
-      `${/^[ah]/.test(move.from) ? "Ein Randbauernzug kostet hier Zeit" : `${san} bringt keine Figur ins Spiel`}: ${capitalize(minorsText)} noch auf den Startfeldern.`,
+      t`${/^[ah]/.test(move.from) ? t("Ein Randbauernzug kostet hier Zeit") : t`${san} bringt keine Figur ins Spiel`}: ${capitalize(minorsText)} noch auf den Startfeldern.`,
     );
   }
 
@@ -599,7 +603,7 @@ export function explainPositional({
 
     if (repeats) {
       reasons.push(
-        `${forUser("Du ziehst", "Der Gegner zieht")} ${pieceText(move.piece, "acc")} schon zum ${["", "zweiten", "dritten", "vierten"][repeats] || "wiederholten"} Mal, ${minorsText} noch auf den Startfeldern.`,
+        t`${forUser(t("Du ziehst"), t("Der Gegner zieht"))} ${pieceText(move.piece, "acc")} schon zum ${["", t("zweiten"), t("dritten"), t("vierten")][repeats] || t("wiederholten")} Mal, ${minorsText} noch auf den Startfeldern.`,
       );
     }
   }
@@ -611,7 +615,7 @@ export function explainPositional({
     (reply?.capture?.back || isEndgame)
   ) {
     reasons.push(
-      `${forUser("Du hast", "Der Gegner hat")} weniger Material. Jeder Abtausch bringt dann die andere Seite dem Gewinn näher.`,
+      t`${forUser(t("Du hast"), t("Der Gegner hat"))} weniger Material. Jeder Abtausch bringt dann die andere Seite dem Gewinn näher.`,
     );
   }
 
@@ -623,7 +627,7 @@ export function explainPositional({
     move.to[1] === (color === "w" ? "1" : "8")
   ) {
     reasons.push(
-      `${san} zieht ${pieceText(move.piece, "acc")} ganz zurück. Dort ${isFeminine(move.piece) ? "hat sie" : "hat er"} wenig Einfluss.`,
+      t`${san} zieht ${pieceText(move.piece, "acc")} ganz zurück. Dort ${isFeminine(move.piece) ? t("hat sie") : t("hat er")} wenig Einfluss.`,
     );
   }
 
@@ -636,7 +640,7 @@ export function explainPositional({
         .length === 1
     ) {
       reasons.push(
-        `Nach dem Abtausch steht dort ${names.p("p", reply.color)}, und ${isMe ? "dein Gegner hat" : "du hast"} die ${reply.mv.from[0]}-Linie geöffnet.`,
+        t`Nach dem Abtausch steht dort ${names.p("p", reply.color)}, und ${isMe ? t("dein Gegner hat") : t("du hast")} die ${reply.mv.from[0]}-Linie geöffnet.`,
       );
     }
   }

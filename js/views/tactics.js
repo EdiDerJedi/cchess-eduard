@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { HINT_KEY, NEXT_KEY, onKeys } from "../core/shortcuts.js";
 import { fmtPercent } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
@@ -57,11 +58,11 @@ export function renderTactics(page, rerender, query) {
         rerender();
       },
     },
-    el("option", { value: "", selected: !theme }, "Gemischt nach deinen Schwächen"),
+    el("option", { value: "", selected: !theme }, t("Gemischt nach deinen Schwächen")),
     THEMES.map((item) => el("option", { value: item.id, selected: theme?.id === item.id }, item.name)),
   );
 
-  page.append(el("div", { class: "head" }, el("h1", null, "Puzzles"), select));
+  page.append(el("div", { class: "head" }, el("h1", null, t("Puzzles")), select));
 
   const tacBody = el("div", { class: "tac-body" });
   const facts = el("div");
@@ -78,13 +79,13 @@ export function renderTactics(page, rerender, query) {
     facts.replaceChildren(
       factLine(
         [
-          "Puzzle-Wertung" +
-            (ratingChange ? ` (${ratingChange > 0 ? "+" : "−"}${Math.abs(ratingChange)} heute)` : ""),
+          t("Puzzle-Wertung") +
+            (ratingChange ? t` (${ratingChange > 0 ? "+" : "−"}${Math.abs(ratingChange)} heute)` : ""),
           progress.r,
         ],
-        ["heute gelöst", `${progress.day.ok} von ${progress.day.n}`],
-        ["zum Wiederholen", duePuzzles().length],
-        ["insgesamt gelöst", progress.n ? fmtPercent((100 * progress.ok) / progress.n) : "–"],
+        [t("heute gelöst"), t`${progress.day.ok} von ${progress.day.n}`],
+        [t("zum Wiederholen"), duePuzzles().length],
+        [t("insgesamt gelöst"), progress.n ? fmtPercent((100 * progress.ok) / progress.n) : "–"],
       ),
     );
   }
@@ -96,7 +97,7 @@ export function renderTactics(page, rerender, query) {
     const shownThemes = view.more ? themes : themes.slice(0, 6);
 
     body.replaceChildren(
-      el("h2", null, "Deine Themen"),
+      el("h2", null, t("Deine Themen")),
       el(
         "div",
         { class: "card pad0" },
@@ -109,9 +110,9 @@ export function renderTactics(page, rerender, query) {
             el(
               "tr",
               null,
-              el("th", null, "Thema"),
-              el("th", { class: "hide-s" }, "Warum es dir hilft"),
-              el("th", null, "Gelöst"),
+              el("th", null, t("Thema")),
+              el("th", { class: "hide-s" }, t("Warum es dir hilft")),
+              el("th", null, t("Gelöst")),
               el("th"),
             ),
           ),
@@ -124,7 +125,7 @@ export function renderTactics(page, rerender, query) {
                 "tr",
                 null,
                 el("td", null, el("b", null, theme.name), el("div", { class: "muted small" }, theme.desc)),
-                el("td", { class: "hide-s muted small" }, themeReason(theme) || "Gehört zum Grundwissen."),
+                el("td", { class: "hide-s muted small" }, themeReason(theme) || t("Gehört zum Grundwissen.")),
                 el(
                   "td",
                   null,
@@ -139,7 +140,7 @@ export function renderTactics(page, rerender, query) {
                           el("i", { class: "w", style: { width: (100 * solved) / played + "%" } }),
                         ),
                       )
-                    : el("span", { class: "muted" }, "noch keine"),
+                    : el("span", { class: "muted" }, t("noch keine")),
                 ),
                 el(
                   "td",
@@ -155,7 +156,7 @@ export function renderTactics(page, rerender, query) {
                         document.querySelector("#main").scrollTop = 0;
                       },
                     },
-                    "Üben",
+                    t("Üben"),
                   ),
                 ),
               );
@@ -172,7 +173,7 @@ export function renderTactics(page, rerender, query) {
             drawThemes();
           },
         },
-        view.more ? "Weniger zeigen" : "Alle Themen zeigen",
+        view.more ? t("Weniger zeigen") : t("Alle Themen zeigen"),
       ),
     );
   }
@@ -182,7 +183,7 @@ export function renderTactics(page, rerender, query) {
   }
 
   if (!view.cur) {
-    tacBody.append(el("div", { class: "card center" }, el("h2", null, "Keine Puzzles gefunden")));
+    tacBody.append(el("div", { class: "card center" }, el("h2", null, t("Keine Puzzles gefunden"))));
     drawFacts();
     return;
   }
@@ -225,7 +226,7 @@ function renderPuzzle(container, current, { onDone, next }) {
   const boardBox = el("div", { class: "board-wrap" });
   const sideColumn = el("div", { class: "side-col" });
   const board = new Board(boardBox, { orientation: color, onMove });
-  const explorer = createExplorer({ board, backLabel: "Zurück zur Lösung", onExit: () => draw() });
+  const explorer = createExplorer({ board, backLabel: t("Zurück zur Lösung"), onExit: () => draw() });
 
   container.append(
     el(
@@ -284,8 +285,8 @@ function renderPuzzle(container, current, { onDone, next }) {
           { class: "card" },
           turnHead(
             color,
-            `${color === "w" ? "Weiß" : "Schwarz"} am Zug`,
-            state.idx > 1 ? "Und wie geht es weiter?" : "Finde den besten Zug.",
+            t`${color === "w" ? t("Weiß") : t("Schwarz")} am Zug`,
+            state.idx > 1 ? t("Und wie geht es weiter?") : t("Finde den besten Zug."),
             state.msg?.cls === "bad" ? "oh" : isWaiting ? "denkt" : "froh",
           ),
           view.theme
@@ -295,7 +296,7 @@ function renderPuzzle(container, current, { onDone, next }) {
             ? el(
                 "p",
                 { class: "muted small" },
-                "Wiederholung: Dieses Puzzle hat beim letzten Mal nicht ohne Hilfe geklappt.",
+                t("Wiederholung: Dieses Puzzle hat beim letzten Mal nicht ohne Hilfe geklappt."),
               )
             : null,
           state.msg ? el("div", { class: "msg " + state.msg.cls }, state.msg.text) : null,
@@ -303,11 +304,11 @@ function renderPuzzle(container, current, { onDone, next }) {
             ? el(
                 "div",
                 { class: "msg hintmsg" },
-                `Hinweis: Zieh mit ${mover ? (mover.type === "q" ? "der Dame" : mover.type === "p" ? "dem Bauern" : "dem " + PIECE_NAME[mover.type]) : "der markierten Figur"} (markiert).`,
+                t`Hinweis: Zieh mit ${mover ? (mover.type === "q" ? t("der Dame") : mover.type === "p" ? t("dem Bauern") : t("dem ") + t(PIECE_NAME[mover.type])) : t("der markierten Figur")} (markiert).`,
               )
             : null,
           state.hints >= 2
-            ? el("div", { class: "msg hintmsg" }, "Hinweis: Figur und Zielfeld sind markiert.")
+            ? el("div", { class: "msg hintmsg" }, t("Hinweis: Figur und Zielfeld sind markiert."))
             : null,
           el(
             "div",
@@ -325,7 +326,7 @@ function renderPuzzle(container, current, { onDone, next }) {
                   draw();
                 },
               },
-              state.hints === 0 ? "Hinweis geben" : "Noch ein Hinweis",
+              state.hints === 0 ? t("Hinweis geben") : t("Noch ein Hinweis"),
             ),
             el(
               "button",
@@ -337,15 +338,15 @@ function renderPuzzle(container, current, { onDone, next }) {
                   finish();
                 },
               },
-              "Lösen",
+              t("Lösen"),
             ),
           ),
           el(
             "p",
             { class: "muted small" },
             puzzle.moves.length > 2
-              ? `Die Lösung hat ${puzzle.moves.length / 2} Züge.`
-              : "Die Lösung ist ein einziger Zug.",
+              ? t`Die Lösung hat ${puzzle.moves.length / 2} Züge.`
+              : t("Die Lösung ist ein einziger Zug."),
           ),
         ),
       );
@@ -356,10 +357,10 @@ function renderPuzzle(container, current, { onDone, next }) {
     const clean = isClean();
 
     const heading = clean
-      ? ["✓ Richtig!", "ok"]
+      ? [t("✓ Richtig!"), "ok"]
       : state.revealed
-        ? ["Aufgelöst", "bad"]
-        : ["Gelöst, mit Hilfe", "warn"];
+        ? [t("Aufgelöst"), "bad"]
+        : [t("Gelöst, mit Hilfe"), "warn"];
 
     const themes = [...puzzle.k].map(themeByKey).filter(Boolean);
     const theme =
@@ -376,7 +377,7 @@ function renderPuzzle(container, current, { onDone, next }) {
           "div",
           { class: "res-head" },
           el("h2", null, heading[0]),
-          el("button", { class: "btn", id: "tac-next", ...NEXT_KEY, onclick: next }, "Nächstes Puzzle ▸"),
+          el("button", { class: "btn", id: "tac-next", ...NEXT_KEY, onclick: next }, t("Nächstes Puzzle ▸")),
         ),
         el(
           "div",
@@ -386,20 +387,20 @@ function renderPuzzle(container, current, { onDone, next }) {
             "span",
             { class: "muted small" },
             repeat
-              ? "Wiederholung, ohne Wertung"
-              : `Wertung ${tacticsState().r} (${state.diff >= 0 ? "+" : "−"}${Math.abs(state.diff)}) · Puzzle ${puzzle.r}`,
+              ? t("Wiederholung, ohne Wertung")
+              : t`Wertung ${tacticsState().r} (${state.diff >= 0 ? "+" : "−"}${Math.abs(state.diff)}) · Puzzle ${puzzle.r}`,
           ),
         ),
         el("p", null, state.why.join(" ")),
         el(
           "div",
           { class: "line" },
-          el("span", { class: "muted small" }, "Lösung: "),
+          el("span", { class: "muted small" }, t("Lösung: ")),
           lineText(positions[1].fen, puzzle.moves.slice(1), 10),
         ),
         more(
           "zugfolge",
-          "Zugfolge durchspielen",
+          t("Zugfolge durchspielen"),
           el(
             "div",
             { class: "nav" },
@@ -409,14 +410,16 @@ function renderPuzzle(container, current, { onDone, next }) {
           el(
             "p",
             { class: "muted small" },
-            "Du kannst auch selbst weiterspielen: Zieh auf dem Brett für beide Seiten und Stockfish bewertet jede Stellung.",
+            t(
+              "Du kannst auch selbst weiterspielen: Zieh auf dem Brett für beide Seiten und Stockfish bewertet jede Stellung.",
+            ),
           ),
         ),
-        reason && !view.theme ? el("p", { class: "muted small" }, `Warum dieses Thema? ${reason}`) : null,
+        reason && !view.theme ? el("p", { class: "muted small" }, t`Warum dieses Thema? ${reason}`) : null,
         el(
           "p",
           { class: "muted small" },
-          clean ? "" : "Das Puzzle kommt morgen wieder. ",
+          clean ? "" : t("Das Puzzle kommt morgen wieder. "),
           el(
             "a",
             {
@@ -425,7 +428,7 @@ function renderPuzzle(container, current, { onDone, next }) {
               target: "_blank",
               rel: "noopener",
             },
-            "Auf Lichess ansehen",
+            t("Auf Lichess ansehen"),
           ),
         ),
       ),
@@ -475,7 +478,7 @@ function renderPuzzle(container, current, { onDone, next }) {
       return finish();
     }
     state.phase = "reply";
-    state.msg = { cls: "ok", text: "Richtig, weiter!" };
+    state.msg = { cls: "ok", text: t("Richtig, weiter!") };
     draw();
 
     timer = setTimeout(() => {
@@ -526,7 +529,10 @@ function renderPuzzle(container, current, { onDone, next }) {
     state.wrong++;
     sounds.bad();
     state.phase = "wait";
-    state.msg = { cls: "bad", text: `${figurine(played.san)} ist nicht die Lösung. Versuch es noch einmal.` };
+    state.msg = {
+      cls: "bad",
+      text: t`${figurine(played.san)} ist nicht die Lösung. Versuch es noch einmal.`,
+    };
     board.set(chess.fen(), { lastMove: uci });
     drawPanel();
 

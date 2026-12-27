@@ -3,6 +3,7 @@
 // Seite „Üben“: Einstieg in alle drei Arten von Übungen.
 
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { duePuzzles } from "../training/tactics.js";
 import { LESSONS } from "../data/endgame-lessons.js";
 import { lessonStatus } from "../training/endgame-progress.js";
@@ -14,29 +15,29 @@ const practices = () => [
   {
     href: "#/training/puzzles",
     piece: "Q",
-    name: "Puzzles",
-    text: "Kurze Aufgaben, passend zu deinen Schwächen",
-    chip: countChip(duePuzzles().length, "zum Wiederholen"),
+    name: t("Puzzles"),
+    text: t("Kurze Aufgaben, passend zu deinen Schwächen"),
+    chip: countChip(duePuzzles().length, t("zum Wiederholen")),
   },
   {
     href: "#/eroeffnungen",
     piece: "B",
-    name: "Eröffnungen",
-    text: "Varianten lernen und aus dem Kopf spielen",
+    name: t("Eröffnungen"),
+    text: t("Varianten lernen und aus dem Kopf spielen"),
   },
   {
     href: "#/training/endspiele",
     piece: "K",
-    name: "Endspiele",
-    text: "Erst am Beispiel, dann gegen Stockfish",
-    chip: countChip(LESSONS.filter((lesson) => lessonStatus(lesson.id).cls === "due").length, "zu üben"),
+    name: t("Endspiele"),
+    text: t("Erst am Beispiel, dann gegen Stockfish"),
+    chip: countChip(LESSONS.filter((lesson) => lessonStatus(lesson.id).cls === "due").length, t("zu üben")),
   },
 ];
 
 /** Zeichnet die Seite. */
 export function render(page) {
   page.append(
-    el("div", { class: "head" }, el("h1", null, "Was möchtest du üben?")),
+    el("div", { class: "head" }, el("h1", null, t("Was möchtest du üben?"))),
     el(
       "div",
       { class: "practices" },

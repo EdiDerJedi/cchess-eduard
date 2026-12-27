@@ -2,6 +2,7 @@
 //
 // Partien im Speicher: laden, einfügen, doppelte zusammenführen, Einstellungen speichern.
 
+import { t } from "../core/i18n.js";
 import { DAY, fmtDateTime } from "../core/util.js";
 import { dbClear, dbDelete, dbGetAll, dbPut, dbPutMany } from "../core/database.js";
 import { monthOf } from "../chesscom/feed-timing.js";
@@ -80,7 +81,7 @@ function ownName(games) {
 }
 
 /** Wie heißt man selbst in dieser Partie? In der Beispielpartie ist man Paul Morphy. */
-export const myName = (game) => game.me || store.settings.username || "Du";
+export const myName = (game) => game.me || store.settings.username || t("Du");
 
 /** Legt die Beispielpartie mit ihrer fertigen Analyse an. */
 export async function addSample() {
@@ -326,7 +327,7 @@ async function addPgn(pgn) {
       throw new Error("leer");
     }
   } catch {
-    throw new Error("Die Züge im PGN konnten nicht gelesen werden. Ist der Text vollständig kopiert?");
+    throw new Error(t("Die Züge im PGN konnten nicht gelesen werden. Ist der Text vollständig kopiert?"));
   }
 
   const known = store.bySig.get(gameSignature(game));
@@ -351,7 +352,7 @@ async function addFromOpponent(opponent) {
   const urls = feedUrls(opponent, monthOf(Date.now()));
 
   if (opponent.toLowerCase() === username.toLowerCase()) {
-    throw new Error("Das bist du selbst. Gib den Namen deines Gegners ein.");
+    throw new Error(t("Das bist du selbst. Gib den Namen deines Gegners ein."));
   }
   let ownGames = [];
   let theirGames = [];
@@ -371,7 +372,7 @@ async function addFromOpponent(opponent) {
     }
   } catch (error) {
     throw error.notFound
-      ? new Error(`Den Spieler „${opponent}“ gibt es auf chess.com nicht. Stimmt die Schreibweise?`)
+      ? new Error(t`Den Spieler „${opponent}“ gibt es auf chess.com nicht. Stimmt die Schreibweise?`)
       : error;
   }
 
@@ -379,13 +380,13 @@ async function addFromOpponent(opponent) {
 
   if (!ownGames.length) {
     throw new Error(
-      `Bei „${opponent}“ steht diesen Monat keine Partie gegen dich. Stimmt der Name? Sonst füge das PGN der Partie ein.`,
+      t`Bei „${opponent}“ steht diesen Monat keine Partie gegen dich. Stimmt der Name? Sonst füge das PGN der Partie ein.`,
     );
   }
 
   if (!theirGames.length) {
     throw new Error(
-      `Bei „${opponent}“ steht keine neue Partie. Eure letzte vom ${fmtDateTime(latest(ownGames).end)} Uhr ist schon geladen.`,
+      t`Bei „${opponent}“ steht keine neue Partie. Eure letzte vom ${fmtDateTime(latest(ownGames).end)} Uhr ist schon geladen.`,
     );
   }
 
@@ -400,9 +401,7 @@ async function addFromOpponent(opponent) {
 /** Verarbeitet die Eingabe „Name des Gegners oder PGN“. */
 export function addText(text) {
   if (!store.settings.username) {
-    throw new Error(
-      "Trag zuerst in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein.",
-    );
+    throw new Error(t("Trag zuerst in den Einstellungen (drei Striche im Menü) deinen chess.com-Namen ein."));
   }
   const opponent = text
     .trim()

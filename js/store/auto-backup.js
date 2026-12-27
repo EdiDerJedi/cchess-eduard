@@ -3,6 +3,7 @@
 // Sichert den Stand einmal am Tag von selbst. Die Datei schreibt der kleine Server, siehe backup-files.mjs.
 // Auf einer Webseite ohne diesen Server (GitHub Pages) ist das ausgeschaltet.
 
+import { t } from "../core/i18n.js";
 import { exportBackup, isDatabaseEmpty, persistent, restoreIntoEmpty } from "../core/database.js";
 import { sleep } from "../core/util.js";
 import { reloadApp } from "./backup.js";
@@ -16,8 +17,9 @@ export const autoBackup = { checked: false, folder: "", savedAt: null, error: ""
 
 const FIRST_CHECK = 20000;
 const CHECK_EVERY = 10 * 60000;
-const NO_SERVER =
-  "Das Startprogramm antwortet nicht oder ist veraltet. Schließ sein Fenster und starte den Schach-Trainer neu.";
+const NO_SERVER = t(
+  "Das Startprogramm antwortet nicht oder ist veraltet. Schließ sein Fenster und starte den Schach-Trainer neu.",
+);
 
 /** Fragt den Server. Wirft einen Fehler mit lesbarem Text. */
 async function ask(path = "", options = {}) {

@@ -3,6 +3,7 @@
 // Taktiktraining mit der freien Puzzle-Sammlung von Lichess (data/puzzles.txt).
 // Die Themen werden nach den eigenen Fehlern gewichtet: Was oft schiefgeht, kommt öfter dran.
 
+import { t } from "../core/i18n.js";
 import { DAY, nowSeconds } from "../core/util.js";
 import { MISTAKE_CATEGORIES } from "../analysis/mistakes.js";
 import { store } from "../store/state.js";
@@ -10,48 +11,58 @@ import { saveTactics } from "../store/progress.js";
 
 /** k ist der Buchstabe, mit dem das Thema in puzzles.txt steht. */
 export const THEMES = [
-  { k: "f", id: "gabel", name: "Gabel", desc: "Ein Zug greift zwei Figuren gleichzeitig an." },
-  { k: "h", id: "haengend", name: "Hängende Figur", desc: "Eine Figur ist nicht oder zu wenig gedeckt." },
-  { k: "a", id: "matt1", name: "Matt in 1", desc: "Ein Zug setzt sofort matt." },
-  { k: "b", id: "matt2", name: "Matt in 2", desc: "Zwei Züge bis zum Matt." },
-  { k: "c", id: "matt3", name: "Matt in 3", desc: "Drei Züge bis zum Matt." },
+  { k: "f", id: "gabel", name: t("Gabel"), desc: t("Ein Zug greift zwei Figuren gleichzeitig an.") },
+  {
+    k: "h",
+    id: "haengend",
+    name: t("Hängende Figur"),
+    desc: t("Eine Figur ist nicht oder zu wenig gedeckt."),
+  },
+  { k: "a", id: "matt1", name: t("Matt in 1"), desc: t("Ein Zug setzt sofort matt.") },
+  { k: "b", id: "matt2", name: t("Matt in 2"), desc: t("Zwei Züge bis zum Matt.") },
+  { k: "c", id: "matt3", name: t("Matt in 3"), desc: t("Drei Züge bis zum Matt.") },
   {
     k: "g",
     id: "grundreihe",
-    name: "Grundreihenmatt",
-    desc: "Der König ist hinter seinen Bauern eingesperrt.",
+    name: t("Grundreihenmatt"),
+    desc: t("Der König ist hinter seinen Bauern eingesperrt."),
   },
-  { k: "w", id: "abwehr", name: "Verteidigung", desc: "Finde den einen Zug, der die Stellung hält." },
+  { k: "w", id: "abwehr", name: t("Verteidigung"), desc: t("Finde den einen Zug, der die Stellung hält.") },
   {
     k: "p",
     id: "fesselung",
-    name: "Fesselung",
-    desc: "Eine Figur darf nicht weg, weil dahinter eine wichtigere steht.",
+    name: t("Fesselung"),
+    desc: t("Eine Figur darf nicht weg, weil dahinter eine wichtigere steht."),
   },
-  { k: "s", id: "spiess", name: "Spieß", desc: "Die wichtige Figur muss weg, die dahinter geht verloren." },
+  {
+    k: "s",
+    id: "spiess",
+    name: t("Spieß"),
+    desc: t("Die wichtige Figur muss weg, die dahinter geht verloren."),
+  },
   {
     k: "d",
     id: "abzug",
-    name: "Abzugsangriff",
-    desc: "Eine Figur zieht weg und macht einer anderen die Linie frei.",
+    name: t("Abzugsangriff"),
+    desc: t("Eine Figur zieht weg und macht einer anderen die Linie frei."),
   },
-  { k: "t", id: "gefangen", name: "Gefangene Figur", desc: "Eine Figur hat kein sicheres Feld mehr." },
+  { k: "t", id: "gefangen", name: t("Gefangene Figur"), desc: t("Eine Figur hat kein sicheres Feld mehr.") },
   {
     k: "l",
     id: "ablenkung",
-    name: "Ablenken und Hinlenken",
-    desc: "Eine Figur wird auf ein schlechtes Feld gezwungen.",
+    name: t("Ablenken und Hinlenken"),
+    desc: t("Eine Figur wird auf ein schlechtes Feld gezwungen."),
   },
   {
     k: "v",
     id: "verteidiger",
-    name: "Verteidiger beseitigen",
-    desc: "Erst fällt die Deckung, dann die Figur.",
+    name: t("Verteidiger beseitigen"),
+    desc: t("Erst fällt die Deckung, dann die Figur."),
   },
-  { k: "k", id: "koenig", name: "Angriff auf den König", desc: "Der offene König ist das Ziel." },
-  { k: "u", id: "freibauer", name: "Freibauer", desc: "Ein Bauer läuft durch oder droht damit." },
-  { k: "e", id: "bauernend", name: "Bauernendspiel", desc: "Nur noch Könige und Bauern." },
-  { k: "r", id: "turmend", name: "Turmendspiel", desc: "Türme und Bauern." },
+  { k: "k", id: "koenig", name: t("Angriff auf den König"), desc: t("Der offene König ist das Ziel.") },
+  { k: "u", id: "freibauer", name: t("Freibauer"), desc: t("Ein Bauer läuft durch oder droht damit.") },
+  { k: "e", id: "bauernend", name: t("Bauernendspiel"), desc: t("Nur noch Könige und Bauern.") },
+  { k: "r", id: "turmend", name: t("Turmendspiel"), desc: t("Türme und Bauern.") },
 ];
 
 export const themeById = (id) => THEMES.find((theme) => theme.id === id);
@@ -230,7 +241,7 @@ export function weightedThemes() {
 /** Satz, warum dieses Thema gerade hilft. */
 export const themeReason = (theme) =>
   theme.why
-    ? `„${MISTAKE_CATEGORIES[theme.why.cat].label}“ kam in deinen letzten ${theme.why.games} Partien ${theme.why.n}-mal vor.`
+    ? t`„${MISTAKE_CATEGORIES[theme.why.cat].label}“ kam in deinen letzten ${theme.why.games} Partien ${theme.why.n}-mal vor.`
     : "";
 
 let lastWasRepeat = false;

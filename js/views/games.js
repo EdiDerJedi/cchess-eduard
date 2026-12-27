@@ -3,6 +3,7 @@
 // Seite „Partien“: Liste mit Filtern und Eingabefeld für einzelne Partien.
 
 import { el } from "../core/dom.js";
+import { LOCALE, t } from "../core/i18n.js";
 import { fmtClock } from "../core/util.js";
 import { store } from "../store/state.js";
 import { addText } from "../store/games.js";
@@ -24,7 +25,7 @@ const input = el("textarea", {
   class: "pgnbox line",
   rows: 1,
   spellcheck: false,
-  placeholder: "Name des Gegners oder PGN",
+  placeholder: t("Name des Gegners oder PGN"),
   oninput: fitInput,
   onkeydown: (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -95,20 +96,26 @@ function addForm() {
   return el(
     "div",
     { class: "card addgame" },
-    el("h3", null, isWaitingForFeed() ? "Partie sofort laden" : "Partie einfügen"),
+    el("h3", null, isWaitingForFeed() ? t("Partie sofort laden") : t("Partie einfügen")),
     el(
       "p",
       { class: "muted" },
       isWaitingForFeed()
-        ? `Geladen sind alle Partien bis ${fmtClock(store.feed.stand + 10000)}. Neuere gibt chess.com erst ab ${fmtClock(store.feed.at)} heraus, dann lädt die App sie von selbst. Du willst nicht warten? Mit dem Namen deines Gegners holt die App eure Partie sofort.`
-        : "Mit dem Namen deines Gegners holt die App eure neueste Partie sofort. Oder füge das PGN der Partie ein, das findest du bei chess.com unter „Teilen“. Stockfish analysiert sie gleich.",
+        ? t`Geladen sind alle Partien bis ${fmtClock(store.feed.stand + 10000)}. Neuere gibt chess.com erst ab ${fmtClock(store.feed.at)} heraus, dann lädt die App sie von selbst. Du willst nicht warten? Mit dem Namen deines Gegners holt die App eure Partie sofort.`
+        : t(
+            "Mit dem Namen deines Gegners holt die App eure neueste Partie sofort. Oder füge das PGN der Partie ein, das findest du bei chess.com unter „Teilen“. Stockfish analysiert sie gleich.",
+          ),
     ),
     el(
       "div",
       { class: "row" },
       input,
-      el("button", { class: "btn", disabled: view.busy, onclick: submit }, view.busy ? "Lädt …" : "Laden"),
-      isWaitingForFeed() ? null : el("button", { class: "btn ghost", onclick: close }, "Abbrechen"),
+      el(
+        "button",
+        { class: "btn", disabled: view.busy, onclick: submit },
+        view.busy ? t("Lädt …") : t("Laden"),
+      ),
+      isWaitingForFeed() ? null : el("button", { class: "btn ghost", onclick: close }, t("Abbrechen")),
     ),
     view.err ? el("div", { class: "msg bad" }, view.err) : null,
   );
@@ -133,8 +140,8 @@ export function render(page, rerender) {
       el(
         "div",
         null,
-        el("h1", null, "Partien"),
-        el("div", { class: "muted" }, `${games.length.toLocaleString("de-DE")} Partien`),
+        el("h1", null, t("Partien")),
+        el("div", { class: "muted" }, t`${games.length.toLocaleString(LOCALE)} Partien`),
       ),
       el(
         "div",
@@ -143,10 +150,10 @@ export function render(page, rerender) {
           "div",
           { class: "chips" },
           [
-            ["all", "Alle"],
-            ["win", "Siege"],
-            ["draw", "Remis"],
-            ["loss", "Niederlagen"],
+            ["all", t("Alle")],
+            ["win", t("Siege")],
+            ["draw", t("Remis##Mehrzahl")],
+            ["loss", t("Niederlagen")],
           ].map(([res, label]) =>
             el(
               "button",
@@ -167,7 +174,7 @@ export function render(page, rerender) {
           view.limit = 60;
           rerender();
         }),
-        el("button", { class: "btn", onclick: openAddForm }, "＋ Partie einfügen"),
+        el("button", { class: "btn", onclick: openAddForm }, t("＋ Partie einfügen")),
       ),
     ),
   );
@@ -188,7 +195,7 @@ export function render(page, rerender) {
       moreButton.remove();
     }
   };
-  const moreButton = el("button", { class: "link", onclick: showMore }, "Mehr laden");
+  const moreButton = el("button", { class: "link", onclick: showMore }, t("Mehr laden"));
 
   page.append(el("div", { class: "card" }, table, games.length > view.limit ? moreButton : null));
 

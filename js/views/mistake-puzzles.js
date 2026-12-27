@@ -4,11 +4,12 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { HINT_KEY, NEXT_KEY, onKeys } from "../core/shortcuts.js";
 import { fmtDate } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
 import { figurine, lineText, PIECE_NAME, winPercent } from "../analysis/notation.js";
-import { MISTAKE_CATEGORIES, SEVERITY_LABELS } from "../analysis/mistakes.js";
+import { MISTAKE_CATEGORIES, mistakeText, SEVERITY_LABELS } from "../analysis/mistakes.js";
 import { trainerEngine } from "../engine/engine.js";
 import { on, store } from "../store/state.js";
 import { savePuzzle } from "../store/progress.js";
@@ -57,9 +58,9 @@ export function renderPuzzles(page, rerender, pileId, query) {
 
     facts.replaceChildren(
       factLine(
-        ...(session.played ? [["gerade gelöst", `${session.solved} von ${session.played}`]] : []),
-        ["noch im Stapel", list.length],
-        ...(repeats ? [[repeats === 1 ? "davon Wiederholung" : "davon Wiederholungen", repeats]] : []),
+        ...(session.played ? [[t("gerade gelöst"), t`${session.solved} von ${session.played}`]] : []),
+        [t("noch im Stapel"), list.length],
+        ...(repeats ? [[repeats === 1 ? t("davon Wiederholung") : t("davon Wiederholungen"), repeats]] : []),
       ),
     );
   };
@@ -85,7 +86,7 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
   const boardBox = el("div", { class: "board-wrap" });
   const board = new Board(boardBox, { orientation: puzzle.color, onMove });
   const sideColumn = el("div", { class: "side-col" });
-  const explorer = createExplorer({ board, backLabel: "Zurück zur Lösung", onExit: () => draw() });
+  const explorer = createExplorer({ board, backLabel: t("Zurück zur Lösung"), onExit: () => draw() });
   const linePlayer = createLinePlayer({ board, onExit: () => draw() });
   const repeat = isRepeat(puzzle, isSolved(puzzle));
   let explanation;
@@ -153,9 +154,9 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
   /** Zeichnet nur den Text rechts. */
   function drawPanel() {
     sideColumn.replaceChildren();
-    const colorName = puzzle.color === "w" ? "Weiß" : "Schwarz";
+    const colorName = puzzle.color === "w" ? t("Weiß") : t("Schwarz");
     const origin = game
-      ? `Aus deiner Partie gegen ${game.opp} vom ${fmtDate(game.end)}, Zug ${Math.floor(puzzle.ply / 2) + 1}`
+      ? t`Aus deiner Partie gegen ${game.opp} vom ${fmtDate(game.end)}, Zug ${Math.floor(puzzle.ply / 2) + 1}`
       : "";
 
     if (state.phase !== "done") {
@@ -167,8 +168,8 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
           { class: "card" },
           turnHead(
             puzzle.color,
-            `${colorName} am Zug`,
-            `Hier hast du ${lineText(puzzle.fen, [puzzle.played], 1)} gespielt (roter Pfeil). Was ist besser?`,
+            t`${colorName} am Zug`,
+            t`Hier hast du ${lineText(puzzle.fen, [puzzle.played], 1)} gespielt (roter Pfeil). Was ist besser?`,
             state.phase === "checking" ? "denkt" : state.msg?.cls === "bad" ? "oh" : "froh",
           ),
           el("p", { class: "muted small" }, origin),
@@ -177,7 +178,7 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
             ? el(
                 "p",
                 { class: "muted small" },
-                puzzle.tries === 1 ? "Schon einmal versucht" : `Schon ${puzzle.tries}-mal versucht`,
+                puzzle.tries === 1 ? t("Schon einmal versucht") : t`Schon ${puzzle.tries}-mal versucht`,
               )
             : null,
           state.msg ? el("div", { class: "msg " + state.msg.cls }, state.msg.text) : null,
@@ -185,11 +186,11 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
             ? el(
                 "div",
                 { class: "msg hintmsg" },
-                `Hinweis: Zieh mit ${mover ? (mover.type === "q" ? "der Dame" : mover.type === "p" ? "dem Bauern" : "dem " + PIECE_NAME[mover.type]) : "der markierten Figur"} (markiert).`,
+                t`Hinweis: Zieh mit ${mover ? (mover.type === "q" ? t("der Dame") : mover.type === "p" ? t("dem Bauern") : t("dem ") + t(PIECE_NAME[mover.type])) : t("der markierten Figur")} (markiert).`,
               )
             : null,
           state.hints >= 2
-            ? el("div", { class: "msg hintmsg" }, "Hinweis: Figur und Zielfeld sind markiert.")
+            ? el("div", { class: "msg hintmsg" }, t("Hinweis: Figur und Zielfeld sind markiert."))
             : null,
           el(
             "div",
@@ -206,12 +207,12 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
                   draw();
                 },
               },
-              state.hints === 0 ? "Hinweis geben" : "Noch ein Hinweis",
+              state.hints === 0 ? t("Hinweis geben") : t("Noch ein Hinweis"),
             ),
             el(
               "button",
               { class: "btn ghost", disabled: state.phase === "checking", onclick: reveal },
-              "Lösen",
+              t("Lösen"),
             ),
           ),
         ),
@@ -223,9 +224,9 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
     const outcome = state.revealed ? "revealed" : state.hints || state.wrong ? "helped" : "clean";
 
     const heading = {
-      clean: ["✓ Richtig!", "ok"],
-      helped: ["Gelöst, mit Hilfe", "warn"],
-      revealed: ["Aufgelöst", "bad"],
+      clean: [t("✓ Richtig!"), "ok"],
+      helped: [t("Gelöst, mit Hilfe"), "warn"],
+      revealed: [t("Aufgelöst"), "bad"],
     }[outcome];
 
     const positions = linePositions();
@@ -259,27 +260,27 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
               ? el(
                   "a",
                   { class: "btn ghost", href: `#/partie/${encodeURIComponent(game.id)}?ply=${puzzle.ply}` },
-                  "Partie ansehen",
+                  t("Partie ansehen"),
                 )
               : null,
             el(
               "button",
               { class: "btn", id: "next-puzzle", ...NEXT_KEY, onclick: nextPuzzle },
-              "Nächstes Puzzle ▸",
+              t("Nächstes Puzzle ▸"),
             ),
           ),
         ),
         el(
           "div",
           { class: "solution" },
-          "Bester Zug: ",
+          t("Bester Zug: "),
           el("b", null, lineText(puzzle.fen, [puzzle.best], 1)),
         ),
         state.alt
           ? el(
               "p",
               { class: "muted small" },
-              `Dein Zug ${figurine(state.alt)} ist praktisch genauso gut und zählt als richtig.`,
+              t`Dein Zug ${figurine(state.alt)} ist praktisch genauso gut und zählt als richtig.`,
             )
           : null,
         el(
@@ -287,14 +288,14 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
           { class: "mist-head" },
           el("span", { class: "bdg " + puzzle.sev }, SEVERITY_LABELS[puzzle.sev]),
           el("b", null, MISTAKE_CATEGORIES[puzzle.cat].label),
-          el("span", { class: "muted small" }, `In der Partie: ${lineText(puzzle.fen, [puzzle.played], 1)}`),
+          el("span", { class: "muted small" }, t`In der Partie: ${lineText(puzzle.fen, [puzzle.played], 1)}`),
         ),
         explanation
           ? whyBox(explanation, { play, arrows: false, betterLine: false })
-          : el("p", null, puzzle.text),
+          : el("p", null, mistakeText(puzzle)),
         more(
           "zugfolge",
-          "Zugfolge durchspielen",
+          t("Zugfolge durchspielen"),
           el("div", { class: "line" }, lineText(puzzle.fen, solutionMoves, 8)),
           el(
             "div",
@@ -329,13 +330,15 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
           el(
             "p",
             { class: "muted small" },
-            "Du kannst auch selbst weiterspielen: Zieh auf dem Brett für beide Seiten und Stockfish bewertet jede Stellung.",
+            t(
+              "Du kannst auch selbst weiterspielen: Zieh auf dem Brett für beide Seiten und Stockfish bewertet jede Stellung.",
+            ),
           ),
         ),
         el(
           "p",
           { class: "muted small" },
-          outcome === "revealed" ? "Bleibt im Stapel, bis du den Zug selbst findest." : solvedText(puzzle),
+          outcome === "revealed" ? t("Bleibt im Stapel, bis du den Zug selbst findest.") : solvedText(puzzle),
         ),
       ),
     );
@@ -420,7 +423,7 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
       return rejectMove(uci, played);
     }
     state.phase = "checking";
-    state.msg = { cls: "info", text: "Stockfish prüft deinen Zug …" };
+    state.msg = { cls: "info", text: t("Stockfish prüft deinen Zug …") };
     drawPanel();
     let isGood = false;
 
@@ -467,8 +470,8 @@ function renderPuzzle(page, puzzle, rerender, onDone) {
       cls: "bad",
       text:
         uci === puzzle.played
-          ? `${figurine(played.san)} hast du auch in der Partie gespielt. Es gibt etwas Besseres, versuch es noch einmal.`
-          : `${figurine(played.san)} ist nicht der beste Zug. Versuch es noch einmal.`,
+          ? t`${figurine(played.san)} hast du auch in der Partie gespielt. Es gibt etwas Besseres, versuch es noch einmal.`
+          : t`${figurine(played.san)} ist nicht der beste Zug. Versuch es noch einmal.`,
     };
 
     drawPanel();

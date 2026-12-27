@@ -3,6 +3,7 @@
 // Steuert Stockfish in einem Web Worker.
 // Engine = eine Instanz. SharedEngine = eine Instanz, die mehrere Ansichten teilen und die nach einer Minute Ruhe beendet wird.
 
+import { t } from "../core/i18n.js";
 import { parseInfoLine } from "../analysis/uci.js";
 import { fallBackToLite, getModule, isFullReady, workerUrl } from "./stockfish-loader.js";
 
@@ -50,7 +51,7 @@ export class Engine {
         }
 
         console.warn("Volle Version startet nicht:", error.message);
-        fallBackToLite("Die volle Version startet hier nicht, wahrscheinlich fehlt Arbeitsspeicher.");
+        fallBackToLite(t("Die volle Version startet hier nicht, wahrscheinlich fehlt Arbeitsspeicher."));
       }
     }
   }
@@ -61,7 +62,7 @@ export class Engine {
     this.broken = false;
 
     return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error("Stockfish antwortet nicht")), 90000);
+      const timeout = setTimeout(() => reject(new Error(t("Stockfish antwortet nicht"))), 90000);
 
       this._ready = () => {
         clearTimeout(timeout);
@@ -97,7 +98,7 @@ export class Engine {
 
   /** Bricht den laufenden Auftrag mit einem Fehler ab. */
   crash(message) {
-    const error = new Error("Stockfish ist abgestürzt: " + message);
+    const error = new Error(t("Stockfish ist abgestürzt: ") + message);
     this.broken = true;
     this._failed(error);
     const job = this.job;
@@ -149,7 +150,7 @@ export class Engine {
       await this.job.p;
     }
     if (this.broken) {
-      throw new Error("Stockfish ist abgestürzt");
+      throw new Error(t("Stockfish ist abgestürzt"));
     }
 
     job.p = new Promise((resolve, reject) => {

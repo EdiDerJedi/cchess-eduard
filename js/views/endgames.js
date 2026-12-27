@@ -4,6 +4,7 @@
 
 import { Chess } from "../vendor/chess.js";
 import { el } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { NEXT_KEY, onKeys } from "../core/shortcuts.js";
 import { fmtDate } from "../core/util.js";
 import { sounds } from "../core/sounds.js";
@@ -64,14 +65,14 @@ function renderOverview(page) {
       el(
         "div",
         null,
-        el("h1", null, "Endspiele"),
-        el("div", { class: "muted" }, "Erst am Beispiel lernen, dann gegen Stockfish üben, bis es sitzt."),
+        el("h1", null, t("Endspiele")),
+        el("div", { class: "muted" }, t("Erst am Beispiel lernen, dann gegen Stockfish üben, bis es sitzt.")),
       ),
       next
         ? el(
             "a",
             { class: "btn", href: lessonUrl(next.id, lessonProgress(next.id).learned) },
-            `Weiter mit: ${next.name}`,
+            t`Weiter mit: ${next.name}`,
           )
         : null,
     ),
@@ -79,9 +80,9 @@ function renderOverview(page) {
 
   page.append(
     factLine(
-      [`von ${LESSONS.length} Lektionen sitzen`, lessonCount],
-      ["zu üben", dueCount],
-      ["neu", LESSONS.length - lessonCount - dueCount],
+      [t`von ${LESSONS.length} Lektionen sitzen`, lessonCount],
+      [t("zu üben"), dueCount],
+      [t("neu"), LESSONS.length - lessonCount - dueCount],
     ),
   );
 
@@ -95,11 +96,13 @@ function renderOverview(page) {
       el(
         "div",
         { class: "card" },
-        el("h3", null, "Aus deinen Partien"),
+        el("h3", null, t("Aus deinen Partien")),
         el(
           "p",
           { class: "muted small" },
-          "Diese Endspiele hattest du schon auf dem Brett. Oben steht, wo du insgesamt am meisten Gewinnchance verloren hast.",
+          t(
+            "Diese Endspiele hattest du schon auf dem Brett. Oben steht, wo du insgesamt am meisten Gewinnchance verloren hast.",
+          ),
         ),
         el(
           "table",
@@ -110,10 +113,10 @@ function renderOverview(page) {
             el(
               "tr",
               null,
-              el("th", null, "Passende Lektion"),
-              el("th", { class: "r" }, "Partien"),
-              el("th", { class: "r" }, "Verlorene Gewinnchance"),
-              el("th", null, "Stand"),
+              el("th", null, t("Passende Lektion")),
+              el("th", { class: "r" }, t("Partien")),
+              el("th", { class: "r" }, t("Verlorene Gewinnchance")),
+              el("th", null, t("Stand")),
               el("th"),
             ),
           ),
@@ -129,7 +132,7 @@ function renderOverview(page) {
                 null,
                 el("td", null, el("b", null, lesson.name)),
                 el("td", { class: "r" }, item.n),
-                el("td", { class: "r" }, `im Schnitt ${Math.round(item.loss / item.n)} %`),
+                el("td", { class: "r" }, t`im Schnitt ${Math.round(item.loss / item.n)} %`),
                 el("td", null, el("span", { class: "lstat " + status.cls }, status.label)),
                 el(
                   "td",
@@ -137,7 +140,7 @@ function renderOverview(page) {
                   el(
                     "a",
                     { class: "btn ghost", href: lessonUrl(item.id, lessonProgress(item.id).learned) },
-                    lessonProgress(item.id).learned ? "Üben" : "Lernen",
+                    lessonProgress(item.id).learned ? t("Üben") : t("Lernen"),
                   ),
                 ),
               );
@@ -179,7 +182,7 @@ function renderOverview(page) {
                 "div",
                 { class: "course-side" },
                 el("span", { class: "colorpip " + lesson.me }),
-                lesson.goal === "remis" ? "Remis halten" : "Gewinnen",
+                lesson.goal === "remis" ? t("Remis halten") : t("Gewinnen"),
               ),
               el("h3", null, lesson.name),
               el("div", { class: "muted small" }, lesson.idea),
@@ -191,7 +194,7 @@ function renderOverview(page) {
                   { class: "lstat " + status.cls },
                   status.label,
                   status.cls === "ok"
-                    ? el("span", { class: "muted small" }, ` bis ${fmtDate(progress.due).slice(0, 6)}`)
+                    ? el("span", { class: "muted small" }, t` bis ${fmtDate(progress.due).slice(0, 6)}`)
                     : null,
                 ),
               ),
@@ -201,12 +204,12 @@ function renderOverview(page) {
                 el(
                   "a",
                   { class: "btn" + (progress.learned ? " ghost" : ""), href: lessonUrl(lesson.id) },
-                  "Lernen",
+                  t("Lernen"),
                 ),
                 el(
                   "a",
                   { class: "btn" + (progress.learned ? "" : " ghost"), href: lessonUrl(lesson.id, true) },
-                  "Üben",
+                  t("Üben"),
                 ),
               ),
             ),
@@ -222,7 +225,7 @@ const rulesCard = (lesson) =>
   el(
     "div",
     { class: "card rules" },
-    el("h3", null, "Merksätze"),
+    el("h3", null, t("Merksätze")),
     el(
       "ol",
       null,
@@ -242,10 +245,10 @@ const lessonHead = (lesson, subtitle, practice) =>
       el(
         "div",
         { class: "chips" },
-        el("a", { class: "chip" + (practice ? "" : " on"), href: lessonUrl(lesson.id) }, "Lernen"),
-        el("a", { class: "chip" + (practice ? " on" : ""), href: lessonUrl(lesson.id, true) }, "Üben"),
+        el("a", { class: "chip" + (practice ? "" : " on"), href: lessonUrl(lesson.id) }, t("Lernen")),
+        el("a", { class: "chip" + (practice ? " on" : ""), href: lessonUrl(lesson.id, true) }, t("Üben")),
       ),
-      el("a", { class: "btn ghost", href: "#/training/endspiele" }, "Alle Endspiele"),
+      el("a", { class: "btn ghost", href: "#/training/endspiele" }, t("Alle Endspiele")),
     ),
   );
 
@@ -263,7 +266,7 @@ const helpToggle = (lesson, redraw) => {
           redraw();
         },
       }),
-      ` ${HELP_LABELS[lesson.hilfe]} einfärben`,
+      t` ${HELP_LABELS[lesson.hilfe]} einfärben`,
     );
   }
   return null;
@@ -281,7 +284,7 @@ function renderDemo(page, lesson) {
   const sideColumn = el("div", { class: "side-col" });
 
   page.append(
-    lessonHead(lesson, "Lernen am Beispiel", false),
+    lessonHead(lesson, t("Lernen am Beispiel"), false),
     el(
       "div",
       { class: "review" },
@@ -367,7 +370,7 @@ function renderDemo(page, lesson) {
         return go(1);
       }
       sounds.bad();
-      message = "Spiel bitte den Zug, den der Pfeil zeigt.";
+      message = t("Spiel bitte den Zug, den der Pfeil zeigt.");
       draw(true);
     }
   }
@@ -395,7 +398,7 @@ function renderDemo(page, lesson) {
             .slice(0, stepIndex)
             .map((step) => figurine(step.san))
             .join("  ")
-        : el("span", { class: "muted" }, "Ausgangsstellung"),
+        : el("span", { class: "muted" }, t("Ausgangsstellung")),
     );
 
     const dots = el(
@@ -416,10 +419,10 @@ function renderDemo(page, lesson) {
           ? el(
               "div",
               { class: "muted small" },
-              `Beispiel ${demoIndex + 1} von ${lesson.demos.length}${demo().title ? ": " + demo().title : ""}`,
+              t`Beispiel ${demoIndex + 1} von ${lesson.demos.length}${demo().title ? ": " + demo().title : ""}`,
             )
           : null,
-        isFinished ? el("h2", null, nextDemo ? "Beispiel verstanden?" : "Das ist die Methode") : dots,
+        isFinished ? el("h2", null, nextDemo ? t("Beispiel verstanden?") : t("Das ist die Methode")) : dots,
         isFinished ? el("p", null, demo().end || lesson.idea) : null,
         !isFinished && stepIndex === 0 ? el("p", { class: "muted" }, lesson.idea) : null,
         isFinished
@@ -427,33 +430,33 @@ function renderDemo(page, lesson) {
           : step.mine
             ? turnHead(
                 color(),
-                `Spiele ${figurine(step.san)}`,
-                "Zieh die Figur entlang des Pfeils.",
+                t`Spiele ${figurine(step.san)}`,
+                t("Zieh die Figur entlang des Pfeils."),
                 message ? "oh" : "froh",
               )
-            : el("div", { class: "muted" }, "Der Gegner zieht …"),
+            : el("div", { class: "muted" }, t("Der Gegner zieht …")),
         !isFinished && step.mine && step.note ? el("div", { class: "note" }, step.note) : null,
         message ? el("div", { class: "msg bad" }, message) : null,
         movesLine,
         el(
           "div",
           { class: "row" },
-          el("button", { class: "btn ghost", disabled: !stepIndex, onclick: goBack }, "◀ Zurück"),
+          el("button", { class: "btn ghost", disabled: !stepIndex, onclick: goBack }, t("◀ Zurück")),
           isFinished
             ? null
-            : el("button", { class: "btn ghost", disabled: !step.mine, onclick: () => go(1) }, "Weiter ▸"),
+            : el("button", { class: "btn ghost", disabled: !step.mine, onclick: () => go(1) }, t("Weiter ▸")),
           isFinished && nextDemo
             ? el(
                 "button",
                 { class: "btn", ...NEXT_KEY, onclick: () => openDemo(demoIndex + 1) },
-                "Nächstes Beispiel ▸",
+                t("Nächstes Beispiel ▸"),
               )
             : null,
           isFinished && !nextDemo
-            ? el("a", { class: "btn", ...NEXT_KEY, href: lessonUrl(lesson.id, true) }, "Jetzt üben ▸")
+            ? el("a", { class: "btn", ...NEXT_KEY, href: lessonUrl(lesson.id, true) }, t("Jetzt üben ▸"))
             : null,
           isFinished
-            ? el("button", { class: "btn ghost", onclick: () => openDemo(demoIndex) }, "Noch einmal")
+            ? el("button", { class: "btn ghost", onclick: () => openDemo(demoIndex) }, t("Noch einmal"))
             : null,
         ),
         helpToggle(lesson, () => draw(true)),
@@ -517,8 +520,8 @@ function renderPractice(page, lesson, rerender) {
           : null,
         turnHead(
           position.me,
-          state.busy ? "Der Gegner überlegt …" : "Du bist am Zug",
-          "Ziel: " + GOAL_TEXTS[position.goal][0],
+          state.busy ? t("Der Gegner überlegt …") : t("Du bist am Zug"),
+          t("Ziel: ") + GOAL_TEXTS[position.goal][0],
           state.busy ? "denkt" : "froh",
         ),
       ),
@@ -528,13 +531,13 @@ function renderPractice(page, lesson, rerender) {
           "div",
           { class: "note dim" },
           position.goal === "remis"
-            ? `Noch remis. Zug ${state.moves}.`
-            : `Noch gewonnen. Zug ${state.moves}.`,
+            ? t`Noch remis. Zug ${state.moves}.`
+            : t`Noch gewonnen. Zug ${state.moves}.`,
         );
       }
 
       if (position.best && !state.moves) {
-        return el("div", { class: "note dim" }, `Bestes Spiel: Matt in ${position.best} Zügen.`);
+        return el("div", { class: "note dim" }, t`Bestes Spiel: Matt in ${position.best} Zügen.`);
       }
       return null;
     },
@@ -557,7 +560,7 @@ function renderPractice(page, lesson, rerender) {
         return el(
           "p",
           { class: "muted small" },
-          `Stellung ${round.i + 1} von ${round.list.length}${state.helped || state.failed ? ", mit Hilfe" : ""}.`,
+          t`Stellung ${round.i + 1} von ${round.list.length}${state.helped || state.failed ? t(", mit Hilfe") : ""}.`,
         );
       }
 
@@ -567,14 +570,14 @@ function renderPractice(page, lesson, rerender) {
         "p",
         { class: "muted small" },
         round.clean
-          ? `${isSeries ? "Runde ohne Fehler. " : "Ohne Hilfe. "}Kommt ${progress.level <= 1 ? "morgen" : `in ${REVIEW_DAYS[progress.level - 1]} Tagen`} zur Wiederholung.`
-          : "Mit Hilfe geschafft. Spiel gleich noch eine Runde, bis es ohne klappt.",
+          ? t`${isSeries ? t("Runde ohne Fehler. ") : t("Ohne Hilfe. ")}Kommt ${progress.level <= 1 ? t("morgen") : t`in ${REVIEW_DAYS[progress.level - 1]} Tagen`} zur Wiederholung.`
+          : t("Mit Hilfe geschafft. Spiel gleich noch eine Runde, bis es ohne klappt."),
       );
     },
     buttons(outcome) {
       const nextOne = round.done ? nextLesson(lesson.id) : null;
       return [
-        outcome.win ? null : el("button", { class: "btn ghost", onclick: rerender }, "⟲ Von vorn"),
+        outcome.win ? null : el("button", { class: "btn ghost", onclick: rerender }, t("⟲ Von vorn")),
         outcome.win && !round.done
           ? el(
               "button",
@@ -587,24 +590,24 @@ function renderPractice(page, lesson, rerender) {
                   rerender();
                 },
               },
-              "Nächste Stellung ▸",
+              t("Nächste Stellung ▸"),
             )
           : null,
         round.done
           ? el(
               "button",
               { class: "btn" + (round.clean ? " ghost" : ""), onclick: rerender },
-              "Noch eine Runde",
+              t("Noch eine Runde"),
             )
           : null,
         round.done && round.clean && nextOne
           ? el(
               "a",
               { class: "btn", ...NEXT_KEY, href: lessonUrl(nextOne.id, lessonProgress(nextOne.id).learned) },
-              `Weiter: ${nextOne.name} ▸`,
+              t`Weiter: ${nextOne.name} ▸`,
             )
           : null,
-        el("a", { class: "btn ghost", href: lessonUrl(lesson.id) }, "Beispiel ansehen"),
+        el("a", { class: "btn ghost", href: lessonUrl(lesson.id) }, t("Beispiel ansehen")),
       ];
     },
     async onEnd(outcome, state) {
@@ -621,7 +624,7 @@ function renderPractice(page, lesson, rerender) {
   page.append(
     lessonHead(
       lesson,
-      isSeries ? `Üben · Stellung ${round.i + 1} von ${round.list.length}` : "Üben gegen Stockfish",
+      isSeries ? t`Üben · Stellung ${round.i + 1} von ${round.list.length}` : t("Üben gegen Stockfish"),
       true,
     ),
     trainer.el,
