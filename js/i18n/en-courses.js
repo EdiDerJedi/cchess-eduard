@@ -116,6 +116,33 @@ export default {
   "Schwarz spielt 2…e6": "Black plays 2…e6",
   "Es entsteht eine Art Französisch. Du gewinnst Raum mit e5 und stützt d4.":
     "A kind of French arises. You gain space with e5 and support d4.",
+  "Dänisches Gambit": "Danish Gambit",
+  "Nach 1.e4 e5 2.d4 exd4 3.c3 opferst du bis zu zwei Bauern. Dafür zielen deine Läufer auf den schwarzen König, bevor Schwarz entwickelt ist. Bei genauem Spiel steht Schwarz etwas besser, aber ein einziger Fehler kostet oft die Partie.":
+    "After 1.e4 e5 2.d4 exd4 3.c3 you sacrifice up to two pawns. In return your bishops aim at the black king before Black is developed. With accurate play Black is slightly better, but a single mistake often costs the game.",
+  "Beide Bauern genommen: 5…d5": "Both pawns taken: 5…d5",
+  "Die bekannteste Verteidigung: Schwarz gibt einen Bauern zurück. Mit einem kleinen Trick holst du auch den zweiten, danach steht es ausgeglichen.":
+    "The best-known defense: Black gives one pawn back. With a little trick you win back the second one too, and then the game is equal.",
+  "Schwarz gibt Schach mit 5…Lb4+": "Black gives check with 5…Bb4+",
+  "Du stellst den Springer dazwischen und richtest Dame und Läufer auf g7. Ein falscher Zug, und es ist matt.":
+    "You put the knight in between and point queen and bishop at g7. One wrong move and it is mate.",
+  "Die gierige Dame: …Dg5": "The greedy queen: …Qg5",
+  "Schwarz will schnell g2 holen. Du entwickelst dich mit Tempo und fängst die Dame mit einer Gabel.":
+    "Black wants to grab g2 quickly. You develop with tempo and win the queen with a fork.",
+  "Schwarz nimmt auch e4": "Black takes e4 as well",
+  "Nach 5…Sf6 6.Sc3 darf Schwarz nicht auf e4 nehmen. Der bekannte Gabeltrick mit …d5 klappt hier nicht.":
+    "After 5…Nf6 6.Nc3 Black must not take on e4. The well-known fork trick with …d5 does not work here.",
+  "Schwarz spielt 5…d6 und …Lg4": "Black plays 5…d6 and …Bg4",
+  "Die Fesselung sieht natürlich aus, ist aber ein Fehler. Du opferst auf f7 und gewinnst die Dame oder eine Figur.":
+    "The pin looks natural, but it is a mistake. You sacrifice on f7 and win the queen or a piece.",
+  "Schwarz nimmt nur einen Bauern": "Black takes only one pawn",
+  "Schwarz lässt b2 stehen und spielt 4…d6. Du holst dir c3 zurück und greifst f7 an.":
+    "Black leaves b2 alone and plays 4…d6. You win back c3 and attack f7.",
+  "Schwarz lehnt ab mit 3…d5": "Black declines with 3…d5",
+  "Die solideste Antwort. Du bekommst freies Spiel und einen Bauern auf d4, den du gut stützt.":
+    "The most solid reply. You get free play and a pawn on d4 that you support well.",
+  "Schwarz lehnt ab mit 3…Sf6": "Black declines with 3…Nf6",
+  "Schwarz greift e4 an. Du schiebst vorbei, jagst den Springer und stellst die Dame ins Zentrum.":
+    "Black attacks e4. You push past, chase the knight and put the queen in the center.",
   "Gegen Skandinavisch: 2.exd5": "Against the Scandinavian: 2.exd5",
   "Gegen 1…d5 schlägst du einfach auf d5. Nimmt die Dame zurück, greifst du sie mit Sc3 an und entwickelst dich, während sie wieder ziehen muss.":
     "Against 1…d5 you simply take on d5. If the queen takes back, you attack her with Nc3 and develop while she has to move again.",
@@ -434,6 +461,65 @@ export default {
   "Bereitet b4 vor und nimmt Schwarz den Druck auf d4.": "Prepares b4 and takes Black’s pressure off d4.",
   "Raum am Damenflügel. Der Läufer kommt nach b2.": "Space on the queenside. The bishop goes to b2.",
   "Deckt d4 ein weiteres Mal. Dein Zentrum hält.": "Defends d4 one more time. Your center holds.",
+  "Greift e5 an und öffnet das Zentrum sofort.": "Attacks e5 and opens the center right away.",
+  "Das Gambit! Du bietest einen Bauern an, damit deine Figuren schnell ins Spiel kommen.":
+    "The gambit! You offer a pawn so that your pieces get into play quickly.",
+  "Noch ein Bauer als Angebot. Der Läufer zielt auf f7.": "Another pawn on offer. The bishop aims at f7.",
+  "Beide Läufer zielen jetzt auf den Königsflügel. Dafür hast du zwei Bauern gegeben.":
+    "Both bishops now aim at the kingside. You gave two pawns for that.",
+  "Mit dem Läufer nehmen. Er zielt weiter auf f7.": "Take with the bishop. It keeps aiming at f7.",
+  "Der Trick! Der König muss schlagen, und deine Dame hat freie Sicht auf d8.":
+    "The trick! The king has to take, and your queen has a clear view of d8.",
+  "Dame genommen. Aber Vorsicht, Schwarz hat noch eine Antwort.":
+    "Queen taken. But careful, Black still has a reply.",
+  "Schwarz holt sich die Dame zurück. So tauschst du sie gegen den Läufer und verlierst nichts.":
+    "Black wins the queen back. This way you trade it for the bishop and lose nothing.",
+  "Zurückschlagen und dabei entwickeln. Die Bauern sind wieder gleich.":
+    "Take back and develop at the same time. The pawns are level again.",
+  "Deckt e4 fest ab.": "Protects e4 firmly.",
+  "Macht die Rochade frei. Es steht ausgeglichen.": "Clears the way for castling. The position is equal.",
+  "Greift den Läufer b4 an und zielt zusammen mit dem Läufer c4 auf f7.":
+    "Attacks the bishop on b4 and aims at f7 together with the bishop on c4.",
+  "Mit der Dame zurückschlagen. Dame und Läufer zielen jetzt gemeinsam auf g7.":
+    "Take back with the queen. Queen and bishop now aim at g7 together.",
+  "Entwickeln und lauern: Nur der Springer f6 schützt g7. Er darf nicht mehr weg.":
+    "Develop and lie in wait: only the knight on f6 shields g7. It can no longer move away.",
+  "Matt! Der Läufer b2 deckt die Dame.": "Mate! The bishop on b2 protects the queen.",
+  "Lass g2 ruhig stehen. Du greifst die Dame an und entwickelst dich.":
+    "Don’t worry about g2. You attack the queen and develop.",
+  "Noch ein Angriff auf die Dame, und der Turm steht auf der offenen Linie.":
+    "Another attack on the queen, and the rook is on the open file.",
+  "Lockt den König nach f7.": "Lures the king to f7.",
+  "Gabel auf König und Dame!": "Fork on king and queen!",
+  "Einfach nehmen, du hast eine Figur gewonnen.": "Just take, you have won a piece.",
+  "Schwarz hoffte auf die Bauerngabel. Aber deine Dame deckt den Läufer auf d5.":
+    "Black was hoping for the pawn fork. But your queen protects the bishop on d5.",
+  "Wieder der Trick: Der König muss schlagen, und die d-Linie ist frei.":
+    "The trick again: the king has to take, and the d-file is open.",
+  "Dame genommen. Auch nach …Lb4+ und Dd2 bleibt dir eine Figur mehr.":
+    "Queen taken. Even after …Bb4+ and Qd2 you are still a piece up.",
+  "Entwickelt sich. Bald kannst du rochieren.": "Develops. You can castle soon.",
+  "Der Springer gibt Schach und greift den Läufer g4 an. Weicht der König aus, nimmst du auf g4.":
+    "The knight gives check and attacks the bishop on g4. If the king steps away, you take on g4.",
+  "Der Bauer hat die d-Linie geöffnet, und du nimmst die Dame.":
+    "The pawn has opened the d-file, and you take the queen.",
+  "Bauer zurück, und der Springer steht gleich gut. Du hast nur einen Bauern weniger.":
+    "One pawn back, and the knight is well placed right away. You are only one pawn down.",
+  "Entwickeln und die Rochade vorbereiten.": "Develop and prepare to castle.",
+  "Dame und Läufer greifen zusammen f7 an.": "Queen and bishop attack f7 together.",
+  "König sicher. Auf …Sa5 gehst du mit der Dame nach b5.": "King safe. Against …Na5 your queen goes to b5.",
+  "Zurückschlagen. Kein Bauer ist geopfert, und du hast einen im Zentrum.":
+    "Take back. No pawn has been sacrificed, and you have one in the center.",
+  "Löst die Fesselung und macht die Rochade frei.": "Breaks the pin and clears the way for castling.",
+  "König sicher. Jetzt droht der Springer wirklich, die Dame zu schlagen.":
+    "King safe. Now the knight really threatens to take the queen.",
+  "Zurückschlagen. Der Bauer c3 stützt d4, und du hast das Läuferpaar.":
+    "Take back. The pawn on c3 supports d4, and you have the bishop pair.",
+  "Bauer zurück, und der Springer d5 ist angegriffen.": "Pawn back, and the knight on d5 is attacked.",
+  "Entwickeln und e5 decken.": "Develop and protect e5.",
+  "Die Dame weicht aus und deckt e5.": "The queen steps aside and protects e5.",
+  "En passant! Der Bauer schlägt im Vorbeigehen und öffnet die e-Linie: Schach durch die Dame.":
+    "En passant! The pawn captures in passing and opens the e-file: check from the queen.",
   "Nimm den Bauern. Das ist der beste Zug, e5 oder d3 geben den Vorteil ab.":
     "Take the pawn. That is the best move, e5 or d3 give the advantage away.",
   "Entwicklung mit Tempo: Die Dame ist angegriffen und muss noch einmal ziehen.":
