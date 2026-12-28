@@ -465,6 +465,117 @@ const COURSES_A = [
     ],
   },
   {
+    id: "daenisches-gambit",
+    name: "Dänisches Gambit",
+    side: "w",
+    families: ["Danish Gambit"],
+    intro:
+      "Nach 1.e4 e5 2.d4 exd4 3.c3 opferst du bis zu zwei Bauern. Dafür zielen deine Läufer auf den schwarzen König, bevor Schwarz entwickelt ist. Bei genauem Spiel steht Schwarz etwas besser, aber ein einziger Fehler kostet oft die Partie.",
+    lines: [
+      {
+        id: "zwei-d5",
+        name: "Beide Bauern genommen: 5…d5",
+        intro:
+          "Die bekannteste Verteidigung: Schwarz gibt einen Bauern zurück. Mit einem kleinen Trick holst du auch den zweiten, danach steht es ausgeglichen.",
+        moves: `
+          e4 {Wie immer: Zentrum besetzen.}
+          e5 d4 {Greift e5 an und öffnet das Zentrum sofort.}
+          exd4 c3 {Das Gambit! Du bietest einen Bauern an, damit deine Figuren schnell ins Spiel kommen.}
+          dxc3 Bc4 {Noch ein Bauer als Angebot. Der Läufer zielt auf f7.}
+          cxb2 Bxb2 {Beide Läufer zielen jetzt auf den Königsflügel. Dafür hast du zwei Bauern gegeben.}
+          d5 Bxd5 {Mit dem Läufer nehmen. Er zielt weiter auf f7.}
+          Nf6 Bxf7+ {Der Trick! Der König muss schlagen, und deine Dame hat freie Sicht auf d8.}
+          Kxf7 Qxd8 {Dame genommen. Aber Vorsicht, Schwarz hat noch eine Antwort.}
+          Bb4+ Qd2 {Schwarz holt sich die Dame zurück. So tauschst du sie gegen den Läufer und verlierst nichts.}
+          Bxd2+ Nxd2 {Zurückschlagen und dabei entwickeln. Die Bauern sind wieder gleich.}
+          Re8 f3 {Deckt e4 fest ab.}
+          Nc6 Ne2 {Macht die Rochade frei. Es steht ausgeglichen.}`,
+      },
+      {
+        id: "lb4",
+        name: "Schwarz gibt Schach mit 5…Lb4+",
+        intro:
+          "Du stellst den Springer dazwischen und richtest Dame und Läufer auf g7. Ein falscher Zug, und es ist matt.",
+        moves: `
+          e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 Bb4+ Nc3 {Das Schach mit Entwicklung abwehren.}
+          Nf6 Qb3 {Greift den Läufer b4 an und zielt zusammen mit dem Läufer c4 auf f7.}
+          Bxc3+ Qxc3 {Mit der Dame zurückschlagen. Dame und Läufer zielen jetzt gemeinsam auf g7.}
+          O-O Nf3 {Entwickeln und lauern: Nur der Springer f6 schützt g7. Er darf nicht mehr weg.}
+          Nxe4 Qxg7# {Matt! Der Läufer b2 deckt die Dame.}`,
+      },
+      {
+        id: "dg5",
+        name: "Die gierige Dame: …Dg5",
+        intro:
+          "Schwarz will schnell g2 holen. Du entwickelst dich mit Tempo und fängst die Dame mit einer Gabel.",
+        moves: `
+          e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 Bb4+ Nc3 Qg5 Nf3 {Lass g2 ruhig stehen. Du greifst die Dame an und entwickelst dich.}
+          Qxg2 Rg1 {Noch ein Angriff auf die Dame, und der Turm steht auf der offenen Linie.}
+          Qh3 Bxf7+ {Lockt den König nach f7.}
+          Kxf7 Ng5+ {Gabel auf König und Dame!}
+          Kf8 Nxh3 {Dame gewonnen.}`,
+      },
+      {
+        id: "sf6",
+        name: "Schwarz nimmt auch e4",
+        intro:
+          "Nach 5…Sf6 6.Sc3 darf Schwarz nicht auf e4 nehmen. Der bekannte Gabeltrick mit …d5 klappt hier nicht.",
+        moves: `
+          e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 Nf6 Nc3 {Deckt e4 und entwickelt sich.}
+          Nxe4 Nxe4 {Einfach nehmen, du hast eine Figur gewonnen.}
+          d5 Bxd5 {Schwarz hoffte auf die Bauerngabel. Aber deine Dame deckt den Läufer auf d5.}
+          c6 Bxf7+ {Wieder der Trick: Der König muss schlagen, und die d-Linie ist frei.}
+          Kxf7 Qxd8 {Dame genommen. Auch nach …Lb4+ und Dd2 bleibt dir eine Figur mehr.}`,
+      },
+      {
+        id: "lg4",
+        name: "Schwarz spielt 5…d6 und …Lg4",
+        intro:
+          "Die Fesselung sieht natürlich aus, ist aber ein Fehler. Du opferst auf f7 und gewinnst die Dame oder eine Figur.",
+        moves: `
+          e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 d6 Nf3 {Entwickelt sich. Bald kannst du rochieren.}
+          Bg4 Bxf7+ {Das Opfer! Der König wird herausgezogen.}
+          Kxf7 Ne5+ {Der Springer gibt Schach und greift den Läufer g4 an. Weicht der König aus, nimmst du auf g4.}
+          dxe5 Qxd8 {Der Bauer hat die d-Linie geöffnet, und du nimmst die Dame.}`,
+      },
+      {
+        id: "ein-bauer",
+        name: "Schwarz nimmt nur einen Bauern",
+        intro: "Schwarz lässt b2 stehen und spielt 4…d6. Du holst dir c3 zurück und greifst f7 an.",
+        moves: `
+          e4 e5 d4 exd4 c3 dxc3 Bc4 d6 Nxc3 {Bauer zurück, und der Springer steht gleich gut. Du hast nur einen Bauern weniger.}
+          Nc6 Nf3 {Entwickeln und die Rochade vorbereiten.}
+          Nf6 Qb3 {Dame und Läufer greifen zusammen f7 an.}
+          Qd7 O-O {König sicher. Auf …Sa5 gehst du mit der Dame nach b5.}`,
+      },
+      {
+        id: "d5",
+        name: "Schwarz lehnt ab mit 3…d5",
+        intro: "Die solideste Antwort. Du bekommst freies Spiel und einen Bauern auf d4, den du gut stützt.",
+        moves: `
+          e4 e5 d4 exd4 c3 d5 exd5 {Nimm den Bauern.}
+          Qxd5 cxd4 {Zurückschlagen. Kein Bauer ist geopfert, und du hast einen im Zentrum.}
+          Nc6 Nf3 {Entwickelt sich und deckt d4.}
+          Bg4 Be2 {Löst die Fesselung und macht die Rochade frei.}
+          Nf6 Nc3 {Entwicklung mit Tempo gegen die Dame.}
+          Bb4 O-O {König sicher. Jetzt droht der Springer wirklich, die Dame zu schlagen.}
+          Bxc3 bxc3 {Zurückschlagen. Der Bauer c3 stützt d4, und du hast das Läuferpaar.}`,
+      },
+      {
+        id: "sf6-e5",
+        name: "Schwarz lehnt ab mit 3…Sf6",
+        intro:
+          "Schwarz greift e4 an. Du schiebst vorbei, jagst den Springer und stellst die Dame ins Zentrum.",
+        moves: `
+          e4 e5 d4 exd4 c3 Nf6 e5 {Vorbei mit Tempo. Der Springer muss ziehen.}
+          Nd5 Qxd4 {Bauer zurück, und der Springer d5 ist angegriffen.}
+          Nb6 Nf3 {Entwickeln und e5 decken.}
+          Nc6 Qe4 {Die Dame weicht aus und deckt e5.}
+          d5 exd6+ {En passant! Der Bauer schlägt im Vorbeigehen und öffnet die e-Linie: Schach durch die Dame.}`,
+      },
+    ],
+  },
+  {
     id: "gegen-skandinavisch",
     name: "Gegen Skandinavisch: 2.exd5",
     side: "w",
@@ -822,6 +933,7 @@ export const OPENING_COURSES = [
   ...COURSES_B,
   ...[
     "italienisch",
+    "daenisches-gambit",
     "gegen-skandinavisch",
     "gegen-carokann",
     "gegen-franzoesisch",
